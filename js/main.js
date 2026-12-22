@@ -131,6 +131,8 @@ function leerFicha() {
   };
 }
 
+const pintarCiudad = () => { $('placa-ciudad').textContent = $('ciudad').value; };
+
 function escribirFicha(ficha) {
   $('ficha').reset();
   for (const campo of ['version', 'anio', 'km', 'precio', 'anuncios']) ui.pintarError(campo);
@@ -151,6 +153,7 @@ function escribirFicha(ficha) {
     }
   }
   pintarVersiones();
+  pintarCiudad();
   ui.marcarRiesgos($('papeles'));
 }
 
@@ -233,7 +236,7 @@ function pintarOpciones(indice) {
 
 function pintarResultado() {
   const { analisis, desactualizado } = actual();
-  if (!analisis) return ui.pintarEspera($('resultado-cuerpo'), estado.modo);
+  if (!analisis) return ui.pintarEspera($('resultado-cuerpo'), estado.modo, parametro('umbrales_veredicto'));
   const referencia = buscarReferencia(analisis.entrada.id);
   const resumen = f.construirResumen(analisis, referencia);
   ui.pintarResultado($('resultado-cuerpo'), {
@@ -458,6 +461,7 @@ function prepararFicha() {
     $(campo).addEventListener('change', () => validarCampo(campo));
   }
   $('anio').addEventListener('change', cambiarAnio);
+  $('ciudad').addEventListener('change', pintarCiudad);
   for (const id of ['marca', 'linea']) {
     $(id).addEventListener('change', () => { if ($('version').value || $('error-version').textContent) validarCampo('version'); });
   }

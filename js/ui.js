@@ -165,13 +165,28 @@ export function pintarError(campo, mensaje) {
 
 /* ---------- Resultado ---------- */
 
-export function pintarEspera(contenedor, modo) {
+/** Antes del primer análisis: qué hacer y cómo se lee el veredicto, con los cortes reales de config.json. */
+export function pintarEspera(contenedor, modo, u) {
+  const p = (n) => f.pct(n);
+  const franjas = [
+    ['alerta', `Menos del ${p(u.alerta_bajo)}`], ['buena', `${p(u.alerta_bajo)} a ${p(u.buena)}`], ['justo', `${p(u.buena)} a ${p(u.justo)}`],
+    ['algo_alto', `${p(u.justo)} a ${p(u.alto)}`], ['muy_alto', `Más del ${p(u.alto)}`],
+  ];
   contenedor.replaceChildren(el('div', { class: 'espera' },
-    el('strong', {}, 'ESPERANDO DATOS DEL VEHÍCULO'),
-    el('p', {}, `Llena la ficha ${modo === 'carros' ? 'del carro' : 'de la moto'} y toca ANALIZAR OFERTA, o elige ${modo === 'carros' ? 'uno' : 'una'} del catálogo.`)));
+    el('p', { class: 'espera__titulo' }, 'Esperando datos del vehículo'),
+    el('p', {}, `Llena la ficha ${modo === 'carros' ? 'del carro' : 'de la moto'} y toca ANALIZAR OFERTA, o elige ${modo === 'carros' ? 'uno' : 'una'} del catálogo.`),
+    el('h3', {}, 'Así leemos el precio'),
+    el('p', { class: 'nota' }, 'Comparamos lo que piden con el valor ajustado por año y kilometraje.'),
+    el('dl', { class: 'franjas' }, franjas.map(([codigo, cuanto]) =>
+      el('div', { 'data-veredicto': codigo }, el('dt', {}, f.VEREDICTOS[codigo].titulo), el('dd', {}, cuanto))))));
 }
 
-function medidor(veredicto, umbrales, interfaz) {
+/** El precio pedido en una placa: es el dato que se discute en todo el resultado. */
+const placaPrecio = (precio, ciudad) => el('p', { class: 'placa placa--precio' },
+  el('span', { class: 'placa__numero' }, f.cop(precio)), el('span', { class: 'placa__ciudad' }, ciudad));
+
+/** Regla del precio: franjas del veredicto, la aguja en lo que piden y el rango para negociar encima. */
+function medidor({ veredicto, negociacion: n, valorAjustado }, umbrales, interfaz) {
   const { medidor_ratio_min: min, medidor_ratio_max: max } = interfaz;
   const pos = (r) => posicionEnEscala(r, min, max);
   const cortes = [umbrales.alerta_bajo, umbrales.buena, umbrales.justo, umbrales.alto];
@@ -180,7 +195,10 @@ function medidor(veredicto, umbrales, interfaz) {
     class: 'medidor__tramo', 'data-veredicto': codigo, 'data-activo': codigo === veredicto.codigo,
     style: { flex: `${pos(bordes[i + 1]) - pos(bordes[i])} 1 0` },
   }));
-  return el('div', { class: 'medidor', role: 'img', 'aria-label': `El precio pedido es el ${f.pct(veredicto.ratio)} del valor ajustado` },
+  const [desde, objetivo, hasta] = [n.apertura, n.objetivo, n.techo].map((x) => pos(x / valorAjustado));
+  return el('div', { class: 'medidor', role: 'img', 'aria-label': `El precio pedido es el ${f.pct(veredicto.ratio)} del valor ajustado. Tu rango va del ${f.pct(n.apertura / valorAjustado)} al ${f.pct(n.techo / valorAjustado)}.` },
+    hasta > desde && el('div', { class: 'medidor__rango', style: { left: `${desde}%`, width: `${hasta - desde}%` } },
+      el('span', {}, 'Tu rango'), el('i', { style: { left: `${((objetivo - desde) / (hasta - desde)) * 100}%` } })),
     el('div', { class: 'medidor__pista' }, tramos, el('div', { class: 'medidor__aguja', style: { left: `${pos(veredicto.ratio)}%` } })),
     el('div', { class: 'medidor__cortes' }, cortes.map((c) => el('span', { style: { left: `${pos(c)}%` } }, f.pct(c).replace(/\s/, '')))));
 }
@@ -196,7 +214,10 @@ export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto
     partes.push(el('div', { class: 'bandera bandera--roja' }, el('strong', {}, `Bandera roja: ${b.titulo.toLowerCase()}`), el('span', {}, b.mensaje)));
   }
   partes.push(el('div', { class: 'resultado__cabecera' },
-    el('p', {}, `${f.nombreVehiculo(referencia)}, modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`),
+    el('div', { class: 'resultado__oferta' },
+      el('p', { class: 'resultado__nombre' }, f.nombreVehiculo(referencia)),
+      el('p', { class: 'nota' }, `Modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`),
+      a.entrada.precio && placaPrecio(a.entrada.precio, a.entrada.ciudad)),
     foto(datosFoto, { nombre: '', tipo: referencia.tipo, modo: a.modo, inmediata: true })));
 
   if (a.valorAjustado === null) {
@@ -210,7 +231,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto
       partes.push(el('div', { class: 'veredicto', 'data-veredicto': a.veredicto.codigo },
         el('p', { class: 'veredicto__titulo' }, t.titulo),
         el('p', { class: 'veredicto__texto' }, `Piden ${f.cop(a.entrada.precio)}, el ${f.pct(a.veredicto.ratio)} del valor ajustado. ${t.texto}`)),
-      medidor(a.veredicto, v('umbrales_veredicto'), v('interfaz')));
+      medidor(a, v('umbrales_veredicto'), v('interfaz')));
     } else {
       partes.push(el('div', { class: 'veredicto' },
         el('p', { class: 'veredicto__titulo' }, f.cop(a.valorAjustado)),
@@ -224,9 +245,9 @@ export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto
 
     partes.push(el('h3', {}, 'Rango de negociación'),
       el('dl', { class: 'rango' },
-        el('div', {}, el('dt', {}, 'Apertura'), el('dd', {}, f.cop(a.negociacion.apertura))),
-        el('div', { class: 'rango__objetivo' }, el('dt', {}, 'Objetivo'), el('dd', {}, f.cop(a.negociacion.objetivo))),
-        el('div', {}, el('dt', {}, 'Techo'), el('dd', {}, f.cop(a.negociacion.techo)))));
+        el('div', {}, el('dt', {}, 'Apertura'), el('dd', {}, f.cop(a.negociacion.apertura)), el('dd', { class: 'rango__uso' }, 'Empieza ofreciendo esto')),
+        el('div', { class: 'rango__objetivo' }, el('dt', {}, 'Objetivo'), el('dd', {}, f.cop(a.negociacion.objetivo)), el('dd', { class: 'rango__uso' }, 'Trata de cerrar aquí')),
+        el('div', {}, el('dt', {}, 'Techo'), el('dd', {}, f.cop(a.negociacion.techo)), el('dd', { class: 'rango__uso' }, 'No pagues más de esto'))));
     if (a.negociacion.inviable) partes.push(el('p', { class: 'aviso-linea' }, 'Poner los papeles al día cuesta más que el vehículo. No conviene comprarlo así.'));
     else if (a.negociacion.ajustado) partes.push(el('p', { class: 'aviso-linea' }, 'Los papeles pendientes bajaron todo el rango: el techo quedó por debajo del objetivo habitual.'));
 

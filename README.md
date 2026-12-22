@@ -146,6 +146,8 @@ El rango de la revisión técnico-mecánica viene de [Bloomberg Línea](https://
 
 ## Cómo publicarlo
 
+Está publicado en <https://negociador-5000.vercel.app>. Cada `git push` a `main` actualiza esa página. Para publicar una copia propia:
+
 Primero sube el proyecto a un repositorio de GitHub.
 
 **Vercel:** entra a [vercel.com/new](https://vercel.com/new), importa el repositorio, elige *Other* como framework, deja vacíos el comando de build y la carpeta de salida, y despliega.
@@ -214,7 +216,8 @@ tests/              Pruebas con node:test
 - **Entusiastas.** La escalera muestra todas las opciones del presupuesto que elijas y la ruleta sortea entre todas las del escalón. Al cargar una, la ficha recibe el kilometraje esperado para que lo cambies por el real.
 - **Año actual.** Se toma con la hora de Bogotá.
 - **Tema claro.** El diseño es oscuro, pero respeta la preferencia de tema claro del sistema.
-- **Tipografías.** Chakra Petch y JetBrains Mono se piden a Google Fonts sin bloquear la página; es la única conexión externa. Si falla, quedan las monoespaciadas del sistema.
+- **Tipografías.** Barlow (inspirada en placas y señales viales) y JetBrains Mono, solo para cifras, se piden a Google Fonts sin bloquear la página; es la única conexión externa. Si falla, quedan las del sistema.
+- **Placa amarilla.** Es la seña de la página: aparece en el nombre, en el precio pedido (con la ciudad debajo, como en una placa real) y en el resultado. El amarillo se reserva para eso y para la acción principal; cian y magenta marcan lo seleccionado en carros y en motos.
 - **Sin conexión.** La app funciona sin internet desde un servidor local. La versión publicada necesita conexión para abrirse, porque no tiene *service worker*.
 
 ## Próximos pasos

@@ -1,13 +1,13 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-h2[id] { scroll-margin-top: var(--e4); }
+html { scroll-padding-top: var(--e4); }
 body {
   margin: 0;
   background-color: var(--fondo);
   background-image: linear-gradient(var(--rejilla) 1px, transparent 1px), linear-gradient(90deg, var(--rejilla) 1px, transparent 1px);
   background-size: 32px 32px;
   color: var(--texto);
-  font: 400 var(--t-s)/1.55 var(--mono);
+  font: 400 var(--t-s)/1.5 var(--texto-fuente);
   overflow-wrap: break-word;
 }
 h1, h2, h3, p, ol, ul, dl, dd, fieldset { margin: 0; padding: 0; }
@@ -16,8 +16,8 @@ legend { padding: 0; }
 ol, ul { list-style: none; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.15; }
 h1 { font-size: var(--t-xl); font-weight: 700; }
-h2 { font-size: var(--t-l); font-weight: 600; color: var(--acento); }
-h3 { font-size: var(--t-m); font-weight: 600; }
+h2 { font-size: var(--t-xl); font-weight: 700; }
+h3 { font-size: 1.25rem; font-weight: 600; }
 button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
@@ -34,22 +34,34 @@ button, input, select { font: inherit; color: inherit; }
 .franja { height: 4px; background: linear-gradient(90deg, #fcd116 50%, #003893 50% 75%, #ce1126 75%); }
 
 .cabecera, main, .pie { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: var(--e4); }
-.cabecera { display: grid; gap: var(--e3) var(--e5); padding-block: var(--e5) var(--e4); align-items: center; }
-.cabecera__pais { color: var(--tenue); font-weight: 500; white-space: nowrap; }
+.cabecera { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e3) var(--e4); padding-block: var(--e3); align-items: center; }
+.menu { grid-column: 1 / -1; display: flex; gap: 0 var(--e5); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--e4)); padding-inline: var(--e4); }
+.menu a { display: grid; align-content: center; min-height: 40px; color: var(--texto); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.menu a:focus-visible { outline-offset: -3px; }
+.menu a:hover { text-decoration: underline; text-decoration-color: var(--placa); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.interruptor { grid-row: 1; grid-column: 2; justify-self: end; }
 main { padding-bottom: var(--e6); }
-.rejilla { display: grid; gap: var(--e4); grid-template-columns: minmax(0, 1fr); }
+.rejilla { display: grid; gap: var(--e7) var(--e4); grid-template-columns: minmax(0, 1fr); }
+.panel--resultado { margin-top: calc(var(--e4) - var(--e7)); }
 .pie { padding-block: var(--e5) var(--e6); color: var(--tenue); font-size: var(--t-xs); display: grid; gap: var(--e2); }
 .pie p { max-width: 90ch; }
 
 @media (min-width: 720px) {
-  .cabecera { grid-template-columns: 1fr auto; }
-  .sistema { grid-column: 1 / -1; }
   .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel--ficha, .panel--resultado, .panel--catalogo, .panel--escalera, .panel--historial, .panel--parametros { grid-column: 1 / -1; }
 }
 @media (min-width: 1080px) {
-  .cabecera { grid-template-columns: 1fr auto auto; }
-  .sistema { grid-column: auto; }
+  html { scroll-padding-top: 7.25rem; }
+  /* Fija y de borde a borde: la sombra lateral pinta el fondo fuera del ancho máximo sin crear desborde. */
+  .cabecera { position: sticky; top: 0; z-index: 9; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--e6); background: var(--fondo); box-shadow: 0 0 0 100vmax var(--fondo); clip-path: inset(0 -100vmax); }
+  .menu { grid-column: 2; grid-row: 1; margin: 0; padding: 0; }
+  .interruptor { grid-column: 3; }
+  .panel--resultado { margin-top: 0; }
+  /* Sin análisis el contenido es corto: acompaña a la ficha mientras se llena, sin salirse del panel. */
+  .panel--resultado { display: flex; flex-direction: column; }
+  #resultado-cuerpo { flex: 1; }
+  .espera { position: sticky; top: 7.25rem; }
+  .panel--calculadora { align-self: start; }
   .rejilla { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto auto auto 1fr; }
   .panel--ficha { grid-column: span 5; }
   .panel--resultado { grid-column: span 7; }

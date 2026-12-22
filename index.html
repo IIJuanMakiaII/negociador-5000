@@ -6,10 +6,10 @@
   <title>El Negociador 5000 — Colombia</title>
   <meta name="description" content="Analiza ofertas de carros y motos usados en Colombia: valor ajustado por kilometraje, rango de negociación, papeles y presupuesto.">
   <meta name="color-scheme" content="dark light">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 1h25v25l-5 5H1V6z' fill='%230c1628'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%233fd8f0' stroke-width='3.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='4' width='30' height='24' rx='4' fill='%23ffcf1f'/%3E%3Crect x='3' y='6' width='26' height='20' rx='2.5' fill='none' stroke='%23101418' stroke-width='1.5'/%3E%3Cpath d='M11 22V10l10 12V10' fill='none' stroke='%23101418' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Se cargan sin bloquear: sin conexión quedan las fuentes del sistema definidas en tokens.css -->
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -26,13 +26,19 @@
   <div class="franja" aria-hidden="true"></div>
 
   <header class="cabecera">
-    <h1>EL NEGOCIADOR 5000 <span class="cabecera__pais">— COLOMBIA</span></h1>
+    <h1 class="placa placa--marca"><span class="placa__numero">El Negociador 5000</span> <span class="placa__ciudad">Colombia</span></h1>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#t-ficha">Analizar</a>
+      <a href="#t-catalogo">Catálogo</a>
+      <a href="#t-escalera">Entusiastas</a>
+      <a href="#t-calc">Cuánto puedo pagar</a>
+      <a href="#t-historial">Historial</a>
+    </nav>
     <fieldset class="interruptor" id="interruptor">
       <legend class="solo-lector">Tipo de vehículo</legend>
       <label><input type="radio" name="modo" value="carros" checked><span>CARROS</span></label>
       <label><input type="radio" name="modo" value="motos"><span>MOTOS</span></label>
     </fieldset>
-    <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>SISTEMA EN LÍNEA <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
   </header>
 
   <p class="aviso-ejemplo" id="aviso-ejemplo" hidden></p>
@@ -49,6 +55,7 @@
           <a class="boton" href="#t-catalogo" id="hero-catalogo"></a>
         </div>
       </div>
+      <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>SISTEMA EN LÍNEA <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
       <p class="credito credito--hero" id="hero-credito"></p>
     </div>
   </section>
@@ -103,7 +110,10 @@
             </div>
             <div class="campo campo--ancho">
               <label for="precio">Precio pedido <span class="opcional">(opcional)</span></label>
-              <div class="con-unidad"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio"></div>
+              <div class="placa placa--campo">
+                <div class="placa__numero"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio"></div>
+                <span class="placa__ciudad" id="placa-ciudad" aria-hidden="true"></span>
+              </div>
               <p class="campo__error" id="error-precio"></p>
             </div>
             <div class="campo campo--ancho">
@@ -126,7 +136,7 @@
         <p class="runt">Verifica siempre la placa en el RUNT antes de pagar.</p>
       </section>
 
-      <section class="panel panel--catalogo" aria-labelledby="t-catalogo">
+      <section class="seccion panel--catalogo" aria-labelledby="t-catalogo">
         <h2 id="t-catalogo">// Catálogo</h2>
         <form class="filtros" id="filtros" role="search" aria-label="Filtrar el catálogo">
           <div class="campo filtros__texto">
@@ -170,7 +180,7 @@
         <p class="nota">Estimación. No es asesoría financiera. No incluye tu historial crediticio, seguros ni costos de mantenimiento. Consulta con una entidad financiera.</p>
       </section>
 
-      <section class="panel panel--escalera" aria-labelledby="t-escalera">
+      <section class="seccion panel--escalera" aria-labelledby="t-escalera">
         <h2 id="t-escalera">// Escalera de entusiastas</h2>
         <p class="nota" id="escalera-intro"></p>
         <div class="fichas" id="escalera-topes" role="radiogroup" aria-label="Presupuesto"></div>
@@ -188,12 +198,12 @@
         <p class="solo-lector" id="ruleta-anuncio" aria-live="polite"></p>
       </section>
 
-      <section class="panel panel--historial" aria-labelledby="t-historial">
+      <section class="seccion panel--historial" aria-labelledby="t-historial">
         <h2 id="t-historial">// Historial local</h2>
         <div id="historial"></div>
       </section>
 
-      <section class="panel panel--parametros" aria-labelledby="t-param">
+      <section class="seccion panel--parametros" aria-labelledby="t-param">
         <h2 id="t-param">// Parámetros y fuentes</h2>
         <p class="nota">Los costos de traspaso, SOAT, impuestos y revisión son estimados y varían por ciudad y por año. Todos se editan en data/config.json.</p>
         <details>

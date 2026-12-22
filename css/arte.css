@@ -17,34 +17,35 @@
 .hero__foto:empty { display: none; }
 .hero__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero__texto { display: grid; gap: var(--e4); padding: var(--e5) var(--e4); }
-.hero .hero__titulo { font: 700 clamp(2rem, 1.3rem + 3vw, 3.5rem)/1.02 var(--display); color: #fff; max-width: 12ch; text-wrap: balance; }
+.hero .hero__titulo { font: 700 clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem)/0.94 var(--display); color: #fff; max-width: 10ch; text-wrap: balance; }
 .hero__sub { max-width: 40ch; color: #d6e2f3; font-size: var(--t-m); }
 .hero__acciones { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .hero .boton { background: #1c2c49; color: #fff; }
 .hero .boton:hover { background: #2b4268; }
-.hero .boton--hero, .hero .boton--hero:hover { background: #fcd116; color: #06101f; box-shadow: none; }
+.hero .boton--hero, .hero .boton--hero:hover { background: var(--placa); color: var(--placa-tinta); }
 .credito--hero { padding: 0 var(--e4) var(--e3); color: #d6e2f3; }
+.hero .sistema { position: absolute; top: 0; right: 0; padding: var(--e1) var(--e3); background: rgb(6 16 31 / .8); }
 @media (min-width: 720px) {
-  .hero__marco { min-height: 27rem; display: grid; align-items: center; }
+  .hero__marco { min-height: 30rem; display: grid; align-items: center; }
   .hero__foto { position: absolute; inset: 0; aspect-ratio: auto; overflow: hidden; }
   .hero__foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 16 31 / .94) 0%, rgb(6 16 31 / .82) 32%, rgb(6 16 31 / 0) 66%); }
   /* Corre la moto hacia la derecha para que no quede debajo del texto. */
   :root[data-modo="motos"] .hero__foto img { transform: scale(1.22); transform-origin: 0 70%; }
-  .hero__texto { position: relative; max-width: 34rem; padding: var(--e6); }
+  .hero__texto { position: relative; max-width: 36rem; padding: var(--e6); }
   .credito--hero { position: absolute; right: var(--bisel); bottom: 0; padding: 2px var(--e2); background: rgb(6 16 31 / .8); }
 }
 
 /* ---------- Tarjetas ---------- */
 .catalogo, .escalera { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--e3); margin-top: var(--e4); }
 .catalogo > li, .escalera > li { display: grid; min-width: 0; }
-.tarjeta { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0 0 var(--e3); text-align: left; background: var(--panel-alto); border: 1px solid var(--linea); cursor: pointer; }
+.tarjeta { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0 0 var(--e3); text-align: left; background: var(--panel); border: 0; outline: 1px solid transparent; cursor: pointer; }
 .tarjeta .foto { width: 100%; margin-bottom: var(--e2); }
 .tarjeta > span:not(.foto) { padding-inline: var(--e3); }
-.tarjeta:hover { border-color: var(--acento); }
-.tarjeta:hover img { filter: brightness(1.08); }
-.tarjeta__nombre { font: 600 var(--t-m)/1.25 var(--display); }
+.tarjeta:hover { background: var(--panel-alto); }
+.tarjeta:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.tarjeta__nombre { font: 600 1.375rem/1.1 var(--display); }
 .tarjeta__detalle { font-size: var(--t-xs); color: var(--tenue); }
-.tarjeta__precio { color: var(--acento); font-weight: 600; font-size: var(--t-xs); }
+.tarjeta__precio { margin-top: auto; padding-top: var(--e2); font: 600 0.9375rem/1.4 var(--mono); }
 .catalogo__mas { width: 100%; margin-top: var(--e4); }
 @media (max-width: 519px) {
   .catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2); }
@@ -74,6 +75,12 @@
 .vista .foto { aspect-ratio: 16 / 9; }
 .vista__mas { margin-top: var(--e2); }
 .resultado__cabecera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 14rem); gap: var(--e4); align-items: center; margin-bottom: var(--e3); }
+.resultado__nombre { font: 600 var(--t-l)/1.15 var(--display); }
+.resultado__oferta .nota { margin: 0; }
+@media (max-width: 519px) {
+  .resultado__cabecera { grid-template-columns: minmax(0, 1fr); }
+  .resultado__cabecera .foto { grid-row: 1; aspect-ratio: 16 / 9; }
+}
 .tambor__texto { display: grid; gap: var(--e2); align-content: center; }
 .creditos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--e1) var(--e5); margin-top: var(--e3); font-size: var(--t-xs); color: var(--tenue); }
 .creditos strong { color: var(--texto); font-weight: 600; }
@@ -85,14 +92,14 @@
 .versiones__lista { max-height: 26rem; overflow-y: auto; overscroll-behavior: auto; border: 1px solid var(--borde-control); background: var(--panel-alto); }
 .versiones__lista:empty { display: none; }
 .versiones[data-falta] .versiones__lista { border-color: var(--rojo); box-shadow: inset 3px 0 0 var(--rojo); }
-.versiones__motor { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: var(--e1) var(--e3); background: var(--linea); color: var(--texto); font: 600 var(--t-s)/1.6 var(--display); }
+.versiones__motor { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: var(--e1) var(--e3); background: var(--linea); color: var(--texto); font: 600 var(--t-m)/1.6 var(--display); }
 .version { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--e3); padding: var(--e2) var(--e3); cursor: pointer; }
 .version + .version { border-top: 1px solid var(--linea); }
 .version:hover { background: var(--panel); }
 .version input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .version:has(input:focus-visible) { outline: 3px solid var(--ambar); outline-offset: -3px; }
 .version__nombre { font-weight: 600; overflow-wrap: anywhere; }
-.version__precio { color: var(--acento); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.version__precio { font: 600 0.9375rem/1.6 var(--mono); text-align: right; }
 .version__detalle { grid-column: 1 / -1; color: var(--tenue); font-size: var(--t-xs); }
 .version--elegida { box-shadow: inset 4px 0 0 var(--acento); padding-block: var(--e3); }
 .versiones .enlace { justify-self: start; }

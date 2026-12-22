@@ -1,8 +1,8 @@
 /* Colores, tipografías y espaciados. El tema claro solo cambia valores, nunca reglas. */
 :root {
   color-scheme: dark;
-  --fondo: #070d1a;
-  --rejilla: #0e1930;
+  --fondo: #070c17;
+  --rejilla: #0b1424;
   --panel: #0c1628;
   --panel-alto: #14223b;
   --linea: #2b4268;
@@ -16,16 +16,20 @@
   --naranja: #ff9a5e;
   --rojo: #ff7b86;
   --sobre-acento: #06101f;
+  /* Placa colombiana: igual en los dos temas, como en la calle. */
+  --placa: #ffcf1f;
+  --placa-tinta: #101418;
   --acento: var(--cian);
 
-  --display: "Chakra Petch", "Eurostile", "Bahnschrift", ui-monospace, "Menlo", "Consolas", monospace;
+  --display: "Barlow Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --texto-fuente: "Barlow", system-ui, "Segoe UI", "Roboto", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", "Courier New", monospace;
 
-  --t-xs: 0.8125rem;
-  --t-s: 0.875rem;
-  --t-m: 1rem;
-  --t-l: 1.25rem;
-  --t-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  --t-xs: 0.875rem;
+  --t-s: 1rem;
+  --t-m: 1.125rem;
+  --t-l: 1.5rem;
+  --t-xl: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
 
   --e1: 0.25rem;
   --e2: 0.5rem;
@@ -33,6 +37,7 @@
   --e4: 1rem;
   --e5: 1.5rem;
   --e6: 2rem;
+  --e7: 4rem;
   --bisel: 16px;
   --bisel-chico: 9px;
 }
