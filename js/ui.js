@@ -4,6 +4,7 @@ import * as f from './format.js';
 import { posicionEnEscala } from './calc.js';
 import { silueta } from './arte.js';
 import { agruparPorMotor, datosTecnicos } from './catalogo.js';
+import { enlaceFotos } from './data.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -53,7 +54,9 @@ export function pintarVista(contenedor, { datos, referencia, modo }) {
   if (!referencia) return contenedor.replaceChildren();
   contenedor.replaceChildren(
     foto(datos, { nombre: `${referencia.marca} ${referencia.linea}`, tipo: referencia.tipo, modo, inmediata: true }),
-    ...(datos ? [el('p', { class: 'credito' }, ...credito(datos), '. Imagen ilustrativa.')] : []));
+    ...(datos ? [el('p', { class: 'credito' }, ...credito(datos), '. Imagen ilustrativa.')] : []),
+    el('a', { class: 'boton vista__mas', href: enlaceFotos(referencia, modo), target: '_blank', rel: 'noopener noreferrer' }, 'Ver fotos de este modelo'),
+    el('p', { class: 'credito' }, 'Abre Google Imágenes en otra pestaña. Esas fotos son de sus autores, no de esta página.'));
 }
 
 export function pintarHero({ modo, portada, total }) {

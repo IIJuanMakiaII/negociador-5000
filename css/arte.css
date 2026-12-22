@@ -72,6 +72,7 @@
 /* ---------- Ficha, resultado y ruleta ---------- */
 .vista { scroll-margin-top: var(--e4); display: grid; gap: var(--e1); }
 .vista .foto { aspect-ratio: 16 / 9; }
+.vista__mas { margin-top: var(--e2); }
 .resultado__cabecera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 14rem); gap: var(--e4); align-items: center; margin-bottom: var(--e3); }
 .tambor__texto { display: grid; gap: var(--e2); align-content: center; }
 .creditos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--e1) var(--e5); margin-top: var(--e3); font-size: var(--t-xs); color: var(--tenue); }

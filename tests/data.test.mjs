@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claveFoto, hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
+import { claveFoto, enlaceFotos, hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
 import { agruparLineas, filtrarLineas } from '../js/catalogo.js';
 import { convertir, crearId, decodificar, leerNumero } from '../scripts/csv-to-json.mjs';
 
@@ -46,6 +46,15 @@ describe('fotos', () => {
     for (const f of [...Object.values(fotos.carros), ...Object.values(fotos.motos), ...Object.values(fotos.portada)]) {
       assert.match(f.licencia, /^(CC0|CC BY( |-SA )|Public domain|Unsplash License|Pexels License)/i, f.archivo);
       assert.ok(existsSync(path.join(RAIZ, 'img', f.archivo)), f.archivo);
+    }
+  });
+  test('el enlace a más fotos solo lleva marca, línea y tipo de vehículo', () => {
+    for (const modo of ['carros', 'motos']) {
+      for (const r of leer(modo)) {
+        const u = new URL(enlaceFotos(r, modo));
+        assert.equal(u.origin + u.pathname, 'https://www.google.com/search');
+        assert.deepEqual([...u.searchParams], [['q', `${r.marca} ${r.linea} ${modo === 'motos' ? 'moto' : 'carro'} Colombia`], ['udm', '2']]);
+      }
     }
   });
   test('cada foto corresponde a una línea que existe', () => {

@@ -118,6 +118,9 @@ export function validarConfig(config) {
 /** Clave de foto: una por línea, para que sobreviva si se reemplazan las versiones con el CSV. */
 export const claveFoto = (r) => `${r.marca}|${r.linea}`;
 
+/** Búsqueda de fotos del modelo en Google. La app no copia ni carga esas fotos: solo abre el enlace si alguien lo toca. */
+export const enlaceFotos = (r, modo) => `https://www.google.com/search?${new URLSearchParams({ q: `${r.marca} ${r.linea} ${modo === 'motos' ? 'moto' : 'carro'} Colombia`, udm: '2' })}`;
+
 const ORIGENES_FOTO = ['https://commons.wikimedia.org/', 'https://unsplash.com/photos/', 'https://www.flickr.com/photos/', 'https://www.pexels.com/photo/'];
 
 export function validarFotos(fotos) {
