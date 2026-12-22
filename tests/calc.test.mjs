@@ -234,7 +234,7 @@ describe('análisis completo', () => {
     assert.equal(r.veredicto, null);
     assert.equal(r.negociacion, null);
     assert.equal(r.banderas.length, 1);
-    assert.match(construirResumen(r, referencia), /Sin dato de guía/);
+    assert.match(construirResumen(r, referencia), /Sin valor de referencia/);
   });
   test('el resumen avisa que son datos de ejemplo e incluye la bandera', () => {
     const t = construirResumen(analizar(), referencia);

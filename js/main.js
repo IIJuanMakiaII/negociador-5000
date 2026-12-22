@@ -3,7 +3,8 @@
 import * as calc from './calc.js';
 import * as f from './format.js';
 import * as ui from './ui.js';
-import { cargarDatos, hayEjemplos } from './data.js';
+import { cargarDatos, claveFoto, hayEjemplos } from './data.js';
+import { agruparLineas, aniosDe, filtrarLineas, versionesDe } from './catalogo.js';
 import { agregarAlHistorial, borrarHistorial, historialPersistente, leerHistorial } from './storage.js';
 import { actual, buscarReferencia, entusiastas, estado, parametro, referencias } from './state.js';
 
@@ -28,10 +29,13 @@ function formatearEnVivo(input) {
   input.setSelectionRange(pos, pos);
 }
 
-function mostrarPanel(nodo) {
+/** Lleva la vista a un nodo y le da el foco, o al campo que toca llenar si es otro. */
+function mostrarPanel(nodo, foco = nodo) {
   nodo.scrollIntoView({ behavior: menosMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
-  nodo.focus({ preventScroll: true });
+  foco.focus({ preventScroll: true });
 }
+
+const datosFoto = (r, modo = estado.modo) => (r ? estado.datos.fotos[modo][typeof r === 'string' ? r : claveFoto(r)] : undefined);
 
 /* ---------- Ficha ---------- */
 
@@ -46,20 +50,69 @@ function llenarLineas() {
   llenarVersiones();
 }
 
+const lineaElegida = () => ({ marca: $('marca').value, linea: $('linea').value });
+const anioElegido = () => Number($('anio').value) || null;
+
+/** Al cambiar de línea: años con valor primero, y la versión solo si no hay más opciones. */
 function llenarVersiones() {
-  const marca = $('marca').value;
-  const linea = $('linea').value;
-  const versiones = referencias().filter((r) => r.marca === marca && r.linea === linea);
-  ui.llenarSelect($('version'), versiones.map((r) => ({ valor: r.id, texto: r.version })), linea ? 'Elige' : 'Primero la línea');
-  $('version').disabled = !linea;
-  if (versiones.length === 1) $('version').value = versiones[0].id;
-  pintarPista();
+  const versiones = versionesDe(referencias(), lineaElegida());
+  llenarAnios(versiones);
+  $('v-texto').value = '';
+  $('version').value = versiones.length === 1 ? versiones[0].id : '';
+  pintarVersiones();
 }
 
-function pintarPista() {
-  const r = buscarReferencia($('version').value);
-  const anios = r ? Object.keys(r.valores_cop) : [];
-  $('pista-version').textContent = r ? `Guía con valores de ${anios[0]} a ${anios.at(-1)}.` : '';
+function llenarAnios(versiones) {
+  const antes = $('anio').value;
+  const { anio_min: minimo } = parametro('limites_formulario');
+  const todos = Array.from({ length: estado.anioActual + 2 - minimo }, (_, i) => estado.anioActual + 1 - i);
+  const conValor = aniosDe(versiones);
+  const resto = todos.filter((a) => !conValor.includes(a));
+  ui.llenarSelect($('anio'), conValor.length ? [{ grupo: 'Con valor de referencia', opciones: conValor }, { grupo: 'Sin valor para esta línea', opciones: resto }] : todos, 'Elige');
+  $('anio').value = antes;
+}
+
+function pintarVersiones() {
+  const linea = lineaElegida();
+  const anio = anioElegido();
+  const todas = versionesDe(referencias(), linea);
+  const elegida = buscarReferencia($('version').value);
+  const delAnio = versionesDe(todas, { ...linea, anio });
+  const base = delAnio.length ? delAnio : todas;
+  const lista = elegida ? [elegida] : versionesDe(base, { ...linea, texto: $('v-texto').value });
+  ui.pintarVersiones($('versiones-lista'), lista, { modo: estado.modo, anio, elegida: elegida?.id, alElegir: elegirVersion });
+  const plural = (n) => `${n} ${n === 1 ? 'versión' : 'versiones'}`;
+  $('versiones-filtro').hidden = Boolean(elegida) || todas.length < 6;
+  $('versiones-conteo').textContent = !todas.length ? 'Elige marca y línea para ver las versiones.'
+    : elegida ? ''
+      : !lista.length ? 'Ninguna versión coincide. Prueba con otra palabra.'
+        : anio && !delAnio.length ? `Ninguna tiene valor para ${anio}. Estas son las ${plural(todas.length)} de la línea.`
+          : `${plural(lista.length)}${anio ? ` con valor en ${anio}` : ''}. ${anio ? '' : 'Elige el año para ver el valor exacto.'}`;
+  const otras = base.filter((r) => r.id !== elegida?.id).length;
+  $('versiones-cambiar').hidden = !elegida || !otras;
+  $('versiones-cambiar').textContent = `Ver ${otras === 1 ? 'la otra versión' : `las otras ${otras} versiones`}${anio && delAnio.length ? ` de ${anio}` : ''}`;
+  const muestra = elegida ?? todas[0];
+  ui.pintarVista($('vista'), { datos: datosFoto(muestra), referencia: muestra, modo: estado.modo });
+}
+
+function elegirVersion(id) {
+  $('version').value = id;
+  pintarVersiones();
+  validarCampo('version');
+  marcarDesactualizado();
+  $('versiones-lista').querySelector('input:checked')?.focus({ preventScroll: true });
+}
+
+/** Un año que la versión elegida no tiene, pero otras sí, obliga a elegir de nuevo. */
+function cambiarAnio() {
+  validarCampo('anio');
+  const elegida = buscarReferencia($('version').value);
+  const anio = anioElegido();
+  if (elegida && anio && !elegida.valores_cop[anio] && versionesDe(referencias(), { ...lineaElegida(), anio }).length) {
+    $('version').value = '';
+    avisar(`${elegida.version} no tiene valor para ${anio}. Elige entre las versiones de ese año.`);
+  }
+  pintarVersiones();
 }
 
 function leerFicha() {
@@ -71,6 +124,7 @@ function leerFicha() {
     anio: Number.parseInt(datos.get('anio'), 10),
     km: f.leerEntero(datos.get('km')),
     precio: f.leerEntero(datos.get('precio')),
+    anuncios: f.leerEntero(datos.get('anuncios')),
     color: datos.get('color'),
     ciudad: datos.get('ciudad'),
     papeles: Object.fromEntries(ui.PAPELES.map((p) => [p.clave, datos.get(p.clave)])),
@@ -79,23 +133,24 @@ function leerFicha() {
 
 function escribirFicha(ficha) {
   $('ficha').reset();
-  for (const campo of ['version', 'anio', 'km', 'precio']) ui.pintarError(campo);
+  for (const campo of ['version', 'anio', 'km', 'precio', 'anuncios']) ui.pintarError(campo);
   $('marca').value = ficha?.marca ?? '';
   llenarLineas();
   if (ficha) {
     $('linea').value = ficha.linea;
     llenarVersiones();
-    $('version').value = ficha.id;
+    $('version').value = ficha.id ?? '';
     $('anio').value = Number.isInteger(ficha.anio) ? ficha.anio : '';
     $('km').value = f.num(ficha.km ?? NaN);
     $('precio').value = f.num(ficha.precio ?? NaN);
+    $('anuncios').value = f.num(ficha.anuncios ?? NaN);
     for (const campo of ['color', 'ciudad']) if (ficha[campo]) $(campo).value = ficha[campo];
     for (const p of ui.PAPELES) {
       const radio = [...$('ficha').elements[p.clave]].find((x) => x.value === ficha.papeles?.[p.clave]);
       if (radio) radio.checked = true;
     }
   }
-  pintarPista();
+  pintarVersiones();
   ui.marcarRiesgos($('papeles'));
 }
 
@@ -120,8 +175,58 @@ function cargarEntusiasta(opcion) {
   const kmPorAnio = parametro(estado.modo === 'carros' ? 'km_esperados_por_anio_carro' : 'km_esperados_por_anio_moto');
   escribirFicha({ id: r.id, marca: r.marca, linea: r.linea, anio: opcion.anio, km: calc.kmEsperado(opcion.anio, estado.anioActual, kmPorAnio), precio: null });
   marcarDesactualizado();
-  mostrarPanel($('km'));
+  mostrarPanel($('vista'), $('km'));
   avisar(`Ficha cargada: ${r.marca} ${r.linea}, con el kilometraje esperado. Cámbialo por el real.`);
+}
+
+/* ---------- Catálogo ---------- */
+
+let lineasModo = [];
+let visibles = 0;
+const filtro = { tipo: '' };
+
+function pintarCatalogo({ mantener = false } = {}) {
+  const datos = new FormData($('filtros'));
+  const pagina = parametro('interfaz').catalogo_por_pagina;
+  if (!mantener) visibles = pagina;
+  const lista = filtrarLineas(lineasModo, { texto: datos.get('texto'), marca: datos.get('marca'), orden: datos.get('orden'), tope: Number(datos.get('tope')) || null, tipo: filtro.tipo });
+  ui.pintarCatalogo($('catalogo'), lista.slice(0, visibles), { modo: estado.modo, buscarFoto: (clave) => datosFoto(clave), alElegir: elegirDelCatalogo });
+  const nombre = estado.modo === 'carros' ? 'carros' : 'motos';
+  $('catalogo-conteo').textContent = lista.length ? `Mostrando ${Math.min(visibles, lista.length)} de ${lista.length} ${nombre}.` : `Ningún resultado. Quita un filtro o prueba con otra palabra.`;
+  const faltan = lista.length - visibles;
+  $('catalogo-mas').hidden = faltan <= 0;
+  $('catalogo-mas').textContent = `Ver ${Math.min(faltan, pagina)} más`;
+}
+
+function prepararCatalogo() {
+  lineasModo = agruparLineas(referencias());
+  filtro.tipo = '';
+  $('filtros').reset();
+  $('f-texto').placeholder = estado.modo === 'carros' ? 'Mazda, híbrido, 4x4…' : 'Pulsar, scooter, ABS…';
+  ui.llenarSelect($('f-marca'), unicos(lineasModo.map((l) => l.marca)), 'Todas');
+  ui.llenarSelect($('f-tope'), entusiastas().map((e) => ({ valor: e.escalon_cop, texto: `Hasta ${f.millones(e.escalon_cop)}` })), 'Cualquiera');
+  const tipos = unicos(lineasModo.map((l) => l.tipo));
+  ui.pintarFichas($('f-tipos'), 'tipo', [{ valor: '', texto: 'Todos' }, ...tipos.map((t) => ({ valor: t, texto: `${t[0].toUpperCase()}${t.slice(1)}` }))], '',
+    (tipo) => { filtro.tipo = tipo; pintarCatalogo(); });
+  pintarCatalogo();
+}
+
+function elegirDelCatalogo(l) {
+  escribirFicha({ marca: l.marca, linea: l.linea, id: l.versiones.length === 1 ? l.versiones[0].id : '' });
+  marcarDesactualizado();
+  mostrarPanel($('vista'), $('anio'));
+  avisar(`${l.marca} ${l.linea} en la ficha. Elige el año${l.versiones.length > 1 ? ' y la versión' : ''}.`);
+}
+
+/* ---------- Escalera ---------- */
+
+function pintarEscalera(indice = Math.min(3, entusiastas().length - 1)) {
+  ui.pintarFichas($('escalera-topes'), 'escalon', entusiastas().map((e, i) => ({ valor: i, texto: `Hasta ${f.millones(e.escalon_cop)}` })), indice, pintarOpciones);
+  pintarOpciones(indice);
+}
+
+function pintarOpciones(indice) {
+  ui.pintarEscalera($('escalera'), entusiastas()[indice], { modo: estado.modo, buscar: buscarReferencia, buscarFoto: datosFoto, alElegir: cargarEntusiasta });
 }
 
 /* ---------- Resultado ---------- */
@@ -132,7 +237,7 @@ function pintarResultado() {
   const referencia = buscarReferencia(analisis.entrada.id);
   const resumen = f.construirResumen(analisis, referencia);
   ui.pintarResultado($('resultado-cuerpo'), {
-    analisis, referencia, desactualizado, config: estado.datos.config,
+    analisis, referencia, datosFoto: datosFoto(referencia), desactualizado, config: estado.datos.config,
     acciones: { copiar: () => copiar(resumen), whatsapp: `https://wa.me/?text=${encodeURIComponent(resumen)}` },
   });
 }
@@ -155,9 +260,11 @@ async function copiar(texto) {
 function analizar(evento) {
   evento.preventDefault();
   const errores = erroresFicha();
-  for (const campo of ['version', 'anio', 'km', 'precio']) ui.pintarError(campo, errores[campo]);
+  for (const campo of ['version', 'anio', 'km', 'precio', 'anuncios']) ui.pintarError(campo, errores[campo]);
   if (Object.keys(errores).length) {
-    $('ficha').querySelector('[aria-invalid="true"]:not(:disabled)')?.focus();
+    const orden = [errores.version && !$('linea').value ? $('marca').value ? 'linea' : 'marca' : null, errores.anio && 'anio', errores.km && 'km', errores.version && 'v', errores.precio && 'precio', errores.anuncios && 'anuncios'].find(Boolean);
+    if (orden === 'v') mostrarPanel($('versiones'), $('versiones-lista').querySelector('input') ?? $('v-texto'));
+    else $(orden).focus();
     return;
   }
   const entrada = leerFicha();
@@ -174,7 +281,7 @@ function analizar(evento) {
   mostrarPanel($('resultado'));
 
   const rojas = analisis.banderas.filter((b) => b.nivel === 'roja').map((b) => `Bandera roja: ${b.titulo}.`);
-  const veredicto = analisis.valorAjustado === null ? 'Sin dato de guía para ese año.'
+  const veredicto = analisis.valorAjustado === null ? 'Sin valor de referencia para ese año.'
     : `${analisis.veredicto ? `${f.VEREDICTOS[analisis.veredicto.codigo].titulo}. ` : ''}Valor ajustado: ${f.cop(analisis.valorAjustado)}.`;
   $('anuncio').textContent = [...rojas, veredicto].join(' ');
 }
@@ -243,7 +350,7 @@ function reiniciarRuleta() {
   const tope = e ? `hasta ${f.cop(e.escalon_cop)}` : 'sin opciones';
   $('ruleta-valor').textContent = tope;
   $('ruleta-escalon').setAttribute('aria-valuetext', tope);
-  ui.pintarTambor($('tambor'), { texto: e ? 'Elige un presupuesto y lanza' : 'No hay vehículos de entusiasta para estos datos' });
+  ui.pintarTambor($('tambor'), { texto: e ? 'Mueve el presupuesto y lanza' : 'No hay vehículos de entusiasta para estos datos' });
 }
 
 function lanzar() {
@@ -260,19 +367,20 @@ function lanzar() {
     clearInterval(giro);
     estado.girando = false;
     $('lanzar').disabled = false;
-    ui.pintarTambor($('tambor'), { opcion, referencia, alCargar: () => cargarEntusiasta(opcion) });
+    ui.pintarTambor($('tambor'), { opcion, referencia, datosFoto: datosFoto(referencia), modo: estado.modo, alCargar: () => cargarEntusiasta(opcion) });
     $('ruleta-anuncio').textContent = `Salió ${f.nombreVehiculo(referencia)}, modelo ${opcion.anio}.`;
   };
   if (menosMovimiento.matches) return terminar();
   estado.girando = true;
   $('lanzar').disabled = true;
   const { ruleta_pasos: pasos, ruleta_intervalo_ms: intervalo } = parametro('interfaz');
-  const todas = referencias();
+  // Gira solo entre fotos de este escalón, que ya están en pantalla o se cargan una vez.
+  const todas = opciones.map((o) => buscarReferencia(o.id));
   let paso = 0;
   giro = setInterval(() => {
     if (paso++ >= pasos) return terminar();
     const r = todas[calc.sortear(todas, Math.random)];
-    ui.pintarTambor($('tambor'), { texto: `${r.marca} ${r.linea}` });
+    ui.pintarTambor($('tambor'), { texto: `${r.marca} ${r.linea}`, referencia: r, datosFoto: datosFoto(r), modo: estado.modo });
   }, intervalo);
 }
 
@@ -295,28 +403,28 @@ function pintarHistorial() {
 
 /* ---------- Modo ---------- */
 
-const PIE = {
-  real: 'Los valores de referencia provienen de la Guía de Valores de Fasecolda, que es un indicativo del mercado y no un precio oficial.',
-  ejemplo: 'Los valores cargados ahora son de ejemplo. La app está pensada para usar la Guía de Valores de Fasecolda, que es un indicativo del mercado y no un precio oficial.',
-};
+const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Es la base del impuesto, no un precio de mercado. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
 
 function pintarModo() {
   const { modo } = estado;
   document.documentElement.dataset.modo = modo;
+  ui.pintarHero({ modo, portada: estado.datos.fotos.portada?.[modo], total: new Set(referencias().map(claveFoto)).size });
   document.querySelector(`[name="modo"][value="${modo}"]`).checked = true;
-  const ejemplo = hayEjemplos(referencias());
-  $('aviso-ejemplo').hidden = !ejemplo;
-  $('pie-fuente').textContent = `${ejemplo ? PIE.ejemplo : PIE.real} Esta app no está afiliada ni respaldada por Fasecolda, MercadoLibre, TuCarro ni el RUNT.`;
-  $('precio').placeholder = modo === 'carros' ? '45.000.000' : '9.500.000';
+  const ejemplos = referencias().filter((r) => r.es_ejemplo).length;
+  $('aviso-ejemplo').hidden = !hayEjemplos(referencias());
+  $('aviso-ejemplo').textContent = `${ejemplos} de ${referencias().length} referencias tienen valores de EJEMPLO y están marcadas${modo === 'motos' ? ': son de 125 cc o menos, no pagan impuesto y no salen en la tabla oficial' : ''}.`;
+  $('pie-fuente').textContent = `${PIE} Esta app no está afiliada ni respaldada por el Ministerio de Transporte, Fasecolda, MercadoLibre, TuCarro ni el RUNT.`;
+  $('anuncios').placeholder = $('precio').placeholder = modo === 'carros' ? '45.000.000' : '9.500.000';
   $('escalera-intro').textContent = modo === 'carros'
-    ? 'Un carro con carácter para cada presupuesto. Toca uno para cargarlo en la ficha.'
-    : 'Una moto con carácter para cada presupuesto. Toca una para cargarla en la ficha.';
+    ? 'Carros con carácter para cada presupuesto. Toca uno para cargarlo en la ficha.'
+    : 'Motos con carácter para cada presupuesto. Toca una para cargarla en la ficha.';
 
   ui.llenarSelect($('marca'), unicos(referencias().map((r) => r.marca)), 'Elige');
   escribirFicha(actual().ficha);
   pintarResultado();
   calcular();
-  ui.pintarEscalera($('escalera'), entusiastas(), buscarReferencia, cargarEntusiasta);
+  prepararCatalogo();
+  pintarEscalera();
   $('ruleta-escalon').value = 0;
   reiniciarRuleta();
 }
@@ -331,23 +439,26 @@ function cambiarModo(modo) {
 /* ---------- Arranque ---------- */
 
 function prepararFicha() {
-  const { anio_min: minimo } = parametro('limites_formulario');
-  const anios = [];
-  for (let a = estado.anioActual + 1; a >= minimo; a--) anios.push(a);
-  ui.llenarSelect($('anio'), anios, 'Elige');
   ui.llenarSelect($('color'), Object.keys(parametro('ajuste_por_color')));
   ui.llenarSelect($('ciudad'), parametro('ciudades').map((c) => c.nombre));
   ui.pintarPapeles($('papeles'));
 
   $('marca').addEventListener('change', llenarLineas);
   $('linea').addEventListener('change', llenarVersiones);
-  $('version').addEventListener('change', pintarPista);
-  for (const campo of ['km', 'precio']) {
+  $('v-texto').addEventListener('input', (e) => { e.stopPropagation(); pintarVersiones(); });
+  $('v-texto').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  $('versiones-cambiar').addEventListener('click', () => {
+    $('version').value = '';
+    pintarVersiones();
+    marcarDesactualizado();
+    ($('versiones-filtro').hidden ? $('versiones-lista').querySelector('input') : $('v-texto')).focus({ preventScroll: true });
+  });
+  for (const campo of ['km', 'precio', 'anuncios']) {
     $(campo).addEventListener('input', () => { formatearEnVivo($(campo)); if ($(campo).hasAttribute('aria-invalid')) validarCampo(campo); });
     $(campo).addEventListener('change', () => validarCampo(campo));
   }
-  $('anio').addEventListener('change', () => validarCampo('anio'));
-  for (const id of ['marca', 'linea', 'version']) {
+  $('anio').addEventListener('change', cambiarAnio);
+  for (const id of ['marca', 'linea']) {
     $(id).addEventListener('change', () => { if ($('version').value || $('error-version').textContent) validarCampo('version'); });
   }
   $('papeles').addEventListener('change', () => ui.marcarRiesgos($('papeles')));
@@ -376,6 +487,16 @@ async function iniciar() {
   prepararFicha();
   prepararCalculadora();
   ui.pintarParametros($('parametros'), estado.datos.config);
+  ui.pintarCreditos($('creditos'), estado.datos.fotos);
+  $('filtros').addEventListener('submit', (e) => e.preventDefault());
+  for (const id of ['f-marca', 'f-tope', 'f-orden']) $(id).addEventListener('change', () => pintarCatalogo());
+  $('f-texto').addEventListener('input', () => pintarCatalogo());
+  $('catalogo-mas').addEventListener('click', () => {
+    const antes = visibles;
+    visibles += parametro('interfaz').catalogo_por_pagina;
+    pintarCatalogo({ mantener: true });
+    $('catalogo').children[antes]?.querySelector('button').focus({ preventScroll: true });
+  });
   pintarVencidos();
   pintarModo();
   pintarHistorial();

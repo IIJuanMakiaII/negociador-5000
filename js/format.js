@@ -8,6 +8,7 @@ export const num = (n) => (Number.isFinite(n) ? fNum.format(n) : '');
 export const km = (n) => `${fNum.format(n)} km`;
 export const pct = (n, decimales = 0) =>
   `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n * 100)}\u00A0%`;
+export const factor = (n) => new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 export const pctConSigno = (n) => `${n > 0 ? '+' : ''}${pct(n, 1)}`;
 export const millones = (n) => `$${fNum.format(n / 1e6)} M`;
 
@@ -41,7 +42,7 @@ export function construirResumen(a, referencia) {
   ];
   if (a.entrada.precio) lineas.push(`Precio pedido: ${cop(a.entrada.precio)}`);
   if (a.valorAjustado === null) {
-    lineas.push('Sin dato de guía para ese año: no hay veredicto de precio.');
+    lineas.push('Sin valor de referencia para ese año: no hay veredicto de precio.');
   } else {
     if (a.veredicto) lineas.push(`Veredicto: ${VEREDICTOS[a.veredicto.codigo].titulo} (${pct(a.veredicto.ratio)} del valor ajustado)`);
     lineas.push(
@@ -53,7 +54,9 @@ export function construirResumen(a, referencia) {
     );
   }
   for (const b of a.banderas.filter((x) => x.nivel === 'roja')) lineas.push(`BANDERA ROJA: ${b.titulo}. ${b.mensaje}`);
+  if (a.mercado.origen === 'avaluo') lineas.push('Base: precio de mercado estimado desde el avalúo del Ministerio de Transporte. Compáralo con anuncios.');
+  if (a.mercado.origen === 'anuncios') lineas.push('Base: precio de anuncios parecidos escrito por quien hizo el análisis.');
   if (a.esEjemplo) lineas.push('OJO: calculado con datos de EJEMPLO, no con valores reales de mercado.');
-  lineas.push('Verifica siempre la placa en el RUNT antes de pagar. Esto no es un avalúo.');
+  lineas.push('Verifica siempre la placa en el RUNT antes de pagar. Esto no es un peritaje.');
   return lineas.join('\n');
 }

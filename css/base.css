@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+h2[id] { scroll-margin-top: var(--e4); }
 body {
   margin: 0;
   background-color: var(--fondo);
@@ -44,28 +45,33 @@ main { padding-bottom: var(--e6); }
   .cabecera { grid-template-columns: 1fr auto; }
   .sistema { grid-column: 1 / -1; }
   .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panel--ficha, .panel--resultado, .panel--escalera, .panel--historial, .panel--parametros { grid-column: 1 / -1; }
+  .panel--ficha, .panel--resultado, .panel--catalogo, .panel--escalera, .panel--historial, .panel--parametros { grid-column: 1 / -1; }
 }
 @media (min-width: 1080px) {
   .cabecera { grid-template-columns: 1fr auto auto; }
   .sistema { grid-column: auto; }
-  .rejilla { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+  .rejilla { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto auto auto 1fr; }
   .panel--ficha { grid-column: span 5; }
   .panel--resultado { grid-column: span 7; }
-  .panel--calculadora { grid-column: 1 / span 4; grid-row: 2 / span 2; }
-  .panel--escalera { grid-column: 5 / span 4; grid-row: 2 / span 2; }
-  .panel--ruleta { grid-column: 9 / span 4; grid-row: 2; }
-  .panel--historial { grid-column: 9 / span 4; grid-row: 3; }
-  .panel--parametros { grid-row: 4; }
+  .panel--calculadora { grid-column: 1 / span 5; grid-row: 4 / span 2; }
+  .panel--ruleta { grid-column: 6 / span 7; grid-row: 4; }
+  .panel--historial { grid-column: 6 / span 7; grid-row: 5; }
+  .tambor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .tambor > :only-child { grid-column: 1 / -1; }
+}
+@media (min-width: 720px) {
+  .panel--catalogo { grid-row: 2; }
+  .panel--escalera { grid-row: 3; }
+  .panel--parametros { grid-row: 7; }
 }
 @media (min-width: 720px) and (max-width: 1079px) {
   .panel--ficha { grid-row: 1; }
   .panel--resultado { grid-row: 2; }
-  .panel--calculadora { grid-column: 1; grid-row: 3 / span 2; }
-  .panel--ruleta { grid-column: 2; grid-row: 3; }
-  .panel--historial { grid-column: 2; grid-row: 4; }
-  .panel--escalera { grid-row: 5; }
-  .panel--parametros { grid-row: 6; }
+  .panel--catalogo { grid-row: 3; }
+  .panel--escalera { grid-row: 4; }
+  .panel--calculadora { grid-column: 1; grid-row: 5 / span 2; }
+  .panel--ruleta { grid-column: 2; grid-row: 5; }
+  .panel--historial { grid-column: 2; grid-row: 6; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,8 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { validarConfig, validarEntusiastas, validarReferencias } from '../js/data.js';
+import { existsSync } from 'node:fs';
+import { claveFoto, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const carpeta = path.resolve(process.argv[2] ?? path.join(RAIZ, 'data'));
@@ -23,6 +24,13 @@ const config = await leer('config');
 if (config) errores.push(...validarConfig(config));
 
 const resumen = [];
+const fotos = await leer('fotos');
+if (fotos) {
+  errores.push(...validarFotos(fotos));
+  for (const f of [...Object.values(fotos.carros ?? {}), ...Object.values(fotos.motos ?? {}), ...(fotos.portada ? Object.values(fotos.portada) : [])]) {
+    if (!existsSync(path.join(RAIZ, 'img', f.archivo))) errores.push(`fotos: no existe img/${f.archivo}`);
+  }
+}
 for (const modo of ['carros', 'motos']) {
   const referencias = await leer(modo);
   const entusiastas = await leer(`enthusiast_${modo}`);
@@ -30,7 +38,9 @@ for (const modo of ['carros', 'motos']) {
   if (Array.isArray(referencias) && entusiastas) errores.push(...validarEntusiastas(entusiastas, referencias, modo));
   if (Array.isArray(referencias)) {
     const ejemplos = referencias.filter((r) => r?.es_ejemplo === true).length;
-    resumen.push(`${modo}: ${referencias.length} referencias, ${ejemplos} de ejemplo`);
+    const lineas = [...new Set(referencias.map(claveFoto))];
+    const sinFoto = lineas.filter((l) => !fotos?.[modo]?.[l]);
+    resumen.push(`${modo}: ${referencias.length} referencias, ${ejemplos} de ejemplo; ${lineas.length - sinFoto.length} de ${lineas.length} líneas con foto${sinFoto.length ? ` (sin foto: ${sinFoto.join(', ').replaceAll('|', ' ')})` : ''}`);
   }
 }
 

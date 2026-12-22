@@ -1,14 +1,14 @@
 // Carga y validación de los JSON. Los validadores son puros y los reutiliza scripts/validate-data.mjs.
 
 export const TIPOS = {
-  carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup'],
-  motos: ['scooter', 'urbana', 'deportiva', 'naked', 'doble propósito', 'trabajo'],
+  carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup', 'deportivo'],
+  motos: ['scooter', 'urbana', 'deportiva', 'naked', 'doble propósito', 'trabajo', 'crucero'],
 };
-export const COMBUSTIBLES = ['gasolina', 'diésel', 'híbrido', 'eléctrico', 'gas'];
+export const COMBUSTIBLES = ['gasolina', 'diésel', 'híbrido', 'eléctrico', 'gas', 'sin confirmar'];
 export const PARAMETROS = [
   'smmlv_cop', 'ea_credito_carro', 'ea_credito_moto', 'plazos_meses', 'plazo_inicial_meses',
   'km_esperados_por_anio_carro', 'km_esperados_por_anio_moto', 'ajuste_por_km', 'tope_ajuste_km',
-  'ajuste_por_color', 'redondeo_cop', 'umbrales_veredicto', 'negociacion', 'costo_traspaso_pct',
+  'ajuste_por_color', 'factor_avaluo_mercado', 'redondeo_cop', 'umbrales_veredicto', 'negociacion', 'costo_traspaso_pct',
   'costo_traspaso_fijo', 'costo_soat', 'costo_revision', 'anios_sin_revision', 'costo_peritaje',
   'impuesto_vehicular', 'posturas', 'ingreso_en_smmlv', 'limites_formulario', 'interfaz', 'ciudades',
 ];
@@ -38,6 +38,9 @@ export function validarReferencias(lista, modo, anioActual) {
     if (texto(r.tipo) && !TIPOS[modo].includes(r.tipo)) error(`tipo "${r.tipo}" no válido (usa: ${TIPOS[modo].join(', ')})`);
     if (texto(r.combustible) && !COMBUSTIBLES.includes(r.combustible)) error(`combustible "${r.combustible}" no válido (usa: ${COMBUSTIBLES.join(', ')})`);
     if (!numero(r.cilindraje_cc) || r.cilindraje_cc < 0 || (r.cilindraje_cc === 0 && r.combustible !== 'eléctrico')) error('cilindraje_cc debe ser un número positivo');
+    if (r.caja !== undefined && !['manual', 'automática'].includes(r.caja)) error(`caja "${r.caja}" no válida`);
+    if (r.traccion !== undefined && !['4x2', '4x4'].includes(r.traccion)) error(`traccion "${r.traccion}" no válida`);
+    if (r.anios_segun !== undefined && !['version', 'motor', 'estimado'].includes(r.anios_segun)) error(`anios_segun "${r.anios_segun}" no válido`);
     if (typeof r.es_ejemplo !== 'boolean') error('es_ejemplo debe ser true o false');
     if (!r.valores_cop || typeof r.valores_cop !== 'object' || Array.isArray(r.valores_cop) || !Object.keys(r.valores_cop).length) {
       return error('valores_cop debe tener al menos un año');
@@ -96,6 +99,7 @@ export function validarConfig(config) {
   }
   const u = v('umbrales_veredicto');
   if (!(u.alerta_bajo < u.buena && u.buena < u.justo && u.justo < u.alto)) errores.push('config.umbrales_veredicto: los cortes deben ir de menor a mayor');
+  for (const m of ['carros', 'motos']) if (!(v('factor_avaluo_mercado')[m] > 0)) errores.push(`config.factor_avaluo_mercado: falta un número mayor que 0 para ${m}`);
   const n = v('negociacion');
   if (!(n.apertura > 0 && n.apertura <= n.objetivo && n.objetivo <= n.techo)) errores.push('config.negociacion: debe cumplir apertura <= objetivo <= techo');
   if (!Array.isArray(v('plazos_meses')) || !v('plazos_meses').every((x) => Number.isInteger(x) && x > 0)) errores.push('config.plazos_meses: deben ser enteros positivos');
@@ -107,6 +111,23 @@ export function validarConfig(config) {
   }
   for (const tipo of TIPOS.carros) {
     if (!v('costo_soat').clase_por_tipo?.[tipo]) errores.push(`config.costo_soat: falta la clase del tipo "${tipo}"`);
+  }
+  return errores;
+}
+
+/** Clave de foto: una por línea, para que sobreviva si se reemplazan las versiones con el CSV. */
+export const claveFoto = (r) => `${r.marca}|${r.linea}`;
+
+const ORIGENES_FOTO = ['https://commons.wikimedia.org/', 'https://unsplash.com/photos/', 'https://www.flickr.com/photos/'];
+
+export function validarFotos(fotos) {
+  if (!fotos || typeof fotos !== 'object' || Array.isArray(fotos)) return ['fotos: no es un objeto'];
+  const errores = [];
+  for (const grupo of ['portada', 'carros', 'motos']) {
+    for (const [clave, f] of Object.entries(fotos[grupo] ?? {})) {
+      for (const campo of ['archivo', 'autor', 'licencia', 'pagina']) if (!texto(f?.[campo])) errores.push(`fotos.${grupo}["${clave}"]: falta "${campo}"`);
+      if (texto(f?.pagina) && !ORIGENES_FOTO.some((o) => f.pagina.startsWith(o))) errores.push(`fotos.${grupo}["${clave}"]: "pagina" debe apuntar a Wikimedia Commons, Unsplash o Flickr`);
+    }
   }
   return errores;
 }
@@ -140,8 +161,11 @@ export async function cargarDatos(anioActual) {
     ...validarReferencias(motos, 'motos', anioActual),
   ];
   if (errores.length) throw new Error(`Los datos tienen errores. ${errores.slice(0, 3).join('. ')}.`);
+  // Las fotos son un adorno: si faltan o están dañadas, la app sigue con los dibujos.
+  const fotos = await leer('fotos').catch(() => null);
   return {
     config,
+    fotos: validarFotos(fotos).length ? { portada: {}, carros: {}, motos: {} } : fotos,
     referencias: { carros, motos },
     entusiastas: { carros: limpiarEntusiastas(entCarros, carros), motos: limpiarEntusiastas(entMotos, motos) },
   };

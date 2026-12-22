@@ -143,13 +143,7 @@ input[type="range"] { width: 100%; min-height: 36px; margin: 0; accent-color: va
 .maximo p { color: var(--tenue); }
 .maximo strong { display: block; font: 700 var(--t-xl)/1.15 var(--display); color: var(--verde); font-variant-numeric: tabular-nums; }
 
-/* ---------- Escalera y ruleta ---------- */
-.escalera { display: grid; gap: var(--e2); }
-.escalon { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--e1) var(--e3); width: 100%; padding: var(--e3); text-align: left; background: var(--panel-alto); border: 1px solid var(--linea); cursor: pointer; }
-.escalon:hover { border-color: var(--acento); }
-.escalon__tope { font: 700 var(--t-l)/1.2 var(--display); color: var(--acento); }
-.escalon__nombre { font: 600 var(--t-m)/1.25 var(--display); }
-.escalon__detalle { grid-column: 2; font-size: var(--t-xs); color: var(--tenue); }
+/* ---------- Ruleta ---------- */
 #ruleta-valor { color: var(--texto); font-weight: 600; }
 .tambor { display: grid; align-content: center; gap: var(--e2); min-height: 13.5rem; margin-block: var(--e3); padding: var(--e4); background: var(--panel-alto); border-block: 2px solid var(--acento); }
 .tambor .enlace { justify-self: start; }

@@ -2,6 +2,8 @@
 
 import * as f from './format.js';
 import { posicionEnEscala } from './calc.js';
+import { silueta } from './arte.js';
+import { agruparPorMotor, datosTecnicos } from './catalogo.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -25,14 +27,101 @@ export const selloParametro = (p) => (p.verificado ? sello('verificado', true) :
 const lista = (filas) => el('dl', { class: 'lista' }, filas.filter(Boolean).map(([nombre, valor, clase]) =>
   el('div', { class: clase }, el('dt', {}, nombre), el('dd', {}, valor))));
 
+/* ---------- Fotos ---------- */
+
+const rutaFoto = (f) => `img/${f.archivo}`;
+
+/** Foto real de la línea. Si no hay o no carga, muestra la silueta y lo dice. */
+export function foto(datos, { nombre, tipo, modo, inmediata = false }) {
+  const marco = el('span', { class: 'foto' });
+  const respaldo = () => {
+    marco.classList.add('foto--dibujo');
+    marco.replaceChildren(silueta(tipo, modo), el('span', { class: 'foto__sin' }, 'Sin foto'));
+  };
+  if (!datos) { respaldo(); return marco; }
+  marco.append(el('img', {
+    src: rutaFoto(datos), alt: nombre, width: 640, height: 427, decoding: 'async', loading: inmediata ? null : 'lazy',
+    style: datos.foco ? { 'object-position': datos.foco } : {}, onerror: respaldo,
+  }));
+  return marco;
+}
+
+const credito = (d) => ['Foto: ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.autor), `, ${d.licencia}`];
+
+export function pintarVista(contenedor, { datos, referencia, modo }) {
+  contenedor.hidden = !referencia;
+  if (!referencia) return contenedor.replaceChildren();
+  contenedor.replaceChildren(
+    foto(datos, { nombre: `${referencia.marca} ${referencia.linea}`, tipo: referencia.tipo, modo, inmediata: true }),
+    ...(datos ? [el('p', { class: 'credito' }, ...credito(datos), '. Imagen ilustrativa.')] : []));
+}
+
+export function pintarHero({ modo, portada, total }) {
+  const carros = modo === 'carros';
+  $('hero-titulo').textContent = carros ? '¿Ese carro vale lo que piden?' : '¿Esa moto vale lo que piden?';
+  $('hero-catalogo').textContent = `Ver ${total} ${carros ? 'carros' : 'motos'}`;
+  $('hero-foto').replaceChildren(...(portada ? [el('img', { src: rutaFoto(portada), alt: '', style: portada.foco ? { 'object-position': portada.foco } : {}, onerror: (e) => e.target.remove() })] : []));
+  $('hero-credito').replaceChildren(...(portada ? credito(portada) : []));
+}
+
+export function pintarCreditos(contenedor, fotos) {
+  const filas = [...Object.entries(fotos.carros), ...Object.entries(fotos.motos)];
+  contenedor.replaceChildren(...filas.map(([clave, d]) => el('li', {}, el('strong', {}, clave.replace('|', ' ')), ' ', ...credito(d).slice(1))));
+}
+
+/* ---------- Catálogo ---------- */
+
+const rango = (a, b) => (a === b ? `${a}` : `${a} a ${b}`);
+
+export function pintarCatalogo(contenedor, lineas, { modo, buscarFoto, alElegir }) {
+  contenedor.replaceChildren(...lineas.map((l) => el('li', {}, el('button', { class: 'tarjeta', type: 'button', onclick: () => alElegir(l) },
+    foto(buscarFoto(l.clave), { nombre: '', tipo: l.tipo, modo }),
+    el('span', { class: 'tarjeta__nombre' }, `${l.marca} ${l.linea}`),
+    el('span', { class: 'tarjeta__detalle' }, `${l.tipo[0].toUpperCase()}${l.tipo.slice(1)}, ${rango(l.desde, l.hasta)}`),
+    el('span', { class: 'tarjeta__versiones' }, `${l.versiones.length} ${l.versiones.length === 1 ? 'versión' : 'versiones'}`),
+    el('span', { class: 'tarjeta__precio' }, l.min === l.max ? f.millones(l.min) : `${f.millones(l.min)} a ${f.millones(l.max)}`, ...(l.esEjemplo ? [' ', sello('ejemplo')] : []))))));
+}
+
+/** Botones de una sola selección. Usa radios para que funcionen con teclado y lector de pantalla. */
+export function pintarFichas(contenedor, nombre, opciones, elegido, alCambiar) {
+  contenedor.replaceChildren(...opciones.map((o) => el('label', { class: 'ficha' },
+    el('input', { type: 'radio', name: nombre, value: o.valor, checked: String(o.valor) === String(elegido), onchange: () => alCambiar(o.valor) }),
+    el('span', {}, o.texto))));
+}
+
 /* ---------- Ficha ---------- */
 
 export function llenarSelect(select, opciones, vacio) {
-  const items = opciones.map((o) => (typeof o === 'object' ? o : { valor: o, texto: o }));
-  select.replaceChildren(
-    ...(vacio ? [el('option', { value: '' }, vacio)] : []),
-    ...items.map((o) => el('option', { value: o.valor }, String(o.texto))),
-  );
+  const opcion = (o) => (o?.grupo ? el('optgroup', { label: o.grupo }, o.opciones.map(opcion))
+    : typeof o === 'object' ? el('option', { value: o.valor }, String(o.texto)) : el('option', { value: o }, String(o)));
+  select.replaceChildren(...(vacio ? [el('option', { value: '' }, vacio)] : []), ...opciones.map(opcion));
+}
+
+const ANIOS_SEGUN = { motor: 'Años según el motor', estimado: 'Años estimados' };
+
+/** Lista de versiones por motor. La elegida queda sola y con su detalle, para no perderla entre las demás. */
+export function pintarVersiones(contenedor, versiones, { modo, anio, elegida, alElegir }) {
+  const fila = (r) => {
+    const activa = r.id === elegida;
+    const anios = Object.keys(r.valores_cop);
+    const valores = Object.values(r.valores_cop).filter((v) => v > 0);
+    const delAnio = anio ? r.valores_cop[anio] : null;
+    const precio = delAnio ? f.cop(delAnio) : valores.length > 1 ? `${f.millones(Math.min(...valores))} a ${f.millones(Math.max(...valores))}` : f.millones(valores[0]);
+    const detalle = [
+      r.caja && `caja ${r.caja}`, r.traccion, `modelos ${rango(anios[0], anios.at(-1))}`,
+      r.matriculas && `${f.num(r.matriculas)} ${r.matriculas === 1 ? 'matrícula' : 'matrículas'} con ese nombre`,
+    ].filter(Boolean).join(', ');
+    return el('label', { class: activa ? 'version version--elegida' : 'version' },
+      el('input', { type: 'radio', name: 'opcion-version', value: r.id, checked: activa, onchange: () => alElegir(r.id) }),
+      el('span', { class: 'version__nombre' }, r.version),
+      el('span', { class: 'version__precio' }, precio, ...(r.es_ejemplo ? [' ', sello('ejemplo')] : [])),
+      el('span', { class: 'version__detalle' }, `${detalle[0].toUpperCase()}${detalle.slice(1)}`),
+      activa && el('span', { class: 'version__detalle' }, [datosTecnicos(r, modo).slice(0, 2).join(', '), ANIOS_SEGUN[r.anios_segun], anio && !delAnio && `Sin valor para ${anio}`].filter(Boolean).join('. '), '.'));
+  };
+  contenedor.replaceChildren(...agruparPorMotor(versiones, modo).map(({ nombre, lista: grupo }) =>
+    el('div', { class: 'versiones__grupo', role: 'group', 'aria-label': nombre },
+      !elegida && el('p', { class: 'versiones__motor' }, nombre, el('span', {}, `${grupo.length}`)),
+      ...grupo.map(fila))));
 }
 
 export const PAPELES = [
@@ -62,7 +151,8 @@ export function marcarRiesgos(contenedor) {
 
 export function pintarError(campo, mensaje) {
   $(`error-${campo}`).textContent = mensaje ?? '';
-  const controles = campo === 'version' ? ['marca', 'linea', 'version'] : [campo];
+  if (campo === 'version') $('versiones').toggleAttribute('data-falta', Boolean(mensaje));
+  const controles = campo === 'version' ? ['marca', 'linea'] : [campo];
   for (const id of controles) {
     if (mensaje && !$(id).value) $(id).setAttribute('aria-invalid', 'true');
     else if (mensaje && campo !== 'version') $(id).setAttribute('aria-invalid', 'true');
@@ -75,7 +165,7 @@ export function pintarError(campo, mensaje) {
 export function pintarEspera(contenedor, modo) {
   contenedor.replaceChildren(el('div', { class: 'espera' },
     el('strong', {}, 'ESPERANDO DATOS DEL VEHÍCULO'),
-    el('p', {}, `Llena la ficha ${modo === 'carros' ? 'del carro' : 'de la moto'} y toca ANALIZAR OFERTA, o elige uno de la escalera de entusiastas.`)));
+    el('p', {}, `Llena la ficha ${modo === 'carros' ? 'del carro' : 'de la moto'} y toca ANALIZAR OFERTA, o elige ${modo === 'carros' ? 'uno' : 'una'} del catálogo.`)));
 }
 
 function medidor(veredicto, umbrales, interfaz) {
@@ -92,9 +182,8 @@ function medidor(veredicto, umbrales, interfaz) {
     el('div', { class: 'medidor__cortes' }, cortes.map((c) => el('span', { style: { left: `${pos(c)}%` } }, f.pct(c).replace(/\s/, '')))));
 }
 
-export function pintarResultado(contenedor, { analisis: a, referencia, config, desactualizado, acciones }) {
+export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto, config, desactualizado, acciones }) {
   const v = (k) => config[k].valor;
-  const ejemplo = a.esEjemplo ? [' ', sello('ejemplo')] : [];
   const partes = [];
   const bloques = [];
   const bloque = (...hijos) => bloques.push(el('div', {}, ...hijos));
@@ -103,13 +192,15 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
   for (const b of a.banderas.filter((x) => x.nivel === 'roja')) {
     partes.push(el('div', { class: 'bandera bandera--roja' }, el('strong', {}, `Bandera roja: ${b.titulo.toLowerCase()}`), el('span', {}, b.mensaje)));
   }
-  partes.push(el('p', {}, `${f.nombreVehiculo(referencia)}, modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`));
+  partes.push(el('div', { class: 'resultado__cabecera' },
+    el('p', {}, `${f.nombreVehiculo(referencia)}, modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`),
+    foto(datosFoto, { nombre: '', tipo: referencia.tipo, modo: a.modo, inmediata: true })));
 
-  if (a.guia.valor === null) {
+  if (a.valorAjustado === null) {
     const anios = Object.keys(referencia.valores_cop);
     partes.push(el('div', { class: 'veredicto' },
-      el('p', { class: 'veredicto__titulo' }, 'Sin dato de guía para ese año'),
-      el('p', { class: 'veredicto__texto' }, `Esta versión tiene valores de ${anios[0]} a ${anios.at(-1)}. Sin un valor de referencia no hay veredicto de precio ni rango de negociación.`)));
+      el('p', { class: 'veredicto__titulo' }, 'Sin valor de referencia para ese año'),
+      el('p', { class: 'veredicto__texto' }, `Esta versión tiene valores de ${anios[0]} a ${anios.at(-1)}. Escribe el precio en anuncios parecidos para recibir un veredicto.`)));
   } else {
     if (a.veredicto) {
       const t = f.VEREDICTOS[a.veredicto.codigo];
@@ -122,9 +213,11 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
         el('p', { class: 'veredicto__titulo' }, f.cop(a.valorAjustado)),
         el('p', { class: 'veredicto__texto' }, 'Este es el valor ajustado. Escribe el precio pedido para recibir un veredicto.')));
     }
-    if (a.guia.estimado) {
-      partes.push(el('p', { class: 'aviso-linea' }, `El valor de guía de ${a.entrada.anio} es una estimación: no hay dato para ese año y se calculó entre ${a.guia.vecinos[0]} y ${a.guia.vecinos[1]}.`));
+    if (a.guia.estimado && a.mercado.origen !== 'anuncios') {
+      partes.push(el('p', { class: 'aviso-linea' }, `El valor de ${a.entrada.anio} es una estimación: no hay dato para ese año y se calculó entre ${a.guia.vecinos[0]} y ${a.guia.vecinos[1]}.`));
     }
+
+    if (a.mercado.origen === 'avaluo') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado: el avalúo oficial por ${f.factor(a.mercado.factor)}. Según el modelo puede fallar bastante. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
 
     partes.push(el('h3', {}, 'Rango de negociación'),
       el('dl', { class: 'rango' },
@@ -135,7 +228,9 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
     else if (a.negociacion.ajustado) partes.push(el('p', { class: 'aviso-linea' }, 'Los papeles pendientes bajaron todo el rango: el techo quedó por debajo del objetivo habitual.'));
 
     bloque(el('h3', {}, 'Cómo se llegó al valor'), lista([
-      ['Valor de guía', [f.cop(a.guia.valor), a.guia.estimado ? [' ', sello('estimado')] : '', ...ejemplo].flat()],
+      a.guia.valor === null ? null : [referencia.es_ejemplo ? 'Valor de ejemplo' : 'Avalúo oficial', [f.cop(a.guia.valor), a.guia.estimado ? [' ', sello('estimado')] : '', referencia.es_ejemplo ? [' ', sello('ejemplo')] : ''].flat()],
+      a.mercado.origen === 'avaluo' ? ['Precio de mercado', [f.cop(a.mercado.valor), ' ', sello('estimado')]] : null,
+      a.mercado.origen === 'anuncios' ? ['Anuncios parecidos', f.cop(a.mercado.valor)] : null,
       ['Kilometraje esperado', f.km(a.ajusteKm.esperado)],
       ['Ajuste por kilometraje', `${f.pctConSigno(a.ajusteKm.pct)}${a.ajusteKm.topado ? ' (tope)' : ''}`],
       a.ajusteColorPct ? ['Ajuste por color', f.pctConSigno(a.ajusteColorPct)] : null,
@@ -145,7 +240,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
 
   if (a.pendientes.items.length) {
     bloque(el('h3', {}, 'Papeles pendientes'),
-      el('p', { class: 'nota' }, a.guia.valor === null ? 'Descuéntalos del precio que negocies.' : 'Ya están descontados del techo.'),
+      el('p', { class: 'nota' }, a.valorAjustado === null ? 'Descuéntalos del precio que negocies.' : 'Ya están descontados del techo.'),
       lista([...a.pendientes.items.map((i) => [i.nombre,
         i.clave === 'revision' && a.revisionExenta ? 'Aún no la necesita por su edad'
           : i.clave === 'impuestos' && a.costos.impuestos === null ? 'Sin dato'
@@ -194,25 +289,27 @@ export function pintarCalculadora(contenedor, { r, parametroEa, plazo, modo }) {
 
 const detalleOpcion = (o, r) => [`${o.anio}, ${f.cop(r.valores_cop[o.anio])}`, r.es_ejemplo ? [' ', sello('ejemplo')] : []].flat();
 
-export function pintarEscalera(contenedor, escalones, buscar, alElegir) {
-  contenedor.replaceChildren(...escalones.map((e) => {
-    const o = e.opciones[0];
+export function pintarEscalera(contenedor, escalon, { modo, buscar, buscarFoto, alElegir }) {
+  contenedor.replaceChildren(...(escalon?.opciones ?? []).map((o) => {
     const r = buscar(o.id);
-    return el('li', {}, el('button', { class: 'escalon', type: 'button', onclick: () => alElegir(o) },
-      el('span', { class: 'escalon__tope' }, el('span', { class: 'solo-lector' }, 'Hasta '), f.millones(e.escalon_cop)),
-      el('span', { class: 'escalon__nombre' }, `${r.marca} ${r.linea}`),
-      el('span', { class: 'escalon__detalle' }, ...detalleOpcion(o, r)),
-      el('span', { class: 'escalon__detalle' }, o.por_que)));
+    return el('li', {}, el('button', { class: 'tarjeta', type: 'button', onclick: () => alElegir(o) },
+      foto(buscarFoto(r), { nombre: '', tipo: r.tipo, modo }),
+      el('span', { class: 'tarjeta__nombre' }, `${r.marca} ${r.linea}`),
+      el('span', { class: 'tarjeta__detalle' }, r.version),
+      el('span', { class: 'tarjeta__precio' }, ...detalleOpcion(o, r)),
+      el('span', { class: 'tarjeta__detalle' }, o.por_que)));
   }));
 }
 
-export function pintarTambor(contenedor, { texto, opcion, referencia, alCargar }) {
-  if (!opcion) return contenedor.replaceChildren(el('strong', {}, texto));
-  contenedor.replaceChildren(
-    el('strong', {}, f.nombreVehiculo(referencia)),
-    el('p', {}, ...detalleOpcion(opcion, referencia)),
-    el('p', {}, opcion.por_que),
-    el('button', { class: 'enlace', type: 'button', onclick: alCargar }, 'Cargar en el formulario'));
+export function pintarTambor(contenedor, { texto, opcion, referencia, datosFoto, modo, alCargar }) {
+  contenedor.replaceChildren(...[
+    referencia && foto(datosFoto, { nombre: '', tipo: referencia.tipo, modo, inmediata: true }),
+    el('div', { class: 'tambor__texto' },
+      el('strong', {}, opcion ? f.nombreVehiculo(referencia) : texto),
+      opcion && el('p', {}, ...detalleOpcion(opcion, referencia)),
+      opcion && el('p', {}, opcion.por_que),
+      opcion && el('button', { class: 'enlace', type: 'button', onclick: alCargar }, 'Cargar en el formulario')),
+  ].filter(Boolean));
 }
 
 /* ---------- Historial y parámetros ---------- */

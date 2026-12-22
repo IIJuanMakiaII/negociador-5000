@@ -1,21 +1,71 @@
 [
   {
+    "escalon_cop": 5000000,
+    "opciones": [
+      {
+        "id": "bajaj-boxer-ct100-ks",
+        "anio": 2023,
+        "por_que": "Aguanta trabajo pesado y gasta casi nada."
+      },
+      {
+        "id": "bajaj-discover-125-st",
+        "anio": 2021,
+        "por_que": "Cómoda para el diario y fácil de mantener."
+      },
+      {
+        "id": "yamaha-ybr-125-esd",
+        "anio": 2017,
+        "por_que": "Una de las 125 más nobles que han llegado al país."
+      },
+      {
+        "id": "suzuki-gn-125-estandar",
+        "anio": 2022,
+        "por_que": "Una clásica fácil de convertir en café racer."
+      },
+      {
+        "id": "honda-wave-110-s",
+        "anio": 2023,
+        "por_que": "Embrague automático y consumo mínimo."
+      },
+      {
+        "id": "bajaj-avenger-220-estandar",
+        "anio": 2017,
+        "por_que": "Una crucero cómoda para andar sin afán."
+      }
+    ]
+  },
+  {
     "escalon_cop": 8000000,
     "opciones": [
       {
         "id": "honda-cb190r-estandar",
-        "anio": 2020,
-        "por_que": "Horquilla invertida y buen aplomo por muy poca plata."
+        "anio": 2025,
+        "por_que": "Horquilla invertida y buen aplomo por poca plata."
       },
       {
-        "id": "bajaj-pulsar-ns200-fi-abs",
-        "anio": 2020,
-        "por_que": "Refrigeración líquida y chasis perimetral: la puerta de entrada a lo deportivo."
+        "id": "bajaj-pulsar-ns200-fi",
+        "anio": 2024,
+        "por_que": "Refrigeración líquida y chasis perimetral."
       },
       {
-        "id": "yamaha-fz-fz-s-fi-3.0",
-        "anio": 2021,
-        "por_que": "Postura cómoda y consumo bajo, con cara de moto grande."
+        "id": "yamaha-fz-estandar",
+        "anio": 2022,
+        "por_que": "Postura cómoda y cara de moto grande."
+      },
+      {
+        "id": "hero-xpulse-200-estandar",
+        "anio": 2026,
+        "por_que": "Suspensión larga para aprender trocha."
+      },
+      {
+        "id": "tvs-raider-125-estandar",
+        "anio": 2024,
+        "por_que": "Arranca con ganas y trae tablero digital."
+      },
+      {
+        "id": "honda-cbr250r-estandar",
+        "anio": 2016,
+        "por_que": "Deportiva cómoda para todos los días."
       }
     ]
   },
@@ -23,19 +73,34 @@
     "escalon_cop": 12000000,
     "opciones": [
       {
-        "id": "tvs-apache-rtr-200-4v-fi",
-        "anio": 2024,
+        "id": "tvs-apache-rtr-200-4v",
+        "anio": 2026,
         "por_que": "Embrague antirrebote y parte ciclo pensada para pista."
       },
       {
         "id": "honda-xr150l-estandar",
-        "anio": 2024,
-        "por_que": "Liviana y noble para aprender a rodar fuera del asfalto."
+        "anio": 2026,
+        "por_que": "Liviana y noble fuera del asfalto."
       },
       {
-        "id": "yamaha-nmax-connected-155-abs",
-        "anio": 2021,
+        "id": "yamaha-nmax-estandar",
+        "anio": 2022,
         "por_que": "El scooter que convirtió ir al trabajo en un buen rato."
+      },
+      {
+        "id": "bajaj-pulsar-rs200-estandar",
+        "anio": 2026,
+        "por_que": "Carenado completo a precio de urbana."
+      },
+      {
+        "id": "yamaha-mt-15-estandar",
+        "anio": 2026,
+        "por_que": "Chasis de R15 sin carenado: puro nervio."
+      },
+      {
+        "id": "vespa-primavera-150-estandar",
+        "anio": 2015,
+        "por_que": "Carrocería de acero y estilo que no pasa de moda."
       }
     ]
   },
@@ -43,19 +108,39 @@
     "escalon_cop": 18000000,
     "opciones": [
       {
-        "id": "ktm-200-duke-abs",
-        "anio": 2025,
+        "id": "ktm-200-duke-limited-edition",
+        "anio": 2023,
         "por_que": "Radical, liviana y con frenos de sobra."
       },
       {
-        "id": "bajaj-dominar-400-ug-abs",
-        "anio": 2023,
-        "por_que": "Mucho motor por peso: turismo de verdad con presupuesto corto."
+        "id": "bajaj-dominar-400-estandar",
+        "anio": 2026,
+        "por_que": "Mucho motor por peso, con presupuesto corto."
       },
       {
-        "id": "yamaha-mt-03-abs-321",
-        "anio": 2020,
+        "id": "yamaha-mt-03-estandar",
+        "anio": 2023,
         "por_que": "Dos cilindros por el precio de una monocilíndrica nueva."
+      },
+      {
+        "id": "royal-enfield-classic-350-estandar",
+        "anio": 2026,
+        "por_que": "Estilo de posguerra con motor moderno."
+      },
+      {
+        "id": "royal-enfield-himalayan-estandar-411-cc",
+        "anio": 2025,
+        "por_que": "Hecha para viajar despacio y lejos."
+      },
+      {
+        "id": "kawasaki-ninja-300-estandar",
+        "anio": 2017,
+        "por_que": "La bicilíndrica que enseñó pista a una generación."
+      },
+      {
+        "id": "yamaha-yzf-r3-estandar",
+        "anio": 2017,
+        "por_que": "Deportiva de verdad que se deja usar a diario."
       }
     ]
   },
@@ -63,19 +148,44 @@
     "escalon_cop": 25000000,
     "opciones": [
       {
-        "id": "yamaha-mt-03-abs-321",
-        "anio": 2023,
-        "por_que": "Dos cilindros que piden revoluciones y una postura muy cómoda."
+        "id": "yamaha-mt-03-estandar",
+        "anio": 2026,
+        "por_que": "Dos cilindros que piden revoluciones."
       },
       {
-        "id": "honda-xre300-abs",
-        "anio": 2024,
+        "id": "honda-xre300-abs-dlx",
+        "anio": 2023,
         "por_que": "Suspensión larga para cruzar el país por trocha."
       },
       {
-        "id": "ktm-390-duke-abs",
-        "anio": 2022,
+        "id": "ktm-390-duke-gen3",
+        "anio": 2026,
         "por_que": "Una moto chica con genio de grande."
+      },
+      {
+        "id": "bmw-g-310-r-estandar",
+        "anio": 2025,
+        "por_que": "La BMW más accesible."
+      },
+      {
+        "id": "kawasaki-ninja-400-estandar",
+        "anio": 2023,
+        "por_que": "Liviana como una 300 y con más empuje."
+      },
+      {
+        "id": "kawasaki-z650-estandar",
+        "anio": 2017,
+        "por_que": "Ágil y dócil para dar el salto a media cilindrada."
+      },
+      {
+        "id": "triumph-street-triple-r",
+        "anio": 2014,
+        "por_que": "Un tricilíndrico que suena como ninguno."
+      },
+      {
+        "id": "yamaha-yzf-r1-estandar",
+        "anio": 2010,
+        "por_que": "Tecnología de MotoGP con placa."
       }
     ]
   },
@@ -83,19 +193,119 @@
     "escalon_cop": 40000000,
     "opciones": [
       {
-        "id": "yamaha-mt-07-abs-689",
+        "id": "yamaha-mt-07-estandar",
+        "anio": 2023,
+        "por_que": "El bicilíndrico más divertido de su rango."
+      },
+      {
+        "id": "royal-enfield-interceptor-650-estandar",
+        "anio": 2026,
+        "por_que": "Bicilíndrica clásica de sonido redondo."
+      },
+      {
+        "id": "harley-davidson-iron-883-estandar",
+        "anio": 2015,
+        "por_que": "V-twin, poco cromo y mucha personalidad."
+      },
+      {
+        "id": "suzuki-v-strom-650-estandar",
+        "anio": 2023,
+        "por_que": "La viajera sensata: cómoda y confiable."
+      },
+      {
+        "id": "suzuki-dr650-estandar",
+        "anio": 2021,
+        "por_que": "Simple y dura para dar la vuelta a Suramérica."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 60000000,
+    "opciones": [
+      {
+        "id": "yamaha-mt-09-sp-890-cc",
+        "anio": 2026,
+        "por_que": "Tres cilindros con carácter."
+      },
+      {
+        "id": "yamaha-tenere-700-estandar",
+        "anio": 2026,
+        "por_que": "Nacida para el desierto y feliz en la trocha."
+      },
+      {
+        "id": "ducati-scrambler-icon",
         "anio": 2022,
-        "por_que": "El bicilíndrico más divertido de su rango, con par desde abajo."
+        "por_que": "Italiana, bicilíndrica y relajada."
       },
       {
-        "id": "ktm-390-duke-abs",
+        "id": "honda-cb650r-e-clutch",
         "anio": 2024,
-        "por_que": "Electrónica de moto grande en un cuerpo de moto chica."
+        "por_que": "Cuatro cilindros en línea y diseño neorretro."
       },
       {
-        "id": "yamaha-mt-03-abs-321",
+        "id": "bmw-f-850-gs-adventure",
+        "anio": 2024,
+        "por_que": "Para cruzar fronteras con maletas."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 100000000,
+    "opciones": [
+      {
+        "id": "bmw-s-1000-rr-ms-hp-carbon",
+        "anio": 2021,
+        "por_que": "La superbike que cambió las reglas."
+      },
+      {
+        "id": "honda-africa-twin-adventure-sports",
+        "anio": 2023,
+        "por_que": "Leyenda del Dakar lista para cualquier destapado."
+      },
+      {
+        "id": "triumph-tiger-900-rally",
         "anio": 2025,
-        "por_que": "La bicilíndrica de entrada, casi por estrenar."
+        "por_que": "Tricilíndrica para comerse la cordillera."
+      },
+      {
+        "id": "bmw-r-1250-gs-adventure",
+        "anio": 2021,
+        "por_que": "El bóxer viajero de referencia."
+      },
+      {
+        "id": "harley-davidson-street-glide-special-anniversary",
+        "anio": 2019,
+        "por_que": "Kilómetros de autopista con música."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 150000000,
+    "opciones": [
+      {
+        "id": "bmw-s-1000-rr-ms-hp-carbon",
+        "anio": 2022,
+        "por_que": "Más de 200 caballos y mucha electrónica."
+      },
+      {
+        "id": "bmw-r-1250-gs-adventure",
+        "anio": 2024,
+        "por_que": "El último bóxer 1250 antes del cambio de generación."
+      },
+      {
+        "id": "harley-davidson-street-glide-special",
+        "anio": 2023,
+        "por_que": "La gran turismo estadounidense por excelencia."
+      },
+      {
+        "id": "ducati-panigale-v4-s",
+        "anio": 2023,
+        "por_que": "V4 de pista con luces y placa."
+      },
+      {
+        "id": "ducati-multistrada-v4-s",
+        "anio": 2024,
+        "por_que": "V4, radar y maletas en la misma moto."
       }
     ]
   }

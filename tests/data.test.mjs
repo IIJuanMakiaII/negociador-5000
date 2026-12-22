@@ -5,7 +5,8 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarReferencias } from '../js/data.js';
+import { claveFoto, hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
+import { agruparLineas, filtrarLineas } from '../js/catalogo.js';
 import { convertir, crearId, decodificar, leerNumero } from '../scripts/csv-to-json.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,9 +25,9 @@ describe('datos entregados', () => {
     assert.equal(r.status, 0, r.stderr);
   });
   for (const modo of ['carros', 'motos']) {
-    test(`${modo}: entre 15 y 20 referencias, y las de ejemplo lo dicen en la fuente`, () => {
+    test(`${modo}: al menos 100 referencias, y las de ejemplo lo dicen en la fuente`, () => {
       const refs = leer(modo);
-      assert.ok(refs.length >= 15 && refs.length <= 20);
+      assert.ok(refs.length >= 100);
       for (const r of refs.filter((x) => x.es_ejemplo)) assert.equal(r.fuente, 'EJEMPLO');
     });
     test(`${modo}: en los datos de ejemplo, un modelo más viejo nunca vale más`, () => {
@@ -36,6 +37,57 @@ describe('datos entregados', () => {
       }
     });
   }
+});
+
+describe('fotos', () => {
+  const fotos = leer('fotos');
+  test('todas tienen autor, licencia libre, página de origen y archivo', () => {
+    assert.deepEqual(validarFotos(fotos), []);
+    for (const f of [...Object.values(fotos.carros), ...Object.values(fotos.motos), ...Object.values(fotos.portada)]) {
+      assert.match(f.licencia, /^(CC0|CC BY( |-SA )|Public domain|Unsplash License)/i, f.archivo);
+      assert.ok(existsSync(path.join(RAIZ, 'img', f.archivo)), f.archivo);
+    }
+  });
+  test('cada foto corresponde a una línea que existe', () => {
+    for (const modo of ['carros', 'motos']) {
+      const claves = new Set(leer(modo).map(claveFoto));
+      for (const k of Object.keys(fotos[modo])) assert.ok(claves.has(k), k);
+    }
+  });
+  test('una foto sin autor o de otro sitio se rechaza', () => {
+    const base = { archivo: 'a.jpg', autor: 'A', licencia: 'CC0', pagina: 'https://commons.wikimedia.org/wiki/File:A.jpg' };
+    assert.deepEqual(validarFotos({ carros: { 'A|B': base } }), []);
+    assert.match(validarFotos({ carros: { 'A|B': { ...base, autor: '' } } }).join(), /autor/);
+    assert.match(validarFotos({ motos: { 'A|B': { ...base, pagina: 'https://otro.com/a.jpg' } } }).join(), /Commons/);
+  });
+});
+
+describe('catálogo', () => {
+  const ref = (marca, linea, version, tipo, valores_cop) => ({ marca, linea, version, tipo, combustible: 'gasolina', valores_cop, es_ejemplo: true });
+  const lineas = agruparLineas([
+    ref('Mazda', '3', 'Touring', 'sedán', { 2015: 50e6, 2020: 80e6 }),
+    ref('Mazda', '3', 'Grand Touring', 'sedán', { 2016: 60e6, 2022: 110e6 }),
+    ref('Citroën', 'C3', 'Feel', 'hatchback', { 2018: 40e6 }),
+    ref('BMW', 'X1', 'sDrive', 'SUV', { 2012: 0, 2013: 70e6 }),
+  ]);
+  const claves = (f) => filtrarLineas(lineas, f).map((l) => l.clave);
+  test('agrupa versiones y calcula rangos sin contar valores en 0', () => {
+    const m = lineas.find((l) => l.clave === 'Mazda|3');
+    assert.deepEqual([m.versiones.length, m.desde, m.hasta, m.min, m.max], [2, 2015, 2022, 50e6, 110e6]);
+    assert.equal(lineas.find((l) => l.clave === 'BMW|X1').min, 70e6);
+  });
+  test('busca sin tildes, por varias palabras y por versión', () => {
+    assert.deepEqual(claves({ texto: 'citroen' }), ['Citroën|C3']);
+    assert.deepEqual(claves({ texto: 'grand  MAZDA' }), ['Mazda|3']);
+    assert.deepEqual(claves({ texto: 'tesla' }), []);
+  });
+  test('filtra por tipo, marca y presupuesto, y ordena', () => {
+    assert.deepEqual(claves({ tipo: 'SUV' }), ['BMW|X1']);
+    assert.deepEqual(claves({ marca: 'Mazda' }), ['Mazda|3']);
+    assert.deepEqual(claves({ tope: 50e6, orden: 'barato' }), ['Citroën|C3', 'Mazda|3']);
+    assert.deepEqual(claves({ orden: 'caro' }), ['Mazda|3', 'BMW|X1', 'Citroën|C3']);
+    assert.deepEqual(claves({}), ['BMW|X1', 'Citroën|C3', 'Mazda|3']);
+  });
 });
 
 describe('el validador detecta datos corruptos', () => {
@@ -60,7 +112,7 @@ describe('el validador detecta datos corruptos', () => {
     const e = leer('enthusiast_carros');
     e[0].opciones[0].id = 'no-existe';
     assert.match(validarEntusiastas(e, leer('carros'), 'carros').join(), /no existe/);
-    assert.equal(limpiarEntusiastas(e, leer('carros'))[0].opciones.length, 1);
+    assert.equal(limpiarEntusiastas(e, leer('carros'))[0].opciones.length, e[0].opciones.length - 1);
   });
   test('config incompleta o incoherente', () => {
     const a = leer('config'); delete a.smmlv_cop;
@@ -80,8 +132,9 @@ describe('el validador detecta datos corruptos', () => {
     assert.match(r.stderr, /motos\.json/);
   });
   test('el aviso de ejemplo desaparece solo cuando no queda ninguna referencia de ejemplo', () => {
-    const refs = leer('carros');
-    assert.equal(hayEjemplos(refs), true);
+    assert.equal(hayEjemplos(leer('carros')), false);
+    assert.equal(hayEjemplos(leer('motos')), true);
+    const refs = leer('motos');
     refs.forEach((r, i) => { r.es_ejemplo = i === 0; });
     assert.equal(hayEjemplos(refs), true);
     refs[0].es_ejemplo = false;

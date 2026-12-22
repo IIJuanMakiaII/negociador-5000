@@ -46,6 +46,16 @@ export function calcularValorAjustado({ valorGuia, ajusteKmPct, ajusteColorPct =
   return redondear(valorGuia * (1 + ajusteKmPct + ajusteColorPct), redondeo);
 }
 
+/**
+ * Precio de mercado del que parte la negociación. Orden: lo que el usuario vio en anuncios,
+ * el valor de ejemplo tal cual, o el avalúo oficial llevado a precio de mercado con el factor.
+ */
+export function calcularMercado({ avaluo, anuncios = null, esEjemplo = false, factor }) {
+  if (esPositivo(anuncios)) return { valor: anuncios, origen: 'anuncios', factor: null };
+  if (!esPositivo(avaluo)) return { valor: null, origen: 'sin_dato', factor: null };
+  return esEjemplo ? { valor: avaluo, origen: 'ejemplo', factor: null } : { valor: avaluo * factor, origen: 'avaluo', factor };
+}
+
 /* ---------- 4.2 Veredicto ---------- */
 
 /**
@@ -205,6 +215,10 @@ export function validarFormulario(f, limites, anioActual) {
     (!Number.isFinite(f.precio) || f.precio < limites.precio_min || f.precio > limites.precio_max)) {
     errores.precio = 'El precio está fuera de rango. Escríbelo completo en pesos, por ejemplo 45.000.000.';
   }
+  if (f.anuncios !== null && f.anuncios !== undefined &&
+    (!Number.isFinite(f.anuncios) || f.anuncios < limites.precio_min || f.anuncios > limites.precio_max)) {
+    errores.anuncios = 'El precio está fuera de rango. Escríbelo completo en pesos, por ejemplo 45.000.000.';
+  }
   return errores;
 }
 
@@ -217,6 +231,8 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
   const cc = referencia.cilindraje_cc;
 
   const guia = obtenerValorGuia(referencia.valores_cop, entrada.anio);
+  const esEjemplo = referencia.es_ejemplo === true;
+  const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, factor: v('factor_avaluo_mercado')[modo] });
   const banderas = evaluarBanderas(entrada.papeles);
   const costos = {
     soat: calcularSoat({ modo, tipo: referencia.tipo, cc, edad, tarifas: v('costo_soat') }),
@@ -226,11 +242,11 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
   };
   const pendientes = calcularPendientes(entrada.papeles, costos);
   const base = {
-    modo, entrada, guia, banderas, costos, pendientes,
+    modo, entrada, guia, mercado, banderas, costos, pendientes,
     revisionExenta: costos.revision === 0,
-    esEjemplo: referencia.es_ejemplo === true,
+    esEjemplo: esEjemplo && mercado.origen !== 'anuncios',
   };
-  if (guia.valor === null) {
+  if (mercado.valor === null) {
     return { ...base, ajusteKm: null, valorAjustado: null, veredicto: null, negociacion: null, costoTotal: null };
   }
 
@@ -240,7 +256,7 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
     ajustePorKm: v('ajuste_por_km')[modo], tope: v('tope_ajuste_km'),
   });
   const ajusteColorPct = v('ajuste_por_color')[entrada.color] ?? 0;
-  const valorAjustado = calcularValorAjustado({ valorGuia: guia.valor, ajusteKmPct: ajusteKm.pct, ajusteColorPct, redondeo });
+  const valorAjustado = calcularValorAjustado({ valorGuia: mercado.valor, ajusteKmPct: ajusteKm.pct, ajusteColorPct, redondeo });
   const veredicto = calcularVeredicto(entrada.precio, valorAjustado, v('umbrales_veredicto'));
   const negociacion = calcularNegociacion({ valorAjustado, descuentos: pendientes.total, factores: v('negociacion'), redondeo });
   const traspaso = calcularTraspaso({ precio: negociacion.objetivo, pct: v('costo_traspaso_pct'), fijo: v('costo_traspaso_fijo')[modo], redondeo });

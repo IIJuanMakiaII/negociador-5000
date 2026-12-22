@@ -13,10 +13,16 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/arte.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <svg class="defs-svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="g-cuerpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acento);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--acento);stop-opacity:.18"/></linearGradient>
+    </defs>
+  </svg>
   <div class="franja" aria-hidden="true"></div>
 
   <header class="cabecera">
@@ -29,13 +35,28 @@
     <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>SISTEMA EN LÍNEA <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
   </header>
 
-  <p class="aviso-ejemplo" id="aviso-ejemplo" hidden><strong>Datos de ejemplo:</strong> reemplaza data/*.json con valores de la Guía de Valores de Fasecolda</p>
+  <p class="aviso-ejemplo" id="aviso-ejemplo" hidden></p>
   <p class="aviso-ejemplo" id="aviso-vencidos" hidden></p>
+
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="hero__marco">
+      <div class="hero__foto" id="hero-foto"></div>
+      <div class="hero__texto">
+        <h2 class="hero__titulo" id="hero-titulo"></h2>
+        <p class="hero__sub">Busca la versión exacta, compara lo que piden con el avalúo oficial y llega a negociar con un rango claro.</p>
+        <div class="hero__acciones">
+          <a class="boton boton--hero" href="#t-ficha">Analizar una oferta</a>
+          <a class="boton" href="#t-catalogo" id="hero-catalogo"></a>
+        </div>
+      </div>
+      <p class="credito credito--hero" id="hero-credito"></p>
+    </div>
+  </section>
 
   <main id="contenido" tabindex="-1">
     <section class="panel carga" id="carga">
       <h2>// Cargando datos</h2>
-      <p id="carga-texto">Leyendo la guía de precios. Si este mensaje no desaparece, abre la app desde un servidor local, no con doble clic en el archivo. El README explica cómo.</p>
+      <p id="carga-texto">Leyendo las versiones y los valores. Si este mensaje no desaparece, abre la app desde un servidor local, no con doble clic en el archivo. El README explica cómo.</p>
       <noscript><p>Esta herramienta necesita JavaScript para hacer los cálculos.</p></noscript>
     </section>
 
@@ -44,6 +65,7 @@
         <h2 id="t-ficha">// Ficha del vehículo</h2>
         <form id="ficha" novalidate>
           <div class="campos">
+            <div class="vista campo--ancho" id="vista" hidden></div>
             <div class="campo">
               <label for="marca">Marca</label>
               <select id="marca" name="marca" aria-describedby="error-version"></select>
@@ -51,12 +73,6 @@
             <div class="campo">
               <label for="linea">Línea</label>
               <select id="linea" name="linea" aria-describedby="error-version" disabled></select>
-            </div>
-            <div class="campo campo--ancho">
-              <label for="version">Versión</label>
-              <select id="version" name="version" aria-describedby="error-version pista-version" disabled></select>
-              <p class="campo__pista" id="pista-version"></p>
-              <p class="campo__error" id="error-version"></p>
             </div>
             <div class="campo">
               <label for="anio">Año modelo</label>
@@ -68,6 +84,15 @@
               <div class="con-unidad"><input id="km" name="km" inputmode="numeric" autocomplete="off" placeholder="85.000" aria-describedby="error-km"><span aria-hidden="true">km</span></div>
               <p class="campo__error" id="error-km"></p>
             </div>
+            <fieldset class="versiones campo--ancho" id="versiones" aria-describedby="error-version">
+              <legend>Versión</legend>
+              <input type="hidden" id="version" name="version">
+              <div class="con-unidad versiones__filtro" id="versiones-filtro" hidden><input id="v-texto" type="search" autocomplete="off" aria-label="Filtrar versiones" placeholder="Filtra: touring, 4x4, manual"></div>
+              <p class="campo__pista" id="versiones-conteo" role="status"></p>
+              <div class="versiones__lista" id="versiones-lista"></div>
+              <button class="enlace" type="button" id="versiones-cambiar" hidden></button>
+              <p class="campo__error" id="error-version"></p>
+            </fieldset>
             <div class="campo">
               <label for="color">Color</label>
               <select id="color" name="color"></select>
@@ -81,6 +106,12 @@
               <div class="con-unidad"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio"></div>
               <p class="campo__error" id="error-precio"></p>
             </div>
+            <div class="campo campo--ancho">
+              <label for="anuncios">Precio en anuncios parecidos <span class="opcional">(opcional)</span></label>
+              <div class="con-unidad"><span aria-hidden="true">$</span><input id="anuncios" name="anuncios" inputmode="numeric" autocomplete="off" aria-describedby="pista-anuncios error-anuncios"></div>
+              <p class="campo__error" id="error-anuncios"></p>
+            </div>
+            <p class="campo__pista campo--ancho" id="pista-anuncios">Busca tres o más anuncios de la misma versión y año y escribe el precio del medio. Si lo dejas vacío, lo estimamos desde el avalúo.</p>
           </div>
           <h3>Estado de papeles</h3>
           <div class="papeles" id="papeles"></div>
@@ -93,6 +124,23 @@
         <p class="solo-lector" id="anuncio" aria-live="polite"></p>
         <div id="resultado-cuerpo"></div>
         <p class="runt">Verifica siempre la placa en el RUNT antes de pagar.</p>
+      </section>
+
+      <section class="panel panel--catalogo" aria-labelledby="t-catalogo">
+        <h2 id="t-catalogo">// Catálogo</h2>
+        <form class="filtros" id="filtros" role="search" aria-label="Filtrar el catálogo">
+          <div class="campo filtros__texto">
+            <label for="f-texto">Buscar</label>
+            <div class="con-unidad"><input id="f-texto" name="texto" type="search" autocomplete="off"></div>
+          </div>
+          <div class="campo"><label for="f-marca">Marca</label><select id="f-marca" name="marca"></select></div>
+          <div class="campo"><label for="f-tope">Presupuesto</label><select id="f-tope" name="tope"></select></div>
+          <div class="campo"><label for="f-orden">Ordenar</label><select id="f-orden" name="orden"><option value="marca">Por marca</option><option value="barato">Más baratos primero</option><option value="caro">Más caros primero</option></select></div>
+          <fieldset class="tipos"><legend class="solo-lector">Tipo</legend><div class="fichas" id="f-tipos"></div></fieldset>
+        </form>
+        <p class="nota" id="catalogo-conteo" role="status"></p>
+        <ul class="catalogo" id="catalogo"></ul>
+        <button class="boton catalogo__mas" type="button" id="catalogo-mas"></button>
       </section>
 
       <section class="panel panel--calculadora" aria-labelledby="t-calc">
@@ -125,7 +173,8 @@
       <section class="panel panel--escalera" aria-labelledby="t-escalera">
         <h2 id="t-escalera">// Escalera de entusiastas</h2>
         <p class="nota" id="escalera-intro"></p>
-        <ol class="escalera" id="escalera"></ol>
+        <div class="fichas" id="escalera-topes" role="radiogroup" aria-label="Presupuesto"></div>
+        <ul class="escalera" id="escalera"></ul>
       </section>
 
       <section class="panel panel--ruleta" aria-labelledby="t-ruleta">
@@ -150,6 +199,11 @@
         <details>
           <summary>Ver los parámetros que usa el cálculo</summary>
           <div class="tabla-marco" tabindex="0" role="region" aria-label="Tabla de parámetros"><table id="parametros"></table></div>
+        </details>
+        <details id="creditos-marco">
+          <summary>Ver los créditos de las fotos</summary>
+          <p class="nota">Fotos de Wikimedia Commons, y de Unsplash en la portada, recortadas y reducidas para esta página. Son ilustrativas: el año, la versión y el color pueden no coincidir con el vehículo que buscas.</p>
+          <ul class="creditos" id="creditos"></ul>
         </details>
       </section>
     </div>
