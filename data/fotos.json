@@ -1340,6 +1340,14 @@
       "titulo": "Pulsar 220F-DTSi.jpg",
       "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
+    "Bajaj|Pulsar N250": {
+      "archivo": "motos/bajaj-pulsar-n250.jpg",
+      "autor": "framesbypc",
+      "licencia": "Pexels License",
+      "pagina": "https://www.pexels.com/photo/a-bajaj-pulsar-motorcycle-parked-near-a-shrub-with-flowers-18699418/",
+      "titulo": "A Bajaj Pulsar Motorcycle Parked near a Shrub with Flowers",
+      "licencia_url": "https://www.pexels.com/license/"
+    },
     "Bajaj|Pulsar NS160": {
       "archivo": "motos/bajaj-pulsar-ns160.jpg",
       "autor": "Sijawd",
@@ -1387,6 +1395,14 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Benelli_TRK_502X.jpg",
       "titulo": "Benelli TRK 502X.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    "CFMoto|300NK": {
+      "archivo": "motos/cfmoto-300nk.jpg",
+      "autor": "Marius Gabriel",
+      "licencia": "Pexels License",
+      "pagina": "https://www.pexels.com/photo/sleek-black-motorcycle-standing-in-dim-garage-lighting-28904267/",
+      "titulo": "Sleek black motorcycle standing in dim garage lighting",
+      "licencia_url": "https://www.pexels.com/license/"
     },
     "CFMoto|650MT": {
       "archivo": "motos/cfmoto-650mt.jpg",
@@ -1484,6 +1500,14 @@
       "titulo": "CB 125 F in Pakistan.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
+    "Honda|CB160F": {
+      "archivo": "motos/honda-cb160f.jpg",
+      "autor": "Biswarup Ganguly",
+      "licencia": "CC BY 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2017_Honda_CB_Hornet_160R_-_Howrah_20170610103542.jpg",
+      "titulo": "2017 Honda CB Hornet 160R - Howrah 20170610103542.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by/3.0"
+    },
     "Honda|CB190R": {
       "archivo": "motos/honda-cb190r.jpg",
       "autor": "RL GNZLZ",
@@ -1563,6 +1587,22 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Honda_Wave_S-DX_2023.jpg",
       "titulo": "Honda Wave S-DX 2023.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Honda|XR150L": {
+      "archivo": "motos/honda-xr150l.jpg",
+      "autor": "8Percent Media",
+      "licencia": "Pexels License",
+      "pagina": "https://www.pexels.com/photo/serene-motorcycle-adventure-in-rural-vietnam-36619991/",
+      "titulo": "Serene Motorcycle Adventure in Rural Vietnam",
+      "licencia_url": "https://www.pexels.com/license/"
+    },
+    "Honda|XR190L": {
+      "archivo": "motos/honda-xr190l.jpg",
+      "autor": "Gael Juarez",
+      "licencia": "Pexels License",
+      "pagina": "https://www.pexels.com/photo/biker-in-red-helmet-by-motorcycle-19823664/",
+      "titulo": "Biker in Red Helmet by Motorcycle",
+      "licencia_url": "https://www.pexels.com/license/"
     },
     "Honda|XRE300": {
       "archivo": "motos/honda-xre300.jpg",
@@ -1929,6 +1969,14 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Yamaha_FZS.jpg",
       "titulo": "Yamaha FZS.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Yamaha|FZ 25": {
+      "archivo": "motos/yamaha-fz-25.jpg",
+      "autor": "Rafael Abramoff",
+      "licencia": "Pexels License",
+      "pagina": "https://www.pexels.com/photo/motorcyclist-riding-on-curved-road-in-brazil-35774286/",
+      "titulo": "Motorcyclist Riding on Curved Road in Brazil",
+      "licencia_url": "https://www.pexels.com/license/"
     },
     "Yamaha|FZ16": {
       "archivo": "motos/yamaha-fz16.jpg",

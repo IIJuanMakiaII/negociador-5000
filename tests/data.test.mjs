@@ -44,7 +44,7 @@ describe('fotos', () => {
   test('todas tienen autor, licencia libre, página de origen y archivo', () => {
     assert.deepEqual(validarFotos(fotos), []);
     for (const f of [...Object.values(fotos.carros), ...Object.values(fotos.motos), ...Object.values(fotos.portada)]) {
-      assert.match(f.licencia, /^(CC0|CC BY( |-SA )|Public domain|Unsplash License)/i, f.archivo);
+      assert.match(f.licencia, /^(CC0|CC BY( |-SA )|Public domain|Unsplash License|Pexels License)/i, f.archivo);
       assert.ok(existsSync(path.join(RAIZ, 'img', f.archivo)), f.archivo);
     }
   });

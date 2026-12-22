@@ -118,7 +118,7 @@ export function validarConfig(config) {
 /** Clave de foto: una por línea, para que sobreviva si se reemplazan las versiones con el CSV. */
 export const claveFoto = (r) => `${r.marca}|${r.linea}`;
 
-const ORIGENES_FOTO = ['https://commons.wikimedia.org/', 'https://unsplash.com/photos/', 'https://www.flickr.com/photos/'];
+const ORIGENES_FOTO = ['https://commons.wikimedia.org/', 'https://unsplash.com/photos/', 'https://www.flickr.com/photos/', 'https://www.pexels.com/photo/'];
 
 export function validarFotos(fotos) {
   if (!fotos || typeof fotos !== 'object' || Array.isArray(fotos)) return ['fotos: no es un objeto'];
@@ -126,7 +126,7 @@ export function validarFotos(fotos) {
   for (const grupo of ['portada', 'carros', 'motos']) {
     for (const [clave, f] of Object.entries(fotos[grupo] ?? {})) {
       for (const campo of ['archivo', 'autor', 'licencia', 'pagina']) if (!texto(f?.[campo])) errores.push(`fotos.${grupo}["${clave}"]: falta "${campo}"`);
-      if (texto(f?.pagina) && !ORIGENES_FOTO.some((o) => f.pagina.startsWith(o))) errores.push(`fotos.${grupo}["${clave}"]: "pagina" debe apuntar a Wikimedia Commons, Unsplash o Flickr`);
+      if (texto(f?.pagina) && !ORIGENES_FOTO.some((o) => f.pagina.startsWith(o))) errores.push(`fotos.${grupo}["${clave}"]: "pagina" debe apuntar a Wikimedia Commons, Unsplash, Flickr o Pexels`);
     }
   }
   return errores;
