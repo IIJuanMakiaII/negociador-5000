@@ -7,7 +7,7 @@ export const cop = (n) => (Number.isFinite(n) ? fCop.format(n) : 'Sin dato');
 export const num = (n) => (Number.isFinite(n) ? fNum.format(n) : '');
 export const km = (n) => `${fNum.format(n)} km`;
 export const pct = (n, decimales = 0) =>
-  `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n * 100)} %`;
+  `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n * 100)}\u00A0%`;
 export const pctConSigno = (n) => `${n > 0 ? '+' : ''}${pct(n, 1)}`;
 export const millones = (n) => `$${fNum.format(n / 1e6)} M`;
 

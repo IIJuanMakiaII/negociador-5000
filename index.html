@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es-CO" data-modo="carros">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Negociador 5000 — Colombia</title>
+  <meta name="description" content="Analiza ofertas de carros y motos usados en Colombia: valor ajustado por kilometraje, rango de negociación, papeles y presupuesto.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 1h25v25l-5 5H1V6z' fill='%230c1628'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='%233fd8f0' stroke-width='3.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Se cargan sin bloquear: sin conexión quedan las fuentes del sistema definidas en tokens.css -->
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="franja" aria-hidden="true"></div>
+
+  <header class="cabecera">
+    <h1>EL NEGOCIADOR 5000 <span class="cabecera__pais">— COLOMBIA</span></h1>
+    <fieldset class="interruptor" id="interruptor">
+      <legend class="solo-lector">Tipo de vehículo</legend>
+      <label><input type="radio" name="modo" value="carros" checked><span>CARROS</span></label>
+      <label><input type="radio" name="modo" value="motos"><span>MOTOS</span></label>
+    </fieldset>
+    <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>SISTEMA EN LÍNEA <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
+  </header>
+
+  <p class="aviso-ejemplo" id="aviso-ejemplo" hidden><strong>Datos de ejemplo:</strong> reemplaza data/*.json con valores de la Guía de Valores de Fasecolda</p>
+  <p class="aviso-ejemplo" id="aviso-vencidos" hidden></p>
+
+  <main id="contenido" tabindex="-1">
+    <section class="panel carga" id="carga">
+      <h2>// Cargando datos</h2>
+      <p id="carga-texto">Leyendo la guía de precios. Si este mensaje no desaparece, abre la app desde un servidor local, no con doble clic en el archivo. El README explica cómo.</p>
+      <noscript><p>Esta herramienta necesita JavaScript para hacer los cálculos.</p></noscript>
+    </section>
+
+    <div class="rejilla" id="paneles" hidden>
+      <section class="panel panel--ficha" aria-labelledby="t-ficha">
+        <h2 id="t-ficha">// Ficha del vehículo</h2>
+        <form id="ficha" novalidate>
+          <div class="campos">
+            <div class="campo">
+              <label for="marca">Marca</label>
+              <select id="marca" name="marca" aria-describedby="error-version"></select>
+            </div>
+            <div class="campo">
+              <label for="linea">Línea</label>
+              <select id="linea" name="linea" aria-describedby="error-version" disabled></select>
+            </div>
+            <div class="campo campo--ancho">
+              <label for="version">Versión</label>
+              <select id="version" name="version" aria-describedby="error-version pista-version" disabled></select>
+              <p class="campo__pista" id="pista-version"></p>
+              <p class="campo__error" id="error-version"></p>
+            </div>
+            <div class="campo">
+              <label for="anio">Año modelo</label>
+              <select id="anio" name="anio" aria-describedby="error-anio"></select>
+              <p class="campo__error" id="error-anio"></p>
+            </div>
+            <div class="campo">
+              <label for="km">Kilometraje</label>
+              <div class="con-unidad"><input id="km" name="km" inputmode="numeric" autocomplete="off" placeholder="85.000" aria-describedby="error-km"><span aria-hidden="true">km</span></div>
+              <p class="campo__error" id="error-km"></p>
+            </div>
+            <div class="campo">
+              <label for="color">Color</label>
+              <select id="color" name="color"></select>
+            </div>
+            <div class="campo">
+              <label for="ciudad">Ciudad</label>
+              <select id="ciudad" name="ciudad"></select>
+            </div>
+            <div class="campo campo--ancho">
+              <label for="precio">Precio pedido <span class="opcional">(opcional)</span></label>
+              <div class="con-unidad"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio"></div>
+              <p class="campo__error" id="error-precio"></p>
+            </div>
+          </div>
+          <h3>Estado de papeles</h3>
+          <div class="papeles" id="papeles"></div>
+          <button class="boton boton--principal" type="submit">ANALIZAR OFERTA</button>
+        </form>
+      </section>
+
+      <section class="panel panel--resultado" id="resultado" aria-labelledby="t-resultado" tabindex="-1">
+        <h2 id="t-resultado">// Resultado del trato</h2>
+        <p class="solo-lector" id="anuncio" aria-live="polite"></p>
+        <div id="resultado-cuerpo"></div>
+        <p class="runt">Verifica siempre la placa en el RUNT antes de pagar.</p>
+      </section>
+
+      <section class="panel panel--calculadora" aria-labelledby="t-calc">
+        <h2 id="t-calc">// Calculadora de asequibilidad</h2>
+        <div class="campo">
+          <label for="ingreso">Ingreso mensual</label>
+          <div class="con-unidad"><span aria-hidden="true">$</span><input id="ingreso" inputmode="numeric" autocomplete="off"></div>
+          <input type="range" id="ingreso-rango" aria-label="Ingreso mensual en salarios mínimos">
+          <div class="atajos" id="atajos" role="group" aria-label="Atajos en salarios mínimos"></div>
+          <p class="campo__pista" id="pista-smmlv"></p>
+        </div>
+        <fieldset class="opciones">
+          <legend>Postura: parte del ingreso para la cuota</legend>
+          <div class="segmentos" id="posturas"></div>
+        </fieldset>
+        <div class="campos">
+          <div class="campo">
+            <label for="plazo">Plazo</label>
+            <select id="plazo"></select>
+          </div>
+          <div class="campo">
+            <label for="inicial">Cuota inicial</label>
+            <div class="con-unidad"><span aria-hidden="true">$</span><input id="inicial" inputmode="numeric" autocomplete="off" placeholder="Opcional"></div>
+          </div>
+        </div>
+        <div id="calc-resultado"></div>
+        <p class="nota">Estimación. No es asesoría financiera. No incluye tu historial crediticio, seguros ni costos de mantenimiento. Consulta con una entidad financiera.</p>
+      </section>
+
+      <section class="panel panel--escalera" aria-labelledby="t-escalera">
+        <h2 id="t-escalera">// Escalera de entusiastas</h2>
+        <p class="nota" id="escalera-intro"></p>
+        <ol class="escalera" id="escalera"></ol>
+      </section>
+
+      <section class="panel panel--ruleta" aria-labelledby="t-ruleta">
+        <h2 id="t-ruleta">// Ruleta de entusiasta</h2>
+        <div class="campo">
+          <label for="ruleta-escalon">Presupuesto: <output id="ruleta-valor" for="ruleta-escalon"></output></label>
+          <input type="range" id="ruleta-escalon" min="0" step="1" value="0">
+        </div>
+        <div class="tambor" id="tambor"></div>
+        <button class="boton" type="button" id="lanzar">LANZAR</button>
+        <p class="solo-lector" id="ruleta-anuncio" aria-live="polite"></p>
+      </section>
+
+      <section class="panel panel--historial" aria-labelledby="t-historial">
+        <h2 id="t-historial">// Historial local</h2>
+        <div id="historial"></div>
+      </section>
+
+      <section class="panel panel--parametros" aria-labelledby="t-param">
+        <h2 id="t-param">// Parámetros y fuentes</h2>
+        <p class="nota">Los costos de traspaso, SOAT, impuestos y revisión son estimados y varían por ciudad y por año. Todos se editan en data/config.json.</p>
+        <details>
+          <summary>Ver los parámetros que usa el cálculo</summary>
+          <div class="tabla-marco" tabindex="0" role="region" aria-label="Tabla de parámetros"><table id="parametros"></table></div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>Herramienta informativa. No constituye avalúo, asesoría financiera ni garantía de la calidad o legalidad del vehículo.</p>
+    <p id="pie-fuente"></p>
+    <p>Verifica la placa en el RUNT y haz peritaje antes de comprar.</p>
+    <p>Lo que escribes se queda en tu navegador.</p>
+  </footer>
+  <div class="aviso" id="aviso" role="status"></div>
+</body>
+</html>

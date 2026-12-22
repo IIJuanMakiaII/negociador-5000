@@ -1,0 +1,60 @@
+/* Colores, tipografías y espaciados. El tema claro solo cambia valores, nunca reglas. */
+:root {
+  color-scheme: dark;
+  --fondo: #070d1a;
+  --rejilla: #0e1930;
+  --panel: #0c1628;
+  --panel-alto: #14223b;
+  --linea: #2b4268;
+  --borde-control: #6681a8;
+  --texto: #e3ecf8;
+  --tenue: #a3b5d0;
+  --cian: #3fd8f0;
+  --verde: #4be38a;
+  --magenta: #ff7ac8;
+  --ambar: #ffc247;
+  --naranja: #ff9a5e;
+  --rojo: #ff7b86;
+  --sobre-acento: #06101f;
+  --acento: var(--cian);
+
+  --display: "Chakra Petch", "Eurostile", "Bahnschrift", ui-monospace, "Menlo", "Consolas", monospace;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", "Courier New", monospace;
+
+  --t-xs: 0.8125rem;
+  --t-s: 0.875rem;
+  --t-m: 1rem;
+  --t-l: 1.25rem;
+  --t-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 0.75rem;
+  --e4: 1rem;
+  --e5: 1.5rem;
+  --e6: 2rem;
+  --bisel: 16px;
+  --bisel-chico: 9px;
+}
+:root[data-modo="motos"] { --acento: var(--magenta); }
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fondo: #e4ebf4;
+    --rejilla: #d8e2ee;
+    --panel: #f9fbfe;
+    --panel-alto: #e8eff8;
+    --linea: #a9bcd6;
+    --borde-control: #5d7598;
+    --texto: #0d1a2e;
+    --tenue: #435575;
+    --cian: #00627b;
+    --verde: #0a6637;
+    --magenta: #9b0f68;
+    --ambar: #734d00;
+    --naranja: #913a00;
+    --rojo: #ab1429;
+    --sobre-acento: #ffffff;
+  }
+}

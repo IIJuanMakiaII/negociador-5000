@@ -226,8 +226,8 @@
       "historial_max": 10,
       "ruleta_pasos": 14,
       "ruleta_intervalo_ms": 80,
-      "medidor_ratio_min": 0.6,
-      "medidor_ratio_max": 1.4,
+      "medidor_ratio_min": 0.65,
+      "medidor_ratio_max": 1.3,
       "aviso_ms": 4000
     },
     "unidad": "varias",
