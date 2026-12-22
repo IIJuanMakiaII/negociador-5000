@@ -1,0 +1,148 @@
+// Carga y validación de los JSON. Los validadores son puros y los reutiliza scripts/validate-data.mjs.
+
+export const TIPOS = {
+  carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup'],
+  motos: ['scooter', 'urbana', 'deportiva', 'naked', 'doble propósito', 'trabajo'],
+};
+export const COMBUSTIBLES = ['gasolina', 'diésel', 'híbrido', 'eléctrico', 'gas'];
+export const PARAMETROS = [
+  'smmlv_cop', 'ea_credito_carro', 'ea_credito_moto', 'plazos_meses', 'plazo_inicial_meses',
+  'km_esperados_por_anio_carro', 'km_esperados_por_anio_moto', 'ajuste_por_km', 'tope_ajuste_km',
+  'ajuste_por_color', 'redondeo_cop', 'umbrales_veredicto', 'negociacion', 'costo_traspaso_pct',
+  'costo_traspaso_fijo', 'costo_soat', 'costo_revision', 'anios_sin_revision', 'costo_peritaje',
+  'impuesto_vehicular', 'posturas', 'ingreso_en_smmlv', 'limites_formulario', 'interfaz', 'ciudades',
+];
+const ANIO_MIN = 1980;
+// Por debajo de esto casi siempre es una tabla que viene en miles de pesos.
+const VALOR_MIN_COP = 500000;
+
+const texto = (x) => typeof x === 'string' && x.trim() !== '';
+const numero = (x) => typeof x === 'number' && Number.isFinite(x);
+
+export function validarReferencias(lista, modo, anioActual) {
+  if (!Array.isArray(lista)) return [`${modo}: debe ser un arreglo`];
+  if (!lista.length) return [`${modo}: no hay ninguna referencia`];
+  const errores = [];
+  const ids = new Set();
+  lista.forEach((r, i) => {
+    const donde = `${modo}[${i}]${r && r.id ? ` (${r.id})` : ''}`;
+    const error = (m) => errores.push(`${donde}: ${m}`);
+    if (!r || typeof r !== 'object') return error('no es un objeto');
+    for (const campo of ['id', 'marca', 'linea', 'version', 'tipo', 'combustible', 'fuente']) {
+      if (!texto(r[campo])) error(`falta "${campo}" o no es texto`);
+    }
+    if (texto(r.id)) {
+      if (ids.has(r.id)) error('id repetido');
+      ids.add(r.id);
+    }
+    if (texto(r.tipo) && !TIPOS[modo].includes(r.tipo)) error(`tipo "${r.tipo}" no válido (usa: ${TIPOS[modo].join(', ')})`);
+    if (texto(r.combustible) && !COMBUSTIBLES.includes(r.combustible)) error(`combustible "${r.combustible}" no válido (usa: ${COMBUSTIBLES.join(', ')})`);
+    if (!numero(r.cilindraje_cc) || r.cilindraje_cc < 0 || (r.cilindraje_cc === 0 && r.combustible !== 'eléctrico')) error('cilindraje_cc debe ser un número positivo');
+    if (typeof r.es_ejemplo !== 'boolean') error('es_ejemplo debe ser true o false');
+    if (!r.valores_cop || typeof r.valores_cop !== 'object' || Array.isArray(r.valores_cop) || !Object.keys(r.valores_cop).length) {
+      return error('valores_cop debe tener al menos un año');
+    }
+    for (const [anio, valor] of Object.entries(r.valores_cop)) {
+      const a = Number(anio);
+      if (!Number.isInteger(a) || a < ANIO_MIN || a > anioActual + 1) error(`año "${anio}" fuera de rango`);
+      if (!numero(valor) || valor < 0) error(`el valor de ${anio} debe ser un número positivo`);
+      else if (valor === 0 && r.es_ejemplo === false) error(`el valor de ${anio} es 0 y la referencia no es de ejemplo`);
+      else if (valor > 0 && valor < VALOR_MIN_COP) error(`el valor de ${anio} (${valor}) es muy bajo: ¿la tabla está en miles de pesos?`);
+    }
+  });
+  return errores;
+}
+
+export function validarEntusiastas(escalones, referencias, modo) {
+  if (!Array.isArray(escalones) || !escalones.length) return [`enthusiast_${modo}: debe ser un arreglo con escalones`];
+  const errores = [];
+  let previo = 0;
+  escalones.forEach((e, i) => {
+    const donde = `enthusiast_${modo}[${i}]`;
+    if (!numero(e?.escalon_cop) || e.escalon_cop <= previo) errores.push(`${donde}: escalon_cop debe ser un número mayor que el escalón anterior`);
+    else previo = e.escalon_cop;
+    if (!Array.isArray(e?.opciones) || !e.opciones.length) return errores.push(`${donde}: necesita al menos una opción`);
+    e.opciones.forEach((o) => {
+      const ref = referencias.find((r) => r.id === o.id);
+      if (!ref) return errores.push(`${donde}: el id "${o.id}" no existe en ${modo}.json`);
+      const valor = ref.valores_cop?.[o.anio];
+      if (!(valor > 0)) errores.push(`${donde}: "${o.id}" no tiene valor para ${o.anio}`);
+      else if (valor > e.escalon_cop) errores.push(`${donde}: "${o.id}" ${o.anio} supera el presupuesto del escalón`);
+      if (!texto(o.por_que)) errores.push(`${donde}: falta "por_que" en "${o.id}"`);
+    });
+  });
+  return errores;
+}
+
+export function validarConfig(config) {
+  if (!config || typeof config !== 'object') return ['config: no es un objeto'];
+  const errores = [];
+  for (const clave of PARAMETROS) if (!(clave in config)) errores.push(`config: falta "${clave}"`);
+  for (const [clave, p] of Object.entries(config)) {
+    if (p?.valor === undefined || p.valor === null) errores.push(`config.${clave}: falta "valor"`);
+    if (!texto(p?.unidad)) errores.push(`config.${clave}: falta "unidad"`);
+    if (!texto(p?.descripcion)) errores.push(`config.${clave}: falta "descripcion"`);
+    if (typeof p?.verificado !== 'boolean') errores.push(`config.${clave}: "verificado" debe ser true o false`);
+    if (p?.verificado === true && !texto(p.fuente)) errores.push(`config.${clave}: está verificado pero no dice la fuente`);
+  }
+  if (errores.length) return errores;
+
+  const v = (k) => config[k].valor;
+  for (const k of ['smmlv_cop', 'km_esperados_por_anio_carro', 'km_esperados_por_anio_moto', 'redondeo_cop']) {
+    if (!numero(v(k)) || v(k) <= 0) errores.push(`config.${k}: debe ser un número mayor que 0`);
+  }
+  for (const k of ['ea_credito_carro', 'ea_credito_moto', 'tope_ajuste_km', 'costo_traspaso_pct']) {
+    if (!numero(v(k)) || v(k) < 0 || v(k) >= 1) errores.push(`config.${k}: debe ser una fracción entre 0 y 1 (20 % se escribe 0.20)`);
+  }
+  const u = v('umbrales_veredicto');
+  if (!(u.alerta_bajo < u.buena && u.buena < u.justo && u.justo < u.alto)) errores.push('config.umbrales_veredicto: los cortes deben ir de menor a mayor');
+  const n = v('negociacion');
+  if (!(n.apertura > 0 && n.apertura <= n.objetivo && n.objetivo <= n.techo)) errores.push('config.negociacion: debe cumplir apertura <= objetivo <= techo');
+  if (!Array.isArray(v('plazos_meses')) || !v('plazos_meses').every((x) => Number.isInteger(x) && x > 0)) errores.push('config.plazos_meses: deben ser enteros positivos');
+  else if (!v('plazos_meses').includes(v('plazo_inicial_meses'))) errores.push('config.plazo_inicial_meses: debe estar en plazos_meses');
+  for (const k of ['costo_traspaso_fijo', 'costo_revision', 'costo_peritaje', 'anios_sin_revision', 'ajuste_por_km']) {
+    for (const modo of ['carros', 'motos']) {
+      if (!numero(v(k)[modo]) || v(k)[modo] < 0) errores.push(`config.${k}.${modo}: debe ser un número positivo`);
+    }
+  }
+  for (const tipo of TIPOS.carros) {
+    if (!v('costo_soat').clase_por_tipo?.[tipo]) errores.push(`config.costo_soat: falta la clase del tipo "${tipo}"`);
+  }
+  return errores;
+}
+
+export const hayEjemplos = (referencias) => referencias.some((r) => r.es_ejemplo === true);
+
+/** Descarta opciones de entusiasta cuyo vehículo ya no existe, para que la app no se rompa. */
+export function limpiarEntusiastas(escalones, referencias) {
+  return escalones
+    .map((e) => ({ ...e, opciones: e.opciones.filter((o) => referencias.find((r) => r.id === o.id)?.valores_cop[o.anio] > 0) }))
+    .filter((e) => e.opciones.length);
+}
+
+async function leer(nombre) {
+  const url = new URL(`../data/${nombre}.json`, import.meta.url);
+  const respuesta = await fetch(url);
+  if (!respuesta.ok) throw new Error(`No se pudo leer data/${nombre}.json (error ${respuesta.status}).`);
+  try {
+    return await respuesta.json();
+  } catch {
+    throw new Error(`data/${nombre}.json no es un JSON válido.`);
+  }
+}
+
+export async function cargarDatos(anioActual) {
+  const [config, carros, motos, entCarros, entMotos] = await Promise.all(
+    ['config', 'carros', 'motos', 'enthusiast_carros', 'enthusiast_motos'].map(leer));
+  const errores = [
+    ...validarConfig(config),
+    ...validarReferencias(carros, 'carros', anioActual),
+    ...validarReferencias(motos, 'motos', anioActual),
+  ];
+  if (errores.length) throw new Error(`Los datos tienen errores. ${errores.slice(0, 3).join('. ')}.`);
+  return {
+    config,
+    referencias: { carros, motos },
+    entusiastas: { carros: limpiarEntusiastas(entCarros, carros), motos: limpiarEntusiastas(entMotos, motos) },
+  };
+}

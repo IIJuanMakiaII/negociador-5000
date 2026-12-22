@@ -1,0 +1,3 @@
+﻿id;marca;linea;version;tipo;cilindraje_cc;combustible;2018;2019;2020;2021;2022;2023;2024;2025;fuente;es_ejemplo;nota
+yamaha-mt-03-abs-321;Yamaha;MT-03;ABS 321;naked;321;gasolina;13.900.000;15.400.000;17.000.000;18.800.000;20.750.000;22.950.000;25.350.000;28.000.000;EJEMPLO;sí;Reemplazar con el valor de la Guía de Valores de Fasecolda
+;Bajaj;Pulsar NS200;FI ABS;naked;199,5;gasolina;6050000,00;6700000,00;7450000,00;8250000,00;9200000,00;10200000,00;11350000,00;12600000,00;EJEMPLO;sí;El id se genera solo si lo dejas vacío

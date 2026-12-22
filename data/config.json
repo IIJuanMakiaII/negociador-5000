@@ -1,0 +1,257 @@
+{
+  "smmlv_cop": {
+    "valor": 1750905,
+    "unidad": "COP/mes",
+    "descripcion": "Salario mínimo mensual legal vigente",
+    "verificado": true,
+    "vigencia": 2026,
+    "fuente": "Decreto 0159 del 19 de febrero de 2026, Ministerio del Trabajo"
+  },
+  "ea_credito_carro": {
+    "valor": 0.2073,
+    "unidad": "tasa efectiva anual (0.2073 = 20,73 %)",
+    "descripcion": "Tasa de referencia para crédito de carro",
+    "verificado": false,
+    "vigencia": 2026,
+    "fuente": "Promedio general de crédito de vehículo de septiembre de 2026 reportado por un comparador; confirmar con la entidad"
+  },
+  "ea_credito_moto": {
+    "valor": 0.27,
+    "unidad": "tasa efectiva anual (0.27 = 27 %)",
+    "descripcion": "Tasa de referencia para crédito de moto",
+    "verificado": false,
+    "vigencia": 2026,
+    "fuente": "Supuesto del proyecto: no se encontró un promedio específico para motos"
+  },
+  "plazos_meses": {
+    "valor": [36, 48, 60, 72],
+    "unidad": "meses",
+    "descripcion": "Plazos disponibles en la calculadora",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "plazo_inicial_meses": {
+    "valor": 60,
+    "unidad": "meses",
+    "descripcion": "Plazo seleccionado al abrir la calculadora",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "km_esperados_por_anio_carro": {
+    "valor": 15000,
+    "unidad": "km/año",
+    "descripcion": "Recorrido anual esperado de un carro particular",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "km_esperados_por_anio_moto": {
+    "valor": 12000,
+    "unidad": "km/año",
+    "descripcion": "Recorrido anual esperado de una moto",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "ajuste_por_km": {
+    "valor": { "carros": 0.003, "motos": 0.004 },
+    "unidad": "fracción del valor por cada 1.000 km de diferencia",
+    "descripcion": "Ajuste por kilometraje frente al esperado",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "tope_ajuste_km": {
+    "valor": 0.15,
+    "unidad": "fracción del valor",
+    "descripcion": "Ajuste máximo por kilometraje, hacia arriba o hacia abajo",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "ajuste_por_color": {
+    "valor": {
+      "Blanco": 0,
+      "Negro": 0,
+      "Gris": 0,
+      "Plata": 0,
+      "Rojo": 0,
+      "Azul": 0,
+      "Verde": 0,
+      "Amarillo": 0,
+      "Otro": 0
+    },
+    "unidad": "fracción del valor",
+    "descripcion": "Ajuste por color (en 0 no afecta el cálculo)",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "redondeo_cop": {
+    "valor": 10000,
+    "unidad": "COP",
+    "descripcion": "Múltiplo al que se redondean los valores calculados",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "umbrales_veredicto": {
+    "valor": { "alerta_bajo": 0.8, "buena": 0.92, "justo": 1.05, "alto": 1.15 },
+    "unidad": "precio pedido / valor ajustado",
+    "descripcion": "Cortes entre las cinco franjas del veredicto",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "negociacion": {
+    "valor": { "apertura": 0.88, "objetivo": 0.94, "techo": 1 },
+    "unidad": "fracción del valor ajustado",
+    "descripcion": "Puntos del rango de negociación",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "costo_traspaso_pct": {
+    "valor": 0.01,
+    "unidad": "fracción del precio objetivo",
+    "descripcion": "Parte del traspaso que depende del precio (retención en la fuente)",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto; quién la paga se acuerda entre las partes"
+  },
+  "costo_traspaso_fijo": {
+    "valor": { "carros": 300000, "motos": 200000 },
+    "unidad": "COP",
+    "descripcion": "Derechos de tránsito y trámite del traspaso; varían por ciudad",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "costo_soat": {
+    "valor": {
+      "clase_por_tipo": {
+        "sedán": "familiar",
+        "hatchback": "familiar",
+        "SUV": "camioneta",
+        "campero": "camioneta",
+        "pickup": "camioneta"
+      },
+      "carros": [
+        { "clase": "familiar", "cc_max": 1499, "edad_max": 9, "valor": 447300 },
+        { "clase": "familiar", "cc_max": 1499, "edad_max": null, "valor": 592900 },
+        { "clase": "familiar", "cc_max": 2500, "edad_max": 9, "valor": 544700 },
+        { "clase": "familiar", "cc_max": 2500, "edad_max": null, "valor": 677400 },
+        { "clase": "familiar", "cc_max": null, "edad_max": 9, "valor": 636000 },
+        { "clase": "familiar", "cc_max": null, "edad_max": null, "valor": 754300 },
+        { "clase": "camioneta", "cc_max": 1499, "edad_max": 9, "valor": 792800 },
+        { "clase": "camioneta", "cc_max": 1499, "edad_max": null, "valor": 953000 },
+        { "clase": "camioneta", "cc_max": 2500, "edad_max": 9, "valor": 946600 },
+        { "clase": "camioneta", "cc_max": 2500, "edad_max": null, "valor": 1121400 },
+        { "clase": "camioneta", "cc_max": null, "edad_max": 9, "valor": 1110300 },
+        { "clase": "camioneta", "cc_max": null, "edad_max": null, "valor": 1274000 }
+      ],
+      "motos": [
+        { "cc_max": 99, "edad_max": null, "valor": 256200 },
+        { "cc_max": 200, "edad_max": null, "valor": 343300 },
+        { "cc_max": null, "edad_max": null, "valor": 761400 }
+      ]
+    },
+    "unidad": "COP/año",
+    "descripcion": "SOAT: tarifa máxima por tipo, cilindraje y antigüedad",
+    "verificado": true,
+    "vigencia": 2026,
+    "fuente": "Tarifas máximas comerciales del SOAT 2026 (Superfinanciera, publicadas por Fasecolda y Previsora)"
+  },
+  "costo_revision": {
+    "valor": { "carros": 343000, "motos": 233000 },
+    "unidad": "COP",
+    "descripcion": "Revisión técnico-mecánica: punto medio del rango 2026",
+    "verificado": false,
+    "vigencia": 2026,
+    "fuente": "Rangos publicados por Bloomberg Línea; cada CDA fija su precio dentro del rango"
+  },
+  "anios_sin_revision": {
+    "valor": { "carros": 5, "motos": 2 },
+    "unidad": "años desde la matrícula",
+    "descripcion": "Antigüedad desde la que se exige la primera revisión (particulares)",
+    "verificado": false,
+    "fuente": "Código Nacional de Tránsito, art. 52; la app usa el año modelo como aproximación de la matrícula"
+  },
+  "costo_peritaje": {
+    "valor": { "carros": 250000, "motos": 120000 },
+    "unidad": "COP",
+    "descripcion": "Peritaje sugerido antes de comprar",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "impuesto_vehicular": {
+    "valor": {
+      "carros": {
+        "2026": [
+          { "hasta": 57349000, "tarifa": 0.015 },
+          { "hasta": 129032000, "tarifa": 0.025 },
+          { "hasta": null, "tarifa": 0.035 }
+        ],
+        "2027": [
+          { "hasta": 59069000, "tarifa": 0.015 },
+          { "hasta": 132903000, "tarifa": 0.025 },
+          { "hasta": null, "tarifa": 0.035 }
+        ]
+      },
+      "motos": { "cc_exento_hasta": 125, "tarifa": 0.015 }
+    },
+    "unidad": "fracción del avalúo, por un año",
+    "descripcion": "Impuesto vehicular: rangos y tarifas nacionales. La app usa el valor de guía como avalúo, así que el resultado es estimado",
+    "verificado": true,
+    "vigencia": 2027,
+    "fuente": "Ley 488 de 1998, art. 145; rangos 2027 leídos en el Decreto 1957 de 2026; rangos 2026 del Decreto 1457 de 2025 tomados del INCP y coherentes con el reajuste del 3 % de 2027"
+  },
+  "posturas": {
+    "valor": [
+      { "id": "cautelosa", "nombre": "Cautelosa", "pct": 0.1 },
+      { "id": "balanceada", "nombre": "Balanceada", "pct": 0.15 },
+      { "id": "agresiva", "nombre": "Agresiva", "pct": 0.2 }
+    ],
+    "unidad": "fracción del ingreso mensual para la cuota",
+    "descripcion": "Posturas de presupuesto",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "ingreso_en_smmlv": {
+    "valor": { "min": 0, "max": 20, "paso": 0.25, "inicial": 3, "atajos": [1, 2, 3, 5, 10] },
+    "unidad": "múltiplos de SMMLV",
+    "descripcion": "Rango y atajos del control de ingreso",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "limites_formulario": {
+    "valor": { "anio_min": 2005, "km_max": 1000000, "precio_min": 500000, "precio_max": 2000000000 },
+    "unidad": "año, km y COP",
+    "descripcion": "Límites de validación del formulario",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "interfaz": {
+    "valor": {
+      "historial_max": 10,
+      "ruleta_pasos": 14,
+      "ruleta_intervalo_ms": 80,
+      "medidor_ratio_min": 0.6,
+      "medidor_ratio_max": 1.4,
+      "aviso_ms": 4000
+    },
+    "unidad": "varias",
+    "descripcion": "Ajustes de la interfaz",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
+  },
+  "ciudades": {
+    "valor": [
+      { "nombre": "Bogotá", "pico_y_placa": { "carros": "Lunes a viernes, 6:00 a. m. a 9:00 p. m., según el último dígito de la placa.", "motos": null } },
+      { "nombre": "Medellín", "pico_y_placa": { "carros": "Lunes a viernes, 5:00 a. m. a 8:00 p. m., según el último dígito de la placa. Rota cada semestre.", "motos": "Lunes a viernes, 5:00 a. m. a 8:00 p. m., según el primer número de la placa. Rota cada semestre." } },
+      { "nombre": "Cali", "pico_y_placa": { "carros": "Días hábiles, 6:00 a. m. a 7:00 p. m., según el último dígito de la placa. Rota cada semestre.", "motos": null } },
+      { "nombre": "Bucaramanga", "pico_y_placa": { "carros": "Lunes a viernes, 6:00 a. m. a 8:00 p. m., según el último dígito de la placa. La rotación cambia durante el año.", "motos": null } },
+      { "nombre": "Barranquilla", "pico_y_placa": null },
+      { "nombre": "Cartagena", "pico_y_placa": null },
+      { "nombre": "Pereira", "pico_y_placa": null },
+      { "nombre": "Manizales", "pico_y_placa": null },
+      { "nombre": "Santa Marta", "pico_y_placa": null },
+      { "nombre": "Otra ciudad", "pico_y_placa": null }
+    ],
+    "unidad": "texto",
+    "descripcion": "Ciudades y pico y placa (solo informativo)",
+    "verificado": false,
+    "vigencia": 2026,
+    "fuente": "Alcaldías de Medellín y Cali y prensa, segundo semestre de 2026; confirmar en la secretaría de movilidad"
+  }
+}

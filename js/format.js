@@ -1,0 +1,59 @@
+// Formato de números y textos. Funciones puras.
+
+const fCop = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+const fNum = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+
+export const cop = (n) => (Number.isFinite(n) ? fCop.format(n) : 'Sin dato');
+export const num = (n) => (Number.isFinite(n) ? fNum.format(n) : '');
+export const km = (n) => `${fNum.format(n)} km`;
+export const pct = (n, decimales = 0) =>
+  `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(n * 100)} %`;
+export const pctConSigno = (n) => `${n > 0 ? '+' : ''}${pct(n, 1)}`;
+export const millones = (n) => `$${fNum.format(n / 1e6)} M`;
+
+/** "45.000.000", "$ 45000000" o "45 000 000" → 45000000. Vacío → null. */
+export function leerEntero(texto) {
+  const digitos = String(texto ?? '').replace(/\D/g, '');
+  return digitos === '' ? null : Number(digitos);
+}
+
+const fHora = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const fFecha = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const horaBogota = (fecha) => fHora.format(fecha);
+export const fechaCorta = (fecha) => fFecha.format(fecha);
+export const anioBogota = (fecha) =>
+  Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', year: 'numeric' }).format(fecha));
+
+export const nombreVehiculo = (r) => `${r.marca} ${r.linea} ${r.version}`;
+
+export const VEREDICTOS = {
+  alerta: { titulo: 'Alerta: demasiado barato', texto: 'Investiga por qué antes de emocionarte. Un precio así puede esconder fraude, un siniestro o papeles irregulares.' },
+  buena: { titulo: 'Buena oferta', texto: 'Está por debajo del valor de referencia. Verifica el estado y los papeles antes de cerrar.' },
+  justo: { titulo: 'Precio justo', texto: 'Está en línea con el valor de referencia. Negocia hacia tu precio objetivo.' },
+  algo_alto: { titulo: 'Algo alto', texto: 'Hay margen para negociar. Empieza por tu precio de apertura.' },
+  muy_alto: { titulo: 'Muy alto', texto: 'Está muy por encima del valor de referencia. Si no baja, busca otro.' },
+};
+
+export function construirResumen(a, referencia) {
+  const lineas = [
+    'EL NEGOCIADOR 5000 — COLOMBIA',
+    `${nombreVehiculo(referencia)}, modelo ${a.entrada.anio}, ${km(a.entrada.km)}`,
+  ];
+  if (a.entrada.precio) lineas.push(`Precio pedido: ${cop(a.entrada.precio)}`);
+  if (a.valorAjustado === null) {
+    lineas.push('Sin dato de guía para ese año: no hay veredicto de precio.');
+  } else {
+    if (a.veredicto) lineas.push(`Veredicto: ${VEREDICTOS[a.veredicto.codigo].titulo} (${pct(a.veredicto.ratio)} del valor ajustado)`);
+    lineas.push(
+      `Valor ajustado: ${cop(a.valorAjustado)}${a.guia.estimado ? ' (estimado entre años vecinos)' : ''}`,
+      `Apertura: ${cop(a.negociacion.apertura)}`,
+      `Objetivo: ${cop(a.negociacion.objetivo)}`,
+      `Techo: ${cop(a.negociacion.techo)}`,
+      `Costo total estimado: ${cop(a.costoTotal.total)}`,
+    );
+  }
+  for (const b of a.banderas.filter((x) => x.nivel === 'roja')) lineas.push(`BANDERA ROJA: ${b.titulo}. ${b.mensaje}`);
+  if (a.esEjemplo) lineas.push('OJO: calculado con datos de EJEMPLO, no con valores reales de mercado.');
+  lineas.push('Verifica siempre la placa en el RUNT antes de pagar. Esto no es un avalúo.');
+  return lineas.join('\n');
+}

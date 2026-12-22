@@ -1,0 +1,122 @@
+[
+  {
+    "escalon_cop": 20000000,
+    "opciones": [
+      {
+        "id": "renault-twingo-access-1.2-16v-mt",
+        "anio": 2012,
+        "por_que": "Liviano, simple y con una comunidad enorme que lo restaura y lo modifica."
+      },
+      {
+        "id": "chevrolet-spark-gt-ltz-1.2-mt",
+        "anio": 2012,
+        "por_que": "Pequeño y ágil: buena escuela para aprender a sacarle jugo a un motor chico."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 40000000,
+    "opciones": [
+      {
+        "id": "ford-fiesta-titanium-1.6-at",
+        "anio": 2017,
+        "por_que": "La dirección más comunicativa de su categoría."
+      },
+      {
+        "id": "renault-sandero-stepway-1.6-mt",
+        "anio": 2017,
+        "por_que": "Motor sencillo, buena altura y repuestos en cualquier ciudad."
+      },
+      {
+        "id": "kia-picanto-vibrant-1.25-mt",
+        "anio": 2019,
+        "por_que": "Dirección rápida y tamaño perfecto para colarse en la ciudad."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 60000000,
+    "opciones": [
+      {
+        "id": "mazda-2-grand-touring-1.5-at",
+        "anio": 2020,
+        "por_que": "Caja y chasis afinados para disfrutar las curvas sin gastar de más."
+      },
+      {
+        "id": "renault-duster-dynamique-2.0-4x4-mt",
+        "anio": 2019,
+        "por_que": "Tracción 4x4 de verdad para salir del pavimento."
+      },
+      {
+        "id": "mazda-3-grand-touring-2.0-at",
+        "anio": 2016,
+        "por_que": "El sedán que puso el buen manejo al alcance de más gente."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 80000000,
+    "opciones": [
+      {
+        "id": "mazda-3-grand-touring-2.0-at",
+        "anio": 2020,
+        "por_que": "Motor aspirado que sube con gusto y un interior que se siente de otra gama."
+      },
+      {
+        "id": "toyota-corolla-xei-1.8-cvt",
+        "anio": 2019,
+        "por_que": "El clásico para quien disfruta un carro que simplemente no falla."
+      },
+      {
+        "id": "mazda-cx-5-grand-touring-2.5-at",
+        "anio": 2015,
+        "por_que": "Una SUV que se maneja como si fuera más baja y más liviana."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 100000000,
+    "opciones": [
+      {
+        "id": "volkswagen-golf-gti-2.0-tsi-dsg",
+        "anio": 2017,
+        "por_que": "El hatchback deportivo de referencia: rápido, sobrio y usable todos los días."
+      },
+      {
+        "id": "suzuki-jimny-glx-1.5-4x4-mt",
+        "anio": 2022,
+        "por_que": "Chasis de largueros, reductora y tamaño mínimo: un 4x4 puro."
+      },
+      {
+        "id": "subaru-wrx-2.0t-4x4-mt",
+        "anio": 2016,
+        "por_que": "Turbo, caja manual y tracción integral por menos de lo que crees."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 150000000,
+    "opciones": [
+      {
+        "id": "subaru-wrx-2.0t-4x4-mt",
+        "anio": 2020,
+        "por_que": "Tracción integral, caja manual y sonido bóxer con historia de rally."
+      },
+      {
+        "id": "volkswagen-jetta-gli-2.0-tsi-dsg",
+        "anio": 2024,
+        "por_que": "La mecánica del GTI con baúl de sedán."
+      },
+      {
+        "id": "volkswagen-golf-gti-2.0-tsi-dsg",
+        "anio": 2020,
+        "por_que": "La última cosecha del GTI de esta generación."
+      },
+      {
+        "id": "toyota-hilux-srv-2.8-4x4-at",
+        "anio": 2017,
+        "por_que": "Diésel, 4x4 y fama de indestructible para viajar lejos."
+      }
+    ]
+  }
+]

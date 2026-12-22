@@ -1,0 +1,102 @@
+[
+  {
+    "escalon_cop": 8000000,
+    "opciones": [
+      {
+        "id": "honda-cb190r-estandar",
+        "anio": 2020,
+        "por_que": "Horquilla invertida y buen aplomo por muy poca plata."
+      },
+      {
+        "id": "bajaj-pulsar-ns200-fi-abs",
+        "anio": 2020,
+        "por_que": "Refrigeración líquida y chasis perimetral: la puerta de entrada a lo deportivo."
+      },
+      {
+        "id": "yamaha-fz-fz-s-fi-3.0",
+        "anio": 2021,
+        "por_que": "Postura cómoda y consumo bajo, con cara de moto grande."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 12000000,
+    "opciones": [
+      {
+        "id": "tvs-apache-rtr-200-4v-fi",
+        "anio": 2024,
+        "por_que": "Embrague antirrebote y parte ciclo pensada para pista."
+      },
+      {
+        "id": "honda-xr150l-estandar",
+        "anio": 2024,
+        "por_que": "Liviana y noble para aprender a rodar fuera del asfalto."
+      },
+      {
+        "id": "yamaha-nmax-connected-155-abs",
+        "anio": 2021,
+        "por_que": "El scooter que convirtió ir al trabajo en un buen rato."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 18000000,
+    "opciones": [
+      {
+        "id": "ktm-200-duke-abs",
+        "anio": 2025,
+        "por_que": "Radical, liviana y con frenos de sobra."
+      },
+      {
+        "id": "bajaj-dominar-400-ug-abs",
+        "anio": 2023,
+        "por_que": "Mucho motor por peso: turismo de verdad con presupuesto corto."
+      },
+      {
+        "id": "yamaha-mt-03-abs-321",
+        "anio": 2020,
+        "por_que": "Dos cilindros por el precio de una monocilíndrica nueva."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 25000000,
+    "opciones": [
+      {
+        "id": "yamaha-mt-03-abs-321",
+        "anio": 2023,
+        "por_que": "Dos cilindros que piden revoluciones y una postura muy cómoda."
+      },
+      {
+        "id": "honda-xre300-abs",
+        "anio": 2024,
+        "por_que": "Suspensión larga para cruzar el país por trocha."
+      },
+      {
+        "id": "ktm-390-duke-abs",
+        "anio": 2022,
+        "por_que": "Una moto chica con genio de grande."
+      }
+    ]
+  },
+  {
+    "escalon_cop": 40000000,
+    "opciones": [
+      {
+        "id": "yamaha-mt-07-abs-689",
+        "anio": 2022,
+        "por_que": "El bicilíndrico más divertido de su rango, con par desde abajo."
+      },
+      {
+        "id": "ktm-390-duke-abs",
+        "anio": 2024,
+        "por_que": "Electrónica de moto grande en un cuerpo de moto chica."
+      },
+      {
+        "id": "yamaha-mt-03-abs-321",
+        "anio": 2025,
+        "por_que": "La bicilíndrica de entrada, casi por estrenar."
+      }
+    ]
+  }
+]
