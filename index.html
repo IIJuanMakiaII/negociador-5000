@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>El Negociador 5000 — Colombia</title>
   <meta name="description" content="Analiza ofertas de carros y motos usados en Colombia: valor ajustado por kilometraje, rango de negociación, papeles y presupuesto.">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='4' width='30' height='24' rx='4' fill='%23ffcf1f'/%3E%3Crect x='3' y='6' width='26' height='20' rx='2.5' fill='none' stroke='%23101418' stroke-width='1.5'/%3E%3Cpath d='M11 22V10l10 12V10' fill='none' stroke='%23101418' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Se cargan sin bloquear: sin conexión quedan las fuentes del sistema definidas en tokens.css -->
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -22,13 +22,26 @@
     <defs>
       <linearGradient id="g-cuerpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acento);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--acento);stop-opacity:.18"/></linearGradient>
     </defs>
+    <symbol id="i-carro" viewBox="0 0 24 24"><path d="M4 16v-4l2-5.5A2 2 0 0 1 7.9 5h8.2a2 2 0 0 1 1.9 1.5L20 12v4M3 12h18v5H3zM5 17v2M19 17v2M6.5 14.5h1M16.5 14.5h1"/></symbol>
+    <symbol id="i-moto" viewBox="0 0 24 24"><circle cx="5" cy="16" r="3.5"/><circle cx="19" cy="16" r="3.5"/><path d="M5 16l4-6h6l-3 6H8M14 6h2.5L19 16M7 9h3"/></symbol>
+    <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
+    <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 2-2 5 4"/><circle cx="15.5" cy="9.5" r="1"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-duda" viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18v.1"/></symbol>
+    <symbol id="i-mal" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></symbol>
+    <symbol id="i-mensaje" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8zM9 9.5c0 3 2.5 5.5 5.5 5.5"/></symbol>
+    <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 16v4h16v-4"/></symbol>
   </svg>
   <div class="franja" aria-hidden="true"></div>
 
   <header class="cabecera">
-    <h1 class="placa placa--marca"><span class="placa__numero">El Negociador 5000</span> <span class="placa__ciudad">Colombia</span></h1>
+    <div class="cabecera__fila">
+    <!-- Enlace a la portada sin ancla: el navegador vuelve a cargar la página y empieza arriba. -->
+    <h1><a class="placa placa--marca" href="./" title="Volver al inicio"><span class="placa__numero">El Negociador 5000</span> <span class="placa__ciudad">Colombia</span></a></h1>
     <nav class="menu" aria-label="Secciones">
-      <a href="#t-ficha">Analizar</a>
+      <a href="#t-ficha">Analizar oferta</a>
       <a href="#t-catalogo">Catálogo</a>
       <a href="#t-escalera">Entusiastas</a>
       <a href="#t-calc">Cuánto puedo pagar</a>
@@ -36,40 +49,37 @@
     </nav>
     <fieldset class="interruptor" id="interruptor">
       <legend class="solo-lector">Tipo de vehículo</legend>
-      <label><input type="radio" name="modo" value="carros" checked><span>CARROS</span></label>
-      <label><input type="radio" name="modo" value="motos"><span>MOTOS</span></label>
+      <label><input type="radio" name="modo" value="carros" checked><span><svg class="icono" aria-hidden="true"><use href="#i-carro"/></svg>CARROS</span></label>
+      <label><input type="radio" name="modo" value="motos"><span><svg class="icono" aria-hidden="true"><use href="#i-moto"/></svg>MOTOS</span></label>
     </fieldset>
+    </div>
   </header>
 
-  <p class="aviso-ejemplo" id="aviso-ejemplo" hidden></p>
-  <p class="aviso-ejemplo" id="aviso-vencidos" hidden></p>
-
   <section class="hero" aria-labelledby="hero-titulo">
-    <div class="hero__marco">
-      <div class="hero__foto" id="hero-foto"></div>
-      <div class="hero__texto">
-        <h2 class="hero__titulo" id="hero-titulo"></h2>
-        <p class="hero__sub">Busca la versión exacta, compara lo que piden con el avalúo oficial y llega a negociar con un rango claro.</p>
-        <div class="hero__acciones">
-          <a class="boton boton--hero" href="#t-ficha">Analizar una oferta</a>
-          <a class="boton" href="#t-catalogo" id="hero-catalogo"></a>
-        </div>
+    <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>Sistema en línea <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
+    <div class="hero__texto">
+      <h2 class="hero__titulo" id="hero-titulo"></h2>
+      <p class="hero__sub">Busca la versión exacta, compara lo que piden con el precio de mercado y llega a negociar con un rango claro.</p>
+      <div class="hero__acciones">
+        <a class="boton boton--hero" href="#t-ficha">Analizar una oferta <svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg></a>
+        <a class="boton" href="#t-catalogo" id="hero-catalogo"></a>
       </div>
-      <p class="sistema"><span class="sistema__luz" aria-hidden="true"></span>SISTEMA EN LÍNEA <time id="reloj" title="Hora de Bogotá">--:--:--</time></p>
-      <p class="credito credito--hero" id="hero-credito"></p>
     </div>
+    <div class="hero__foto"><div id="hero-foto"></div><p class="rotulo" id="hero-credito"></p></div>
   </section>
 
   <main id="contenido" tabindex="-1">
+    <p class="aviso-ejemplo" id="aviso-ejemplo" hidden></p>
+    <p class="aviso-ejemplo" id="aviso-vencidos" hidden></p>
     <section class="panel carga" id="carga">
-      <h2>// Cargando datos</h2>
+      <h2>Cargando datos</h2>
       <p id="carga-texto">Leyendo las versiones y los valores. Si este mensaje no desaparece, abre la app desde un servidor local, no con doble clic en el archivo. El README explica cómo.</p>
       <noscript><p>Esta herramienta necesita JavaScript para hacer los cálculos.</p></noscript>
     </section>
 
     <div class="rejilla" id="paneles" hidden>
       <section class="panel panel--ficha" aria-labelledby="t-ficha">
-        <h2 id="t-ficha">// Ficha del vehículo</h2>
+        <h2 id="t-ficha">Ficha del vehículo</h2>
         <form id="ficha" novalidate>
           <div class="campos">
             <div class="vista campo--ancho" id="vista" hidden></div>
@@ -110,9 +120,9 @@
             </div>
             <div class="campo campo--ancho">
               <label for="precio">Precio pedido <span class="opcional">(opcional)</span></label>
-              <div class="placa placa--campo">
-                <div class="placa__numero"><span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio"></div>
-                <span class="placa__ciudad" id="placa-ciudad" aria-hidden="true"></span>
+              <div class="precio">
+                <span aria-hidden="true">$</span><input id="precio" name="precio" inputmode="numeric" autocomplete="off" aria-describedby="error-precio">
+                <span class="precio__ciudad" id="precio-ciudad" aria-hidden="true"></span>
               </div>
               <p class="campo__error" id="error-precio"></p>
             </div>
@@ -121,23 +131,23 @@
               <div class="con-unidad"><span aria-hidden="true">$</span><input id="anuncios" name="anuncios" inputmode="numeric" autocomplete="off" aria-describedby="pista-anuncios error-anuncios"></div>
               <p class="campo__error" id="error-anuncios"></p>
             </div>
-            <p class="campo__pista campo--ancho" id="pista-anuncios">Busca tres o más anuncios de la misma versión y año y escribe el precio del medio. Si lo dejas vacío, lo estimamos desde el avalúo.</p>
+            <p class="campo__pista campo--ancho" id="pista-anuncios">Busca tres o más anuncios de la misma versión y año y escribe el precio del medio. Si lo dejas vacío, lo estimamos con el avalúo oficial y miles de anuncios reales de diciembre de 2026.</p>
           </div>
           <h3>Estado de papeles</h3>
           <div class="papeles" id="papeles"></div>
-          <button class="boton boton--principal" type="submit">ANALIZAR OFERTA</button>
+          <button class="boton boton--principal" type="submit">ANALIZAR OFERTA <span aria-hidden="true">🚀</span></button>
         </form>
       </section>
 
       <section class="panel panel--resultado" id="resultado" aria-labelledby="t-resultado" tabindex="-1">
-        <h2 id="t-resultado">// Resultado del trato</h2>
+        <h2 id="t-resultado">Resultado del trato</h2>
         <p class="solo-lector" id="anuncio" aria-live="polite"></p>
         <div id="resultado-cuerpo"></div>
-        <p class="runt">Verifica siempre la placa en el RUNT antes de pagar.</p>
+        <p class="runt"><svg class="icono" aria-hidden="true"><use href="#i-bien"/></svg>Verifica siempre la placa en el RUNT antes de pagar.</p>
       </section>
 
       <section class="seccion panel--catalogo" aria-labelledby="t-catalogo">
-        <h2 id="t-catalogo">// Catálogo</h2>
+        <h2 id="t-catalogo">Catálogo de vehículos</h2>
         <form class="filtros" id="filtros" role="search" aria-label="Filtrar el catálogo">
           <div class="campo filtros__texto">
             <label for="f-texto">Buscar</label>
@@ -154,7 +164,7 @@
       </section>
 
       <section class="panel panel--calculadora" aria-labelledby="t-calc">
-        <h2 id="t-calc">// Calculadora de asequibilidad</h2>
+        <h2 id="t-calc">Calculadora de asequibilidad</h2>
         <div class="campo">
           <label for="ingreso">Ingreso mensual</label>
           <div class="con-unidad"><span aria-hidden="true">$</span><input id="ingreso" inputmode="numeric" autocomplete="off"></div>
@@ -181,14 +191,14 @@
       </section>
 
       <section class="seccion panel--escalera" aria-labelledby="t-escalera">
-        <h2 id="t-escalera">// Escalera de entusiastas</h2>
+        <h2 id="t-escalera">Escalera de entusiastas</h2>
         <p class="nota" id="escalera-intro"></p>
         <div class="fichas" id="escalera-topes" role="radiogroup" aria-label="Presupuesto"></div>
         <ul class="escalera" id="escalera"></ul>
       </section>
 
       <section class="panel panel--ruleta" aria-labelledby="t-ruleta">
-        <h2 id="t-ruleta">// Ruleta de entusiasta</h2>
+        <h2 id="t-ruleta">Ruleta de entusiasta</h2>
         <div class="campo">
           <label for="ruleta-escalon">Presupuesto: <output id="ruleta-valor" for="ruleta-escalon"></output></label>
           <input type="range" id="ruleta-escalon" min="0" step="1" value="0">
@@ -199,12 +209,12 @@
       </section>
 
       <section class="seccion panel--historial" aria-labelledby="t-historial">
-        <h2 id="t-historial">// Historial local</h2>
+        <h2 id="t-historial">Historial local</h2>
         <div id="historial"></div>
       </section>
 
       <section class="seccion panel--parametros" aria-labelledby="t-param">
-        <h2 id="t-param">// Parámetros y fuentes</h2>
+        <h2 id="t-param">Parámetros y fuentes</h2>
         <p class="nota">Los costos de traspaso, SOAT, impuestos y revisión son estimados y varían por ciudad y por año. Todos se editan en data/config.json.</p>
         <details>
           <summary>Ver los parámetros que usa el cálculo</summary>

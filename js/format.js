@@ -54,9 +54,38 @@ export function construirResumen(a, referencia) {
     );
   }
   for (const b of a.banderas.filter((x) => x.nivel === 'roja')) lineas.push(`BANDERA ROJA: ${b.titulo}. ${b.mensaje}`);
-  if (a.mercado.origen === 'avaluo') lineas.push('Base: precio de mercado estimado desde el avalúo del Ministerio de Transporte. Compáralo con anuncios.');
+  if (a.mercado.origen === 'avaluo') lineas.push(`Base: precio de mercado estimado desde el avalúo del Ministerio de Transporte${referencia.factor_anuncios ? ` y ${referencia.factor_anuncios} anuncios de ${referencia.factor_de === 'version' ? 'esta versión' : 'esta línea'}` : ''}. Compáralo con anuncios de hoy.`);
+  if (a.mercado.origen === 'muestra') lineas.push('Base: precio estimado con una muestra pequeña de anuncios de esta línea. Compáralo con anuncios de hoy.');
   if (a.mercado.origen === 'anuncios') lineas.push('Base: precio de anuncios parecidos escrito por quien hizo el análisis.');
   if (a.esEjemplo) lineas.push('OJO: calculado con datos de EJEMPLO, no con valores reales de mercado.');
   lineas.push('Verifica siempre la placa en el RUNT antes de pagar. Esto no es un peritaje.');
   return lineas.join('\n');
 }
+
+/** De dónde sale el valor de una referencia, en pocas palabras. */
+export const nombreBase = (r) => (r.es_ejemplo ? 'Valor de ejemplo'
+  : r.base_valor !== 'anuncios' ? 'Avalúo oficial'
+    : r.anuncios ? `Precio según ${r.anuncios} anuncios` : 'Precio según anuncios');
+
+/** Texto del archivo que se descarga: el resumen, las cuentas y lo que falta confirmar. */
+export function construirInforme(a, referencia, fecha) {
+  const partes = [construirResumen(a, referencia), `Informe del ${fechaCorta(fecha)} (hora de Bogotá). Ciudad: ${a.entrada.ciudad}`];
+  const seccion = (titulo, filas) => { if (filas.length) partes.push([titulo.toUpperCase(), ...filas].join('\n')); };
+  if (a.valorAjustado !== null) {
+    seccion('Cómo se llegó al valor', [
+      a.guia.valor !== null && `${nombreBase(referencia).replace('ejemplo', 'EJEMPLO')}: ${cop(a.guia.valor)}${a.guia.estimado ? ' (estimado)' : ''}`,
+      a.mercado.origen === 'avaluo' && `Precio de mercado estimado: ${cop(a.mercado.valor)}`,
+      a.mercado.origen === 'anuncios' && `Anuncios parecidos: ${cop(a.mercado.valor)}`,
+      `Ajuste por kilometraje: ${pctConSigno(a.ajusteKm.pct)}${a.ajusteKm.topado ? ' (tope)' : ''}`,
+      a.ajusteColorPct && `Ajuste por color: ${pctConSigno(a.ajusteColorPct)}`,
+      `Valor ajustado: ${cop(a.valorAjustado)}`,
+    ].filter(Boolean));
+  }
+  if (a.costoTotal) seccion('Costo total de adquisición (estimado)', [...a.costoTotal.items.map((i) => `${i.nombre}: ${cop(i.valor)}`), `Total: ${cop(a.costoTotal.total)}`]);
+  seccion('Por confirmar', a.banderas.filter((b) => b.nivel === 'duda').map((b) => `${b.titulo}. ${b.mensaje}`));
+  return partes.join('\n\n');
+}
+
+/** "Toyota Fortuner", 2019 → "informe-toyota-fortuner-2019.txt" */
+export const nombreInforme = (r, anio) =>
+  `informe-${`${r.marca} ${r.linea}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${anio}.txt`;

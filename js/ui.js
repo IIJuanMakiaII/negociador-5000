@@ -1,7 +1,7 @@
 // Renderizado. Recibe datos ya calculados y pinta el DOM; no calcula precios.
 
 import * as f from './format.js';
-import { posicionEnEscala } from './calc.js';
+import { posicionEnTramos } from './calc.js';
 import { silueta } from './arte.js';
 import { agruparPorMotor, datosTecnicos } from './catalogo.js';
 import { enlaceFotos } from './data.js';
@@ -20,6 +20,17 @@ export function el(etiqueta, props = {}, ...hijos) {
   }
   nodo.append(...hijos.flat().filter((h) => h !== null && h !== undefined && h !== false));
   return nodo;
+}
+
+/** Icono de la hoja de símbolos de index.html. Siempre decorativo: el texto va al lado. */
+function icono(nombre) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icono');
+  svg.setAttribute('aria-hidden', 'true');
+  const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  uso.setAttribute('href', `#i-${nombre}`);
+  svg.append(uso);
+  return svg;
 }
 
 const sello = (texto, ok = false) => el('span', { class: ok ? 'sello sello--ok' : 'sello' }, texto);
@@ -52,11 +63,12 @@ const credito = (d) => ['Foto: ', el('a', { href: d.pagina, target: '_blank', re
 export function pintarVista(contenedor, { datos, referencia, modo }) {
   contenedor.hidden = !referencia;
   if (!referencia) return contenedor.replaceChildren();
-  contenedor.replaceChildren(
-    foto(datos, { nombre: `${referencia.marca} ${referencia.linea}`, tipo: referencia.tipo, modo, inmediata: true }),
-    ...(datos ? [el('p', { class: 'credito' }, ...credito(datos), '. Imagen ilustrativa.')] : []),
-    el('a', { class: 'boton vista__mas', href: enlaceFotos(referencia, modo), target: '_blank', rel: 'noopener noreferrer' }, 'Ver fotos de este modelo'),
-    el('p', { class: 'credito' }, 'Abre Google Imágenes en otra pestaña. Esas fotos son de sus autores, no de esta página.'));
+  const nombre = `${referencia.marca} ${referencia.linea}`;
+  const marco = foto(datos, { nombre, tipo: referencia.tipo, modo, inmediata: true });
+  if (datos) marco.append(el('span', { class: 'rotulo', 'aria-hidden': 'true' }, nombre));
+  contenedor.replaceChildren(marco,
+    el('a', { class: 'enlace', href: enlaceFotos(referencia, modo), target: '_blank', rel: 'noopener noreferrer' }, icono('foto'), 'Ver fotos de este modelo'),
+    el('p', { class: 'credito' }, ...(datos ? [...credito(datos), '. Imagen ilustrativa. '] : []), 'El enlace abre Google Imágenes en otra pestaña. Esas fotos son de sus autores, no de esta página.'));
 }
 
 export function pintarHero({ modo, portada, total }) {
@@ -107,12 +119,13 @@ export function pintarVersiones(contenedor, versiones, { modo, anio, elegida, al
   const fila = (r) => {
     const activa = r.id === elegida;
     const anios = Object.keys(r.valores_cop);
-    const valores = Object.values(r.valores_cop).filter((v) => v > 0);
-    const delAnio = anio ? r.valores_cop[anio] : null;
+    const valores = Object.values(r.precios_cop).filter((v) => v > 0);
+    const delAnio = anio ? r.precios_cop[anio] : null;
     const precio = delAnio ? f.cop(delAnio) : valores.length > 1 ? `${f.millones(Math.min(...valores))} a ${f.millones(Math.max(...valores))}` : f.millones(valores[0]);
     const detalle = [
       r.caja && `caja ${r.caja}`, r.traccion, `modelos ${rango(anios[0], anios.at(-1))}`,
       r.matriculas && `${f.num(r.matriculas)} ${r.matriculas === 1 ? 'matrícula' : 'matrículas'} con ese nombre`,
+      r.base_valor === 'anuncios' && f.nombreBase(r).toLowerCase(),
     ].filter(Boolean).join(', ');
     return el('label', { class: activa ? 'version version--elegida' : 'version' },
       el('input', { type: 'radio', name: 'opcion-version', value: r.id, checked: activa, onchange: () => alElegir(r.id) }),
@@ -128,27 +141,27 @@ export function pintarVersiones(contenedor, versiones, { modo, anio, elegida, al
 }
 
 export const PAPELES = [
-  { clave: 'soat', texto: 'SOAT vigente', inicial: 'si', riesgo: 'no' },
-  { clave: 'revision', texto: 'Revisión técnico-mecánica vigente', inicial: 'si', riesgo: 'no' },
-  { clave: 'impuestos', texto: 'Impuestos al día', inicial: 'si', riesgo: 'no' },
-  { clave: 'traspaso', texto: 'El vendedor puede hacer el traspaso', inicial: 'no_se', duda: true, riesgo: 'no' },
-  { clave: 'multas', texto: 'Multas o comparendos pendientes', inicial: 'no_se', duda: true, riesgo: 'si' },
-  { clave: 'prenda', texto: 'Prenda o embargo', inicial: 'no_se', duda: true, riesgo: 'si' },
+  { clave: 'soat', texto: 'SOAT', inicial: 'si', riesgo: 'no', opciones: { si: 'Al día', no: 'Vencido' } },
+  { clave: 'revision', texto: 'Técnico-mecánica', inicial: 'si', riesgo: 'no', opciones: { si: 'Al día', no: 'Vencida' } },
+  { clave: 'impuestos', texto: 'Impuestos', inicial: 'si', riesgo: 'no', opciones: { si: 'Al día', no: 'Debe' } },
+  { clave: 'traspaso', texto: 'Traspaso', inicial: 'no_se', riesgo: 'no', opciones: { si: 'Sin problemas', no: 'No puede hacerlo', no_se: 'No sé' } },
+  { clave: 'multas', texto: 'Multas', inicial: 'no_se', riesgo: 'si', opciones: { no: 'Sin multas', si: 'Tiene multas', no_se: 'No sé' } },
+  { clave: 'prenda', texto: 'Prenda o embargo', inicial: 'no_se', riesgo: 'si', opciones: { no: 'No tiene', si: 'Sí tiene', no_se: 'No sé' } },
 ];
-const RESPUESTAS = { si: 'Sí', no: 'No', no_se: 'No sé' };
 
 export function pintarPapeles(contenedor) {
-  contenedor.replaceChildren(...PAPELES.map((p) => el('fieldset', { class: 'papel', 'data-riesgo': p.riesgo },
-    el('legend', {}, p.texto),
-    el('div', { class: 'segmentos' }, ['si', 'no', ...(p.duda ? ['no_se'] : [])].map((v) =>
-      el('label', { class: 'segmento' },
-        el('input', { type: 'radio', name: p.clave, value: v, checked: v === p.inicial }),
-        el('span', {}, RESPUESTAS[v])))))));
+  contenedor.replaceChildren(...PAPELES.map((p) => el('div', { class: 'papel', 'data-riesgo': p.riesgo },
+    el('label', { for: `papel-${p.clave}` }, p.texto),
+    el('span', { class: 'papel__marco' }, icono('duda'),
+      el('select', { id: `papel-${p.clave}`, name: p.clave }, Object.entries(p.opciones).map(([valor, texto]) =>
+        el('option', { value: valor, selected: valor === p.inicial }, texto)))))));
 }
 
 export function marcarRiesgos(contenedor) {
-  for (const grupo of contenedor.children) {
-    grupo.classList.toggle('papel--riesgo', grupo.querySelector('input:checked')?.value === grupo.dataset.riesgo);
+  for (const fila of contenedor.children) {
+    const { value } = fila.querySelector('select');
+    fila.dataset.estado = value === 'no_se' ? 'duda' : value === fila.dataset.riesgo ? 'riesgo' : 'bien';
+    fila.querySelector('use').setAttribute('href', { duda: '#i-duda', riesgo: '#i-mal', bien: '#i-bien' }[fila.dataset.estado]);
   }
 }
 
@@ -181,67 +194,68 @@ export function pintarEspera(contenedor, modo, u) {
       el('div', { 'data-veredicto': codigo }, el('dt', {}, f.VEREDICTOS[codigo].titulo), el('dd', {}, cuanto))))));
 }
 
-/** El precio pedido en una placa: es el dato que se discute en todo el resultado. */
-const placaPrecio = (precio, ciudad) => el('p', { class: 'placa placa--precio' },
-  el('span', { class: 'placa__numero' }, f.cop(precio)), el('span', { class: 'placa__ciudad' }, ciudad));
+/** El precio pedido en amarillo de placa: es el dato que se discute en todo el resultado. */
+const placaPrecio = ({ entrada, veredicto }) => el('p', { class: 'placa placa--precio' },
+  el('span', { class: 'placa__numero' }, f.cop(entrada.precio), ' ', el('small', {}, 'COP')),
+  el('span', { class: 'placa__ciudad' }, veredicto ? `Piden el ${f.pct(veredicto.ratio)} del valor ajustado` : 'Precio pedido'));
 
-/** Regla del precio: franjas del veredicto, la aguja en lo que piden y el rango para negociar encima. */
-function medidor({ veredicto, negociacion: n, valorAjustado }, umbrales, interfaz) {
-  const { medidor_ratio_min: min, medidor_ratio_max: max } = interfaz;
-  const pos = (r) => posicionEnEscala(r, min, max);
-  const cortes = [umbrales.alerta_bajo, umbrales.buena, umbrales.justo, umbrales.alto];
-  const bordes = [min, ...cortes, max];
-  const tramos = ['alerta', 'buena', 'justo', 'algo_alto', 'muy_alto'].map((codigo, i) => el('div', {
-    class: 'medidor__tramo', 'data-veredicto': codigo, 'data-activo': codigo === veredicto.codigo,
-    style: { flex: `${pos(bordes[i + 1]) - pos(bordes[i])} 1 0` },
-  }));
-  const [desde, objetivo, hasta] = [n.apertura, n.objetivo, n.techo].map((x) => pos(x / valorAjustado));
-  return el('div', { class: 'medidor', role: 'img', 'aria-label': `El precio pedido es el ${f.pct(veredicto.ratio)} del valor ajustado. Tu rango va del ${f.pct(n.apertura / valorAjustado)} al ${f.pct(n.techo / valorAjustado)}.` },
-    hasta > desde && el('div', { class: 'medidor__rango', style: { left: `${desde}%`, width: `${hasta - desde}%` } },
-      el('span', {}, 'Tu rango'), el('i', { style: { left: `${((objetivo - desde) / (hasta - desde)) * 100}%` } })),
-    el('div', { class: 'medidor__pista' }, tramos, el('div', { class: 'medidor__aguja', style: { left: `${pos(veredicto.ratio)}%` } })),
-    el('div', { class: 'medidor__cortes' }, cortes.map((c) => el('span', { style: { left: `${pos(c)}%` } }, f.pct(c).replace(/\s/, '')))));
+const NOMBRES_TRAMO = { alerta: 'Alerta', buena: 'Buena oferta', justo: 'Precio justo', algo_alto: 'Algo alto', muy_alto: 'Muy alto' };
+
+/** Regla del precio: cinco tramos del mismo ancho, los cortes reales debajo y un globo en lo que piden. */
+function medidor({ veredicto }, u, interfaz) {
+  const bordes = [interfaz.medidor_ratio_min, u.alerta_bajo, u.buena, u.justo, u.alto, interfaz.medidor_ratio_max];
+  const tramos = Object.entries(NOMBRES_TRAMO).map(([codigo, nombre]) => [{ 'data-veredicto': codigo, 'data-activo': codigo === veredicto.codigo }, nombre]);
+  return el('div', { class: 'medidor', role: 'img', style: { '--x': `${posicionEnTramos(veredicto.ratio, bordes)}%` }, 'aria-label': `El precio pedido es el ${f.pct(veredicto.ratio)} del valor ajustado: ${NOMBRES_TRAMO[veredicto.codigo].toLowerCase()}.` },
+    el('div', { class: 'medidor__pista' }, tramos.map(([datos]) => el('span', { class: 'medidor__tramo', ...datos })),
+      el('span', { class: 'medidor__globo' }, f.pct(veredicto.ratio)), el('span', { class: 'medidor__punta' })),
+    el('div', { class: 'medidor__cortes' }, bordes.slice(1, -1).map((c) => el('span', { style: { left: `${posicionEnTramos(c, bordes)}%` } }, f.pct(c)))),
+    el('div', { class: 'medidor__nombres' }, tramos.map(([datos, nombre]) => el('span', datos, nombre))));
 }
 
-export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto, config, desactualizado, acciones }) {
+export function pintarResultado(contenedor, { analisis: a, referencia, config, desactualizado, acciones }) {
   const v = (k) => config[k].valor;
   const partes = [];
   const bloques = [];
-  const bloque = (...hijos) => bloques.push(el('div', {}, ...hijos));
+  const confirmar = [];
+  const bloque = (...hijos) => bloques.push(...hijos);
 
   if (desactualizado) partes.push(el('p', { class: 'aviso-linea' }, 'Cambiaste la ficha. Toca ANALIZAR OFERTA para actualizar este resultado.'));
   for (const b of a.banderas.filter((x) => x.nivel === 'roja')) {
-    partes.push(el('div', { class: 'bandera bandera--roja' }, el('strong', {}, `Bandera roja: ${b.titulo.toLowerCase()}`), el('span', {}, b.mensaje)));
+    partes.push(el('div', { class: 'bandera bandera--roja' }, icono('alerta'), el('p', {}, el('strong', {}, `Bandera roja: ${b.titulo.toLowerCase()}`), b.mensaje)));
   }
   partes.push(el('div', { class: 'resultado__cabecera' },
     el('div', { class: 'resultado__oferta' },
       el('p', { class: 'resultado__nombre' }, f.nombreVehiculo(referencia)),
-      el('p', { class: 'nota' }, `Modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`),
-      a.entrada.precio && placaPrecio(a.entrada.precio, a.entrada.ciudad)),
-    foto(datosFoto, { nombre: '', tipo: referencia.tipo, modo: a.modo, inmediata: true })));
+      el('p', { class: 'nota' }, `Modelo ${a.entrada.anio}, ${f.km(a.entrada.km)}`)),
+    a.entrada.precio && placaPrecio(a)));
 
   if (a.valorAjustado === null) {
     const anios = Object.keys(referencia.valores_cop);
     partes.push(el('div', { class: 'veredicto' },
-      el('p', { class: 'veredicto__titulo' }, 'Sin valor de referencia para ese año'),
-      el('p', { class: 'veredicto__texto' }, `Esta versión tiene valores de ${anios[0]} a ${anios.at(-1)}. Escribe el precio en anuncios parecidos para recibir un veredicto.`)));
+      el('div', {}, el('p', { class: 'veredicto__titulo' }, 'Sin valor de referencia para ese año'),
+      el('p', { class: 'veredicto__texto' }, `Esta versión tiene valores de ${anios[0]} a ${anios.at(-1)}. Escribe el precio en anuncios parecidos para recibir un veredicto.`))));
   } else {
     if (a.veredicto) {
       const t = f.VEREDICTOS[a.veredicto.codigo];
       partes.push(el('div', { class: 'veredicto', 'data-veredicto': a.veredicto.codigo },
-        el('p', { class: 'veredicto__titulo' }, t.titulo),
-        el('p', { class: 'veredicto__texto' }, `Piden ${f.cop(a.entrada.precio)}, el ${f.pct(a.veredicto.ratio)} del valor ajustado. ${t.texto}`)),
+        icono(['buena', 'justo'].includes(a.veredicto.codigo) ? 'bien' : 'alerta'),
+        el('div', {},
+          el('p', { class: 'veredicto__titulo' }, `${t.titulo} (${f.pct(a.veredicto.ratio)})`),
+          el('p', { class: 'veredicto__texto' }, t.texto))),
       medidor(a, v('umbrales_veredicto'), v('interfaz')));
     } else {
       partes.push(el('div', { class: 'veredicto' },
-        el('p', { class: 'veredicto__titulo' }, f.cop(a.valorAjustado)),
-        el('p', { class: 'veredicto__texto' }, 'Este es el valor ajustado. Escribe el precio pedido para recibir un veredicto.')));
+        el('div', {},
+          el('p', { class: 'veredicto__titulo' }, `Valor ajustado: ${f.cop(a.valorAjustado)}`),
+          el('p', { class: 'veredicto__texto' }, 'Escribe el precio pedido para recibir un veredicto.'))));
     }
     if (a.guia.estimado && a.mercado.origen !== 'anuncios') {
       partes.push(el('p', { class: 'aviso-linea' }, `El valor de ${a.entrada.anio} es una estimación: no hay dato para ese año y se calculó entre ${a.guia.vecinos[0]} y ${a.guia.vecinos[1]}.`));
     }
 
-    if (a.mercado.origen === 'avaluo') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado: el avalúo oficial por ${f.factor(a.mercado.factor)}. Según el modelo puede fallar bastante. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
+    if (a.mercado.origen === 'avaluo') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado: el avalúo oficial por ${f.factor(a.mercado.factor)}, ${referencia.factor_anuncios ? `según ${referencia.factor_anuncios} anuncios reales de ${referencia.factor_de === 'version' ? 'esta versión o muy parecidas' : `${referencia.marca} ${referencia.linea}`}. ${referencia.factor_de === 'linea' ? 'No hay suficientes de esta versión, así que puede fallar más' : 'Son precios pedidos, no de cierre'}` : 'el promedio general, porque no hay suficientes anuncios de esta línea. Puede fallar bastante'}. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
+
+    if (a.mercado.origen === 'muestra') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado con ${referencia.anuncios ? `${referencia.anuncios} anuncios` : 'anuncios'} de esta línea, de varios años. Es una muestra pequeña y son precios pedidos, no de cierre. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
 
     partes.push(el('h3', {}, 'Rango de negociación'),
       el('dl', { class: 'rango' },
@@ -252,7 +266,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto
     else if (a.negociacion.ajustado) partes.push(el('p', { class: 'aviso-linea' }, 'Los papeles pendientes bajaron todo el rango: el techo quedó por debajo del objetivo habitual.'));
 
     bloque(el('h3', {}, 'Cómo se llegó al valor'), lista([
-      a.guia.valor === null ? null : [referencia.es_ejemplo ? 'Valor de ejemplo' : 'Avalúo oficial', [f.cop(a.guia.valor), a.guia.estimado ? [' ', sello('estimado')] : '', referencia.es_ejemplo ? [' ', sello('ejemplo')] : ''].flat()],
+      a.guia.valor === null ? null : [f.nombreBase(referencia), [f.cop(a.guia.valor), a.guia.estimado || a.mercado.origen === 'muestra' ? [' ', sello('estimado')] : '', referencia.es_ejemplo ? [' ', sello('ejemplo')] : ''].flat()],
       a.mercado.origen === 'avaluo' ? ['Precio de mercado', [f.cop(a.mercado.valor), ' ', sello('estimado')]] : null,
       a.mercado.origen === 'anuncios' ? ['Anuncios parecidos', f.cop(a.mercado.valor)] : null,
       ['Kilometraje esperado', f.km(a.ajusteKm.esperado)],
@@ -278,19 +292,21 @@ export function pintarResultado(contenedor, { analisis: a, referencia, datosFoto
 
   const dudas = a.banderas.filter((x) => x.nivel === 'duda');
   if (dudas.length) {
-    bloque(el('h3', {}, 'Por confirmar'),
-      ...dudas.map((b) => el('div', { class: 'bandera' }, el('strong', {}, b.titulo), el('span', {}, b.mensaje))));
+    confirmar.push(el('h3', {}, 'Por confirmar'),
+      ...dudas.map((b) => el('p', {}, el('strong', {}, `${b.titulo}. `), b.mensaje)));
   }
   const ciudad = v('ciudades').find((c) => c.nombre === a.entrada.ciudad);
   if (ciudad) {
     const regla = ciudad.pico_y_placa?.[a.modo];
-    bloque(el('h3', {}, `Pico y placa en ${ciudad.nombre} `, regla ? sello('estimado') : ''),
+    confirmar.push(el('h3', {}, `Pico y placa en ${ciudad.nombre} `, regla ? sello('estimado') : ''),
       el('p', {}, regla ? `${regla} Confírmalo en la secretaría de movilidad.` : 'No tenemos este dato. Consúltalo en la secretaría de movilidad.'));
   }
-  partes.push(el('div', { class: 'bloques' }, bloques));
+  partes.push(...bloques);
+  if (confirmar.length) partes.push(el('div', { class: 'confirmar' }, confirmar));
   partes.push(el('div', { class: 'acciones' },
-    el('button', { class: 'boton', type: 'button', onclick: acciones.copiar }, 'Copiar resumen'),
-    el('a', { class: 'boton', href: acciones.whatsapp, target: '_blank', rel: 'noopener noreferrer' }, 'Compartir por WhatsApp')));
+    el('button', { class: 'boton', type: 'button', onclick: acciones.copiar }, icono('copiar'), 'Copiar resumen'),
+    el('a', { class: 'boton', href: acciones.whatsapp, target: '_blank', rel: 'noopener noreferrer' }, icono('mensaje'), 'Compartir por WhatsApp'),
+    el('button', { class: 'boton', type: 'button', onclick: acciones.descargar }, icono('bajar'), 'Descargar informe')));
   contenedor.replaceChildren(...partes.flat());
 }
 
@@ -311,7 +327,7 @@ export function pintarCalculadora(contenedor, { r, parametroEa, plazo, modo }) {
 
 /* ---------- Entusiastas ---------- */
 
-const detalleOpcion = (o, r) => [`${o.anio}, ${f.cop(r.valores_cop[o.anio])}`, r.es_ejemplo ? [' ', sello('ejemplo')] : []].flat();
+const detalleOpcion = (o, r) => [`${o.anio}, ${f.cop(r.precios_cop[o.anio])}`, r.es_ejemplo ? [' ', sello('ejemplo')] : []].flat();
 
 export function pintarEscalera(contenedor, escalon, { modo, buscar, buscarFoto, alElegir }) {
   contenedor.replaceChildren(...(escalon?.opciones ?? []).map((o) => {

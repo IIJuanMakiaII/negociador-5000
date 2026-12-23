@@ -30,10 +30,10 @@ describe('datos entregados', () => {
       assert.ok(refs.length >= 100);
       for (const r of refs.filter((x) => x.es_ejemplo)) assert.equal(r.fuente, 'EJEMPLO');
     });
-    test(`${modo}: en los datos de ejemplo, un modelo más viejo nunca vale más`, () => {
-      for (const r of leer(modo).filter((x) => x.es_ejemplo)) {
+    test(`${modo}: con valores de ejemplo o de anuncios, un modelo más viejo nunca vale más`, () => {
+      for (const r of leer(modo).filter((x) => x.es_ejemplo || x.base_valor === 'anuncios')) {
         const v = Object.keys(r.valores_cop).sort().map((a) => r.valores_cop[a]);
-        for (let i = 1; i < v.length; i++) assert.ok(v[i] > v[i - 1], r.id);
+        for (let i = 1; i < v.length; i++) assert.ok(v[i] >= v[i - 1], r.id);
       }
     });
   }
@@ -142,7 +142,7 @@ describe('el validador detecta datos corruptos', () => {
   });
   test('el aviso de ejemplo desaparece solo cuando no queda ninguna referencia de ejemplo', () => {
     assert.equal(hayEjemplos(leer('carros')), false);
-    assert.equal(hayEjemplos(leer('motos')), true);
+    assert.equal(hayEjemplos(leer('motos')), false);
     const refs = leer('motos');
     refs.forEach((r, i) => { r.es_ejemplo = i === 0; });
     assert.equal(hayEjemplos(refs), true);

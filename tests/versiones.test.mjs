@@ -2,8 +2,11 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { aniosDeVersion, caja, combustible, cruzarLinea, nombrarVersion, pisoHibrido, rangoAnios, traccion } from '../scripts/cruzar-versiones.mjs';
-import { mediana, relaciones } from '../scripts/calibrar-mercado.mjs';
+import { calibrar, factores, mediana, relaciones } from '../scripts/calibrar-mercado.mjs';
+import { ajusteMoto, aplicar, sinInversiones, valoresPorAnio } from '../scripts/precios-anuncios.mjs';
+import { construirInforme } from '../js/format.js';
 import { agruparPorMotor, aniosDe, datosTecnicos, versionesDe } from '../js/catalogo.js';
+import { conMercado, factorDe, validarFactores } from '../js/mercado.js';
 import { analizarOferta, calcularMercado, validarFormulario } from '../js/calc.js';
 
 const leer = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
@@ -85,11 +88,12 @@ describe('del avalúo al precio de mercado', () => {
     assert.deepEqual(calcularMercado({ avaluo: 40e6, factor: 1.25 }), { valor: 50e6, origen: 'avaluo', factor: 1.25 });
     assert.deepEqual(calcularMercado({ avaluo: 40e6, anuncios: 60e6, factor: 1.25 }), { valor: 60e6, origen: 'anuncios', factor: null });
     assert.deepEqual(calcularMercado({ avaluo: 5e6, esEjemplo: true, factor: 1.34 }), { valor: 5e6, origen: 'ejemplo', factor: null });
+    assert.deepEqual(calcularMercado({ avaluo: 5e6, deAnuncios: true, factor: 1.34 }), { valor: 5e6, origen: 'muestra', factor: null });
     assert.equal(calcularMercado({ avaluo: null, factor: 1.25 }).valor, null);
   });
   const referencia = { id: 'x', marca: 'A', linea: 'B', version: 'C', tipo: 'sedán', cilindraje_cc: 1600, combustible: 'gasolina', valores_cop: { 2020: 40e6 }, es_ejemplo: false };
   const papeles = { soat: 'si', revision: 'si', impuestos: 'no', traspaso: 'si', multas: 'no', prenda: 'no' };
-  const analizar = (c) => analizarOferta({ modo: 'carros', referencia, config, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles, ...c } });
+  const analizar = (c, otra) => analizarOferta({ modo: 'carros', referencia, ...otra, config, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles, ...c } });
   test('el veredicto usa el mercado, y el impuesto sigue usando el avalúo', () => {
     const r = analizar();
     assert.equal(r.valorAjustado, 40e6 * config.factor_avaluo_mercado.valor.carros);
@@ -113,6 +117,32 @@ describe('del avalúo al precio de mercado', () => {
     assert.equal(relaciones([{ ids: ['x'], anio: 2020, precio: 50e6 }], [referencia], () => 0)[0].relacion, 1.25);
     assert.throws(() => relaciones([{ ids: ['x'], anio: 1999, precio: 1 }], [referencia], () => 0), /Sin avalúo/);
   });
+  test('precios por anuncios: mediana del año al kilometraje esperado, sin que lo viejo valga más', () => {
+    const ajuste = ({ km }) => (km > 50000 ? -0.1 : 0);
+    assert.deepEqual(valoresPorAnio([
+      { anio: 2020, precio: 4500000, km: 60000 }, { anio: 2020, precio: 6000000, km: 10000 }, { anio: 2020, precio: 5200000, km: null },
+    ], ajuste, 10000), { 2020: 5200000 });
+    // 2021 (2 anuncios a 6) y 2022 (1 a 3) se juntan en 5; 2020 no cambia
+    assert.deepEqual(sinInversiones([{ anio: 2022, valor: 3, n: 1 }, { anio: 2020, valor: 4, n: 1 }, { anio: 2021, valor: 6, n: 2 }]),
+      [{ anio: 2020, valor: 4 }, { anio: 2021, valor: 5 }, { anio: 2022, valor: 5 }]);
+  });
+  test('motos.json coincide con la muestra de anuncios, y ninguna moto exenta queda sin ella', () => {
+    const { motos_125: muestra } = leer('muestra_mercado');
+    const motos = leer('motos');
+    assert.deepEqual(aplicar(motos, muestra, ajusteMoto(config, muestra.fecha), config.redondeo_cop.valor), motos);
+    const deAnuncios = motos.filter((r) => r.base_valor === 'anuncios');
+    assert.equal(deAnuncios.length, 20);
+    assert.equal(deAnuncios.reduce((n, r) => n + r.anuncios, 0), muestra.anuncios.length);
+    assert.ok(deAnuncios.every((r) => r.cilindraje_cc <= 125 && !r.es_ejemplo));
+  });
+  test('una moto con precio de anuncios no recibe el factor del avalúo, y lo dice', () => {
+    const moto = leer('motos').find((r) => r.id === 'honda-navi-110-estandar');
+    const r = analizar({ anio: 2023, km: 36000 }, { modo: 'motos', referencia: moto });
+    assert.equal(r.valorAjustado, moto.valores_cop[2023]);
+    assert.equal(r.costos.impuestos, 0);
+    assert.equal(r.esEjemplo, false);
+    assert.match(construirInforme({ ...r, entrada: { ...r.entrada, ciudad: 'Bogotá' } }, moto, new Date('2026-12-23T15:00:00Z')), new RegExp(`Precio según ${moto.anuncios} anuncios`));
+  });
   test('la muestra solo usa versiones que existen', () => {
     const m = leer('muestra_mercado');
     for (const modo of ['carros', 'motos']) {
@@ -131,4 +161,62 @@ test('ninguna línea repite una versión que quien compra no pueda distinguir', 
       vistas.add(clave);
     }
   }
+});
+
+describe('precio de mercado por versión y línea', () => {
+  const ref = (id, linea, valores, extra) => ({ id, marca: 'A', linea, valores_cop: valores, es_ejemplo: false, ...extra });
+  const propios = { versiones: { a: { factor: 1.5, anuncios: 3 } }, lineas: { 'A|X': { factor: 1.2, anuncios: 9 } } };
+  test('usa la versión, luego la línea y por último el general', () => {
+    assert.deepEqual(factorDe(ref('a', 'X'), { general: 1.25, propios }), { factor: 1.5, anuncios: 3, de: 'version' });
+    assert.deepEqual(factorDe(ref('b', 'X'), { general: 1.25, propios }), { factor: 1.2, anuncios: 9, de: 'linea' });
+    assert.deepEqual(factorDe(ref('c', 'Y'), { general: 1.25, propios }), { factor: 1.25, anuncios: null, de: 'general' });
+    assert.equal(factorDe(ref('a', 'X'), { general: 1.25, propios: null }).factor, 1.25);
+    // Un factor dañado se salta solo, sin arrastrar a los demás
+    assert.equal(factorDe(ref('a', 'X'), { general: 1.25, propios: { ...propios, versiones: { a: { factor: 90, anuncios: 3 } } } }).de, 'linea');
+  });
+  test('agrega el precio de mercado sin tocar el avalúo, y no multiplica lo que ya es precio de anuncios', () => {
+    const [a, b] = conMercado([ref('a', 'X', { 2020: 10e6 }), ref('m', 'X', { 2020: 5e6 }, { base_valor: 'anuncios' })], { general: 1.25, propios, redondeo: 10000 });
+    assert.deepEqual([a.valores_cop[2020], a.precios_cop[2020], a.factor_de], [10e6, 15e6, 'version']);
+    assert.deepEqual([b.precios_cop[2020], b.factor_mercado], [5e6, undefined]);
+  });
+  test('factores: mediana, mínimo de anuncios, versiones dudosas y precios increíbles', () => {
+    const x = (linea, ids, relacion) => ({ linea, ids, relacion });
+    const r = factores([x('X', ['a'], 1), x('X', ['a', 'b'], 1.2), x('X', ['a'], 1.4), x('X', ['b'], 2), x('X', ['b'], 9), x('Y', ['c'], 3)], { minimoLinea: 4, minimoVersion: 3 });
+    assert.deepEqual(r, { general: 1.3, lineas: { X: { factor: 1.3, anuncios: 4 } }, versiones: { a: { factor: 1.2, anuncios: 3 } }, descartados: 1 });
+  });
+  test('prefiere los anuncios que nombran la versión, y compara con su propio avalúo a la versión de avalúo raro', () => {
+    const refs = [ref('a', 'X', { 2020: 20e6 }), ref('b', 'X', { 2020: 20e6 }), ref('raro', 'X', { 2020: 10e6 })];
+    const anuncio = (ids, precio) => ({ linea: 'X', ids, anio: 2020, precio });
+    const r = relaciones([...Array(3).fill(anuncio(['a'], 30e6)), ...Array(3).fill(anuncio(['a', 'b', 'raro'], 24e6))], refs, () => 0);
+    const { versiones } = factores(r);
+    assert.deepEqual([versiones.a, versiones.b, versiones.raro].map((x) => x.factor), [1.5, 1.2, 2.4]);
+  });
+  test('las opciones por presupuesto caben en su tope con el precio de mercado', () => {
+    for (const modo of ['carros', 'motos']) {
+      const refs = conMercado(leer(modo), { general: config.factor_avaluo_mercado.valor[modo], propios: leer('factores_mercado')[modo], redondeo: config.redondeo_cop.valor });
+      for (const e of leer(`enthusiast_${modo}`)) for (const o of e.opciones) assert.ok(refs.find((r) => r.id === o.id).precios_cop[o.anio] <= e.escalon_cop, o.id);
+    }
+  });
+  test('factores_mercado.json y config.json salen de la muestra guardada', () => {
+    const [muestra, guardados] = [leer('muestra_mercado'), leer('factores_mercado')];
+    for (const modo of ['carros', 'motos']) {
+      const r = calibrar({ muestra, config, referencias: leer(modo), modo });
+      assert.deepEqual({ lineas: r.lineas, versiones: r.versiones }, guardados[modo]);
+      assert.equal(r.general, config.factor_avaluo_mercado.valor[modo]);
+    }
+    assert.deepEqual(validarFactores(guardados, { carros: leer('carros'), motos: leer('motos') }), []);
+  });
+  test('rechaza factores dañados', () => {
+    const f = leer('factores_mercado');
+    f.carros.lineas['No|Existe'] = { factor: 9, anuncios: 1 };
+    assert.equal(validarFactores(f, { carros: leer('carros'), motos: leer('motos') }).length, 3);
+  });
+  test('la app usa el factor propio y conserva el impuesto sobre el avalúo', () => {
+    const papeles = { soat: 'si', revision: 'si', impuestos: 'no', traspaso: 'si', multas: 'no', prenda: 'no' };
+    const base = { ...ref('a', 'X', { 2020: 40e6 }), version: 'V', tipo: 'sedán', cilindraje_cc: 1600, combustible: 'gasolina' };
+    const analizar = (referencia) => analizarOferta({ modo: 'carros', referencia, config, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles } });
+    const r = analizar(conMercado([base], { general: 1.25, propios, redondeo: 10000 })[0]);
+    assert.equal(r.valorAjustado, 60e6);
+    assert.equal(r.costos.impuestos, analizar(base).costos.impuestos);
+  });
 });

@@ -240,6 +240,9 @@ export function leerMatriculas(grupos, modo) {
 
 const MARCAS_EXTRA = { BAJAJ: ['BAJAJ', 'AUTECO'], VESPA: ['VESPA', 'PIAGGIO'], TOYOTA: ['TOYOTA'] };
 
+/** Referencias que no salen de la tabla oficial: valores de ejemplo o de anuncios. */
+const esPropia = (r) => r.es_ejemplo || r.base_valor === 'anuncios';
+
 export function construir({ tablas, matriculas, previas, modo }) {
   const definiciones = modo === 'carros'
     ? CARROS.map(([marca, linea, tipo, oficial, excluir]) => ({ modo, marca, linea, tipo, oficial, excluir }))
@@ -251,7 +254,7 @@ export function construir({ tablas, matriculas, previas, modo }) {
   const cubiertas = new Set();
   const respaldos = new Map();
   for (const r of previas) {
-    if (!r.es_ejemplo && r.anios_segun !== 'estimado') continue;
+    if (!esPropia(r) && r.anios_segun !== 'estimado') continue;
     const anios = Object.keys(r.valores_cop).map(Number);
     respaldos.set(`${r.marca}|${r.linea}`, { desde: Math.min(...anios), hasta: Math.max(...anios) });
   }
@@ -263,11 +266,11 @@ export function construir({ tablas, matriculas, previas, modo }) {
     cubiertas.add(`${d.marca}|${d.linea}`);
     salida.push(...lista.sort((a, b) => b.vistas - a.vistas || b.hasta - a.hasta || a.version.localeCompare(b.version, 'es', { numeric: true })).map(aReferencia));
   }
-  // Lo que no cruza (por ejemplo, motos de hasta 125 cc, que no pagan impuesto y no salen en la tabla) sigue como EJEMPLO.
-  for (const r of previas) if (r.es_ejemplo && !cubiertas.has(`${r.marca}|${r.linea}`)) salida.push(r);
+  // Lo que no cruza (motos de hasta 125 cc, que no pagan impuesto y no salen en la tabla) se conserva como estaba.
+  for (const r of previas) if (esPropia(r) && !cubiertas.has(`${r.marca}|${r.linea}`)) salida.push(r);
   const usados = new Set();
   for (const r of salida) {
-    if (r.es_ejemplo) { usados.add(r.id); continue; }
+    if (esPropia(r)) { usados.add(r.id); continue; }
     const base = crearId(r.marca, r.linea, r.version);
     let id = base;
     if (usados.has(id)) id = `${base}-${crearId(r.combustible)}`;
@@ -291,8 +294,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const modo of ['carros', 'motos']) {
     const destino = path.join(datos, `${modo}.json`);
     const { salida, informe } = construir({ tablas, matriculas, previas: json(destino), modo });
-    const oficiales = salida.filter((r) => !r.es_ejemplo).length;
-    console.log(`${modo}: ${oficiales} versiones oficiales y ${salida.length - oficiales} de ejemplo.`);
+    const oficiales = salida.filter((r) => !esPropia(r)).length;
+    console.log(`${modo}: ${oficiales} versiones oficiales y ${salida.length - oficiales} de anuncios o de ejemplo.`);
     console.log(informe.map((i) => `${i.clave} ${i.versiones} (${i.matriculas})`).join(' · '));
     if (opcion === '--escribir') writeFileSync(destino, serializar(salida));
   }

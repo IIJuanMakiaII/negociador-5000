@@ -1,5 +1,7 @@
 // Carga y validación de los JSON. Los validadores son puros y los reutiliza scripts/validate-data.mjs.
 
+import { conMercado } from './mercado.js';
+
 export const TIPOS = {
   carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup', 'deportivo'],
   motos: ['scooter', 'urbana', 'deportiva', 'naked', 'doble propósito', 'trabajo', 'crucero'],
@@ -15,6 +17,9 @@ export const PARAMETROS = [
 const ANIO_MIN = 1980;
 // Por debajo de esto casi siempre es una tabla que viene en miles de pesos.
 const VALOR_MIN_COP = 500000;
+
+/** Lo que cuesta en la calle; si la referencia no pasó por conMercado, su valor tal cual. */
+const precioDe = (r, anio) => (r?.precios_cop ?? r?.valores_cop)?.[anio];
 
 const texto = (x) => typeof x === 'string' && x.trim() !== '';
 const numero = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -41,6 +46,8 @@ export function validarReferencias(lista, modo, anioActual) {
     if (r.caja !== undefined && !['manual', 'automática'].includes(r.caja)) error(`caja "${r.caja}" no válida`);
     if (r.traccion !== undefined && !['4x2', '4x4'].includes(r.traccion)) error(`traccion "${r.traccion}" no válida`);
     if (r.anios_segun !== undefined && !['version', 'motor', 'estimado'].includes(r.anios_segun)) error(`anios_segun "${r.anios_segun}" no válido`);
+    if (r.base_valor !== undefined && r.base_valor !== 'anuncios') error(`base_valor "${r.base_valor}" no válido (usa "anuncios" o quítalo)`);
+    if (r.anuncios !== undefined && !(Number.isInteger(r.anuncios) && r.anuncios > 0)) error('anuncios debe ser un entero positivo');
     if (typeof r.es_ejemplo !== 'boolean') error('es_ejemplo debe ser true o false');
     if (!r.valores_cop || typeof r.valores_cop !== 'object' || Array.isArray(r.valores_cop) || !Object.keys(r.valores_cop).length) {
       return error('valores_cop debe tener al menos un año');
@@ -68,7 +75,7 @@ export function validarEntusiastas(escalones, referencias, modo) {
     e.opciones.forEach((o) => {
       const ref = referencias.find((r) => r.id === o.id);
       if (!ref) return errores.push(`${donde}: el id "${o.id}" no existe en ${modo}.json`);
-      const valor = ref.valores_cop?.[o.anio];
+      const valor = precioDe(ref, o.anio);
       if (!(valor > 0)) errores.push(`${donde}: "${o.id}" no tiene valor para ${o.anio}`);
       else if (valor > e.escalon_cop) errores.push(`${donde}: "${o.id}" ${o.anio} supera el presupuesto del escalón`);
       if (!texto(o.por_que)) errores.push(`${donde}: falta "por_que" en "${o.id}"`);
@@ -137,10 +144,13 @@ export function validarFotos(fotos) {
 
 export const hayEjemplos = (referencias) => referencias.some((r) => r.es_ejemplo === true);
 
-/** Descarta opciones de entusiasta cuyo vehículo ya no existe, para que la app no se rompa. */
+/** Descarta opciones de entusiasta cuyo vehículo ya no existe o ya no cabe en el presupuesto, para que la app no se rompa ni engañe. */
 export function limpiarEntusiastas(escalones, referencias) {
   return escalones
-    .map((e) => ({ ...e, opciones: e.opciones.filter((o) => referencias.find((r) => r.id === o.id)?.valores_cop[o.anio] > 0) }))
+    .map((e) => ({ ...e, opciones: e.opciones.filter((o) => {
+      const precio = precioDe(referencias.find((r) => r.id === o.id), o.anio);
+      return precio > 0 && precio <= e.escalon_cop;
+    }) }))
     .filter((e) => e.opciones.length);
 }
 
@@ -164,12 +174,17 @@ export async function cargarDatos(anioActual) {
     ...validarReferencias(motos, 'motos', anioActual),
   ];
   if (errores.length) throw new Error(`Los datos tienen errores. ${errores.slice(0, 3).join('. ')}.`);
+  // Sin factores propios, o con alguno dañado, la app sigue con el factor general, que es menos exacto.
+  const factores = await leer('factores_mercado').catch(() => null);
+  const [refCarros, refMotos] = [['carros', carros], ['motos', motos]].map(([modo, lista]) => conMercado(lista, {
+    general: config.factor_avaluo_mercado.valor[modo], propios: factores?.[modo], redondeo: config.redondeo_cop.valor,
+  }));
   // Las fotos son un adorno: si faltan o están dañadas, la app sigue con los dibujos.
   const fotos = await leer('fotos').catch(() => null);
   return {
     config,
     fotos: validarFotos(fotos).length ? { portada: {}, carros: {}, motos: {} } : fotos,
-    referencias: { carros, motos },
-    entusiastas: { carros: limpiarEntusiastas(entCarros, carros), motos: limpiarEntusiastas(entMotos, motos) },
+    referencias: { carros: refCarros, motos: refMotos },
+    entusiastas: { carros: limpiarEntusiastas(entCarros, refCarros), motos: limpiarEntusiastas(entMotos, refMotos) },
   };
 }

@@ -11,7 +11,7 @@ También trae un catálogo con fotos, buscador y filtros (más de 150 líneas de
 
 Es una página estática: HTML, CSS y JavaScript sin frameworks, sin paso de build y sin dependencias.
 
-> **Los precios de carros y de motos con más de 125 cc son el avalúo oficial del Ministerio de Transporte**, no un precio de mercado: la app lo avisa y estima cuánto se paga en realidad (ver "Precio de mercado"). Las motos de 125 cc o menos no pagan impuesto vehicular y no salen en esa tabla, así que sus precios siguen siendo de **ejemplo**: cifras inventadas con una depreciación coherente.
+> **Los precios de carros y de motos con más de 125 cc son el avalúo oficial del Ministerio de Transporte**, no un precio de mercado: la app lo avisa y estima cuánto se paga en realidad (ver "Precio de mercado"). Las motos de 125 cc o menos no pagan impuesto vehicular y no salen en esa tabla, así que su valor sale de **precios pedidos en anuncios reales** (ver "Motos de 125 cc o menos").
 
 ## Cómo correrlo
 
@@ -47,9 +47,17 @@ Para repetir el cruce necesitas una carpeta con tres archivos que **no están en
 node scripts/cruzar-versiones.mjs ruta/a/la/carpeta --escribir
 ```
 
-El script parte de los JSON que ya existen para conservar las motos de ejemplo.
+El script parte de los JSON que ya existen para conservar las motos que no están en la tabla.
 
-Las motos de 125 cc o menos no pagan impuesto, así que no están en la tabla del Ministerio: esas referencias siguen siendo de ejemplo y se actualizan con la plantilla de Excel, igual que antes.
+### Motos de 125 cc o menos
+
+No pagan impuesto, así que no están en la tabla del Ministerio. El valor de esas 20 referencias sale de 258 anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre, leídos en diciembre de 2026 y guardados en `data/muestra_mercado.json` (`motos_125`). El script lleva cada precio al kilometraje esperado, toma la mediana de cada año y, si un modelo más viejo queda valiendo más que uno más nuevo, promedia esos años:
+
+```bash
+node scripts/precios-anuncios.mjs --escribir
+```
+
+Límites: hay entre 2 y 33 anuncios por moto, son precios pedidos y no de cierre, y casi nunca dicen la variante, así que el valor es de la línea. Solo hay valor en los años con anuncio; entre dos años con dato la app interpola, y fuera de ese rango pide el precio de anuncios parecidos. La más floja es la Bajaj Platina 100, con dos anuncios (2009 y 2010). Para mejorarla, agrega anuncios a la lista y vuelve a correr el script.
 
 ### Actualizar un precio puntual con la plantilla de Excel
 
@@ -65,6 +73,7 @@ Las motos de 125 cc o menos no pagan impuesto, así que no están en la tabla de
    | `2018`, `2019`… | Valor en pesos: sirven `45500000`, `45.500.000` y `45.500.000,00` |
    | `fuente` | De dónde salió el valor |
    | `es_ejemplo` | `no` cuando el valor sea real |
+   | `base_valor` | Opcional. Escribe `anuncios` si el valor ya es un precio de mercado, para que no se le aplique el factor del avalúo |
 
 3. **Guarda como CSV.** Sirve con `;` o con `,`, con o sin BOM, en UTF-8 o en la codificación de Windows.
 4. **Convierte:**
@@ -156,7 +165,14 @@ Primero sube el proyecto a un repositorio de GitHub.
 
 ## Precio de mercado estimado
 
-El avalúo oficial es la base del impuesto, no un precio de venta, y suele quedar por debajo de lo que se pide en la calle. La app lo compensa con un factor (`factor_avaluo_mercado` en `data/config.json`) calculado con `scripts/calibrar-mercado.mjs`: la mediana de cuánto piden de más, frente al avalúo ajustado por kilometraje, en 34 anuncios de TuCarro de 9 líneas distintas (`data/muestra_mercado.json`, leídos el 22 de diciembre de 2026). El factor varía bastante de un modelo a otro (de 1,10 a 1,65 en los carros de la muestra), así que la app lo marca **estimado** en todos los resultados y sugiere escribir el precio de anuncios parecidos: si lo escribes, reemplaza al factor.
+El avalúo oficial es la base del impuesto, no un precio de venta, y casi siempre queda por debajo de lo que se pide en la calle. La app lo multiplica por un factor sacado de anuncios reales y muestra ese precio en el catálogo, en la lista de versiones, en el modo entusiasta y en el análisis. El impuesto se sigue calculando con el avalúo.
+
+- **De dónde salen los anuncios.** 12.675 de carros y 768 de motos, leídos el 22 y 23 de diciembre de 2026 (`data/muestra_mercado.json`): VendeTuNave y CarroYa en sus páginas de resultados; TuCarro y Mercado Libre solo en los extractos de un buscador, porque piden verificación y no se saltó.
+- **Qué factor se usa.** El de la versión si tiene 3 anuncios o más (primero los que nombran la versión; si no alcanzan, también los que no la aclaran y podrían ser ella); si no, el de su línea con 5 o más; si no, el general (`factor_avaluo_mercado`). Los calcula `node scripts/calibrar-mercado.mjs --escribir` y quedan en `data/factores_mercado.json`.
+- **Cobertura.** 151 de 154 líneas de carros y 49 de 104 de motos de más de 125 cc tienen factor de línea; algunas más lo tienen solo por versión. El resto usa el general y el resultado lo dice.
+- **Qué tan bien acierta.** Calculando con una parte de los anuncios y probando con los demás, el error mediano frente al precio pedido fue de 7 % en carros y en motos, y cerca de 8 de cada 10 quedaron a menos de 15 %. Con el factor único anterior era de 11 % en carros y 16 % en motos.
+- **Qué se descartó.** Blindados, taxis, vehículos nuevos, precios incoherentes con su línea y época, y anuncios con dos años distintos.
+- **Límites.** Son precios pedidos, no de cierre, y no hay anuncios de cada versión en cada año. Unas 35 versiones de carros sin anuncios propios tienen un avalúo muy distinto al de su línea y su precio puede quedar lejos (por ejemplo, el Hyundai Elantra Supreme GLS 1.6 de 2015 sale en $111 millones). Si escribes el precio de anuncios parecidos, reemplaza al estimado.
 
 ## Cómo está organizado
 
@@ -170,10 +186,11 @@ js/arte.js          Dibujos de respaldo para las líneas sin foto
 js/ui.js            Pinta los paneles
 js/main.js          Arranque y eventos
 js/state.js         Estado de cada modo
-js/format.js        Formato de pesos, km, porcentajes y textos del resumen
+js/format.js        Formato de pesos, km, porcentajes y textos del resumen y del informe
 scripts/lineas.mjs            Catálogo de líneas y patrones para leer las tablas oficiales
 scripts/cruzar-versiones.mjs  Cruza avalúo y matrículas y arma data/{carros,motos}.json
-scripts/calibrar-mercado.mjs  Calcula el factor de avalúo a precio de mercado
+scripts/calibrar-mercado.mjs  Calcula los factores de avalúo a precio de mercado
+scripts/precios-anuncios.mjs  Pone precio a las motos de 125 cc o menos con anuncios
 js/storage.js       Historial en localStorage
 data/               Precios, parámetros, vehículos de entusiasta y créditos de fotos
 img/                Fotos
@@ -188,21 +205,21 @@ tests/              Pruebas con node:test
 
 - **Bordes del veredicto.** Cada corte pertenece a la franja de arriba: 0,80 exacto es "buena oferta", 0,92 es "precio justo" y 1,05 es "algo alto". El último es la excepción: 1,15 sigue siendo "algo alto", porque "muy alto" es *más de* 1,15.
 - **Rango con descuentos grandes.** Si los papeles pendientes bajan el techo por debajo del objetivo, el objetivo baja hasta el techo y la apertura baja en la misma proporción. Así siempre queda margen para negociar.
-- **Interpolación.** Es lineal y solo entre años con dato a ambos lados. Los datos de ejemplo tienen huecos a propósito para verla: Toyota Corolla 2016 y 2018, y Suzuki Gixxer 2017.
+- **Interpolación.** Es lineal y solo entre años con dato a ambos lados. Se nota sobre todo en las motos de 125 cc o menos, que solo tienen valor en los años con anuncio (por ejemplo, la Yamaha YBR 125 de 2013 a 2017).
 - **Kilometraje.** El ajuste por cada 1.000 km es distinto para carros y motos. Los valores son supuestos, no estadísticas.
 - **Impuestos atrasados.** Se descuenta un solo año, siempre con el avalúo oficial (nunca con el precio de mercado, aunque escribas uno). Bogotá y otros territorios pueden cobrar tarifas distintas.
 - **Motos hasta 125 cc.** No pagan impuesto vehicular, así que su costo pendiente es 0.
-- **Revisión técnico-mecánica.** Si el vehículo es tan nuevo que aún no la necesita (5 años en carros, 2 en motos), marcar "No" no descuenta nada. Se calcula con el año modelo porque la app no pide la fecha de matrícula.
+- **Revisión técnico-mecánica.** Si el vehículo es tan nuevo que aún no la necesita (5 años en carros, 2 en motos), marcar "Vencida" no descuenta nada. Se calcula con el año modelo porque la app no pide la fecha de matrícula.
 - **SOAT.** Las SUV, camperos y pickups usan la tarifa de "camperos y camionetas"; sedanes y hatchbacks, la de "autos familiares". Una pickup matriculada como carga paga otra tarifa.
-- **Traspaso.** Se pregunta si el vendedor puede hacerlo. Un "No" es bandera roja, igual que prenda, embargo y multas.
+- **Traspaso.** Se pregunta si el vendedor puede hacerlo. "No puede hacerlo" es bandera roja, igual que prenda, embargo y multas.
 - **Color.** Está en la ficha y su ajuste es 0 por defecto.
 
 **Interfaz**
 
-- **Papeles por defecto.** SOAT, revisión e impuestos empiezan en "Sí"; traspaso, multas y prenda en "No sé", que muestra qué verificar.
+- **Papeles por defecto.** SOAT, técnico-mecánica e impuestos empiezan en "Al día"; traspaso, multas y prenda en "No sé", que muestra qué verificar. Cada estado es una lista desplegable con forma de etiqueta.
 - **Pie de página.** Siempre dice que la base es el avalúo del Ministerio de Transporte, no un precio de mercado, y que las matrículas son de Risaralda y Boyacá, no de todo el país.
 - **Catálogo.** Muestra una tarjeta por línea. El filtro de presupuesto deja las líneas que tienen al menos un año por debajo de ese valor.
-- **Versiones y años del catálogo.** Los carros y las motos de más de 125 cc salen del cruce entre el avalúo oficial y las matrículas; las motos de 125 cc o menos siguen siendo de ejemplo.
+- **Versiones y años del catálogo.** Los carros y las motos de más de 125 cc salen del cruce entre el avalúo oficial y las matrículas; las motos de 125 cc o menos, de una muestra de anuncios, y sus años son los que tienen anuncio.
 - **Combustible deducido.** La tabla oficial no trae el combustible: lo deduzco del cilindraje y del modelo (por ejemplo, el motor de 2,4 y 2,8 litros de la Toyota Hilux solo existió diésel). Donde un cilindraje existió con dos combustibles, la app muestra "sin confirmar".
 - **Híbridos y su año de llegada.** La tabla oficial trae valores para híbridos desde 2003 aunque el modelo no existiera. Los limité a un piso por línea (en general 2019, con excepciones como el Ford Fusion Hybrid desde 2013 o el Jeep Wrangler 4xe desde 2021): es un criterio propio basado en cuándo se lanzó cada híbrido, no una fecha de importación verificada en Colombia. Sus matrículas solo se muestran si el nombre dice que es híbrido, porque los registros no traen el combustible.
 - **Cilindraje de motos.** Cuando la misma moto aparece con dos cilindrajes casi iguales (por ejemplo 149 y 150 cc por redondeo), se deja una sola referencia; si el motor realmente cambió, queda como versión aparte.
@@ -212,18 +229,22 @@ tests/              Pruebas con node:test
 - **Matrículas.** "Matrículas con ese nombre" suma Risaralda y Boyacá, no todo el país, y no separa caja ni combustible. Sirve para ver qué versiones son comunes, no como cifra de ventas.
 - **Años de cada versión.** Si las matrículas nombran la versión, uso sus años. Si no, uso los del motor o los de la línea, que son menos precisos: algunos rangos quedan más amplios que la realidad, como los de ciertas Toyota Hilux 2.4.
 - **Sin eléctricos.** Tienen topes de impuesto propios que la app todavía no calcula, así que los dejé por fuera.
-- **Precio de mercado: un factor general, no una medición por vehículo.** Ver "Precio de mercado estimado" más arriba.
+- **Precio de mercado: factor por versión o línea.** También se probó ajustarlo por año; casi no mejoraba (menos de 1 punto) y quedó fuera. Ver "Precio de mercado estimado" más arriba.
+- **Presupuestos.** El filtro del catálogo y la escalera de entusiastas usan el precio de mercado, no el avalúo.
 - **Entusiastas.** La escalera muestra todas las opciones del presupuesto que elijas y la ruleta sortea entre todas las del escalón. Al cargar una, la ficha recibe el kilometraje esperado para que lo cambies por el real.
 - **Año actual.** Se toma con la hora de Bogotá.
-- **Tema claro.** El diseño es oscuro, pero respeta la preferencia de tema claro del sistema.
-- **Tipografías.** Barlow (inspirada en placas y señales viales) y JetBrains Mono, solo para cifras, se piden a Google Fonts sin bloquear la página; es la única conexión externa. Si falla, quedan las del sistema.
-- **Placa amarilla.** Es la seña de la página: aparece en el nombre, en el precio pedido (con la ciudad debajo, como en una placa real) y en el resultado. El amarillo se reserva para eso y para la acción principal; cian y magenta marcan lo seleccionado en carros y en motos.
+- **Tema claro y oscuro.** El diseño base es claro, según la imagen de referencia de diciembre de 2026, y respeta la preferencia de tema oscuro del sistema con los mismos paneles.
+- **Lo que no se copió de la imagen.** La campana y el avatar, porque la app no tiene cuentas ni notificaciones, y los estados de papeles ya aprobados, porque nadie los ha verificado.
+- **Regla de precio.** Cinco tramos del mismo ancho para que los nombres quepan en un celular; los porcentajes de abajo son los cortes de `config.json` y el globo se ubica en proporción dentro de su tramo.
+- **Descargar informe.** Crea un archivo de texto en el navegador, sin enviar nada.
+- **Tipografías.** Inter para todo y Barlow Condensed solo para la placa del nombre. Se piden a Google Fonts sin bloquear la página; es la única conexión externa. Si falla, quedan las del sistema.
+- **Placa amarilla.** Es la seña de la página y también el enlace al inicio: al tocarla se recarga la página, se vacía la ficha y el historial se conserva. El amarillo se reserva para el nombre, el precio pedido, el objetivo y la acción principal; azul y magenta marcan lo seleccionado en carros y en motos.
 - **Sin conexión.** La app funciona sin internet desde un servidor local. La versión publicada necesita conexión para abrirse, porque no tiene *service worker*.
 
 ## Próximos pasos
 
-- Cargar valores reales de mercado, por ejemplo con la Guía de Valores de Fasecolda, para no depender del factor estimado.
-- Ampliar la muestra de anuncios de `scripts/calibrar-mercado.mjs` a más líneas.
+- Cargar valores reales de mercado, por ejemplo con la Guía de Valores de Fasecolda, para no depender de factores estimados.
+- Ampliar las muestras de anuncios de motos: más de la mitad de las líneas aún usa el factor general.
 - Conseguir fotos con licencia libre de las líneas que hoy quedan "Sin foto".
 - Consultar valores por placa mediante una API autorizada.
 - Agregar un *service worker* para abrir la versión publicada sin conexión.

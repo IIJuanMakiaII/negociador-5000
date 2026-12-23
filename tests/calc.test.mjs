@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as c from '../js/calc.js';
-import { construirResumen, leerEntero, anioBogota } from '../js/format.js';
+import { construirInforme, construirResumen, leerEntero, anioBogota, nombreInforme } from '../js/format.js';
 
 const config = JSON.parse(readFileSync(new URL('../data/config.json', import.meta.url)));
 const U = { alerta_bajo: 0.8, buena: 0.92, justo: 1.05, alto: 1.15 };
@@ -184,6 +184,13 @@ describe('ruleta, medidor y formulario', () => {
     assert.equal(c.posicionEnEscala(9, 0.6, 1.4), 100);
     cerca(c.posicionEnEscala(1, 0.6, 1.4), 50, 1e-9);
   });
+  test('la regla de tramos iguales ubica cortes, mitades y extremos', () => {
+    const bordes = [0.65, 0.8, 0.92, 1.05, 1.15, 1.3];
+    bordes.forEach((b, i) => cerca(c.posicionEnTramos(b, bordes), i * 20, 1e-9));
+    cerca(c.posicionEnTramos(1.1, bordes), 70, 1e-9);
+    assert.equal(c.posicionEnTramos(0.1, bordes), 0);
+    assert.equal(c.posicionEnTramos(5, bordes), 100);
+  });
   test('validación del formulario', () => {
     const lim = config.limites_formulario.valor;
     const ok = { id: 'x', anio: 2020, km: 0, precio: null };
@@ -241,5 +248,13 @@ describe('análisis completo', () => {
     assert.match(t, /EJEMPLO/);
     assert.match(t, /BANDERA ROJA/);
     assert.match(t, /RUNT/);
+  });
+  test('el informe trae las cuentas, marca el ejemplo y tiene nombre de archivo limpio', () => {
+    const t = construirInforme(analizar({ ciudad: 'Bogotá' }), referencia, new Date('2026-12-23T15:00:00Z'));
+    assert.match(t, /CÓMO SE LLEGÓ AL VALOR/);
+    assert.match(t, /Valor de EJEMPLO/);
+    assert.match(t, /COSTO TOTAL/);
+    assert.doesNotMatch(t, /undefined|NaN|false/);
+    assert.equal(nombreInforme({ marca: 'Citroën', linea: 'C3 (Aircross)' }, 2020), 'informe-citroen-c3-aircross-2020.txt');
   });
 });

@@ -4,7 +4,7 @@
     "opciones": [
       {
         "id": "bajaj-boxer-ct100-ks",
-        "anio": 2023,
+        "anio": 2020,
         "por_que": "Aguanta trabajo pesado y gasta casi nada."
       },
       {
@@ -19,12 +19,12 @@
       },
       {
         "id": "suzuki-gn-125-estandar",
-        "anio": 2022,
+        "anio": 2019,
         "por_que": "Una clásica fácil de convertir en café racer."
       },
       {
         "id": "honda-wave-110-s",
-        "anio": 2023,
+        "anio": 2021,
         "por_que": "Embrague automático y consumo mínimo."
       },
       {
@@ -39,12 +39,12 @@
     "opciones": [
       {
         "id": "honda-cb190r-estandar",
-        "anio": 2025,
+        "anio": 2020,
         "por_que": "Horquilla invertida y buen aplomo por poca plata."
       },
       {
         "id": "bajaj-pulsar-ns200-fi",
-        "anio": 2024,
+        "anio": 2018,
         "por_que": "Refrigeración líquida y chasis perimetral."
       },
       {
@@ -54,7 +54,7 @@
       },
       {
         "id": "hero-xpulse-200-estandar",
-        "anio": 2026,
+        "anio": 2025,
         "por_que": "Suspensión larga para aprender trocha."
       },
       {
@@ -84,17 +84,17 @@
       },
       {
         "id": "yamaha-nmax-estandar",
-        "anio": 2022,
+        "anio": 2020,
         "por_que": "El scooter que convirtió ir al trabajo en un buen rato."
       },
       {
         "id": "bajaj-pulsar-rs200-estandar",
-        "anio": 2026,
+        "anio": 2024,
         "por_que": "Carenado completo a precio de urbana."
       },
       {
         "id": "yamaha-mt-15-estandar",
-        "anio": 2026,
+        "anio": 2024,
         "por_que": "Chasis de R15 sin carenado: puro nervio."
       },
       {
@@ -119,7 +119,7 @@
       },
       {
         "id": "yamaha-mt-03-estandar",
-        "anio": 2023,
+        "anio": 2019,
         "por_que": "Dos cilindros por el precio de una monocilíndrica nueva."
       },
       {
@@ -149,7 +149,7 @@
     "opciones": [
       {
         "id": "yamaha-mt-03-estandar",
-        "anio": 2026,
+        "anio": 2023,
         "por_que": "Dos cilindros que piden revoluciones."
       },
       {
@@ -158,8 +158,8 @@
         "por_que": "Suspensión larga para cruzar el país por trocha."
       },
       {
-        "id": "ktm-390-duke-gen3",
-        "anio": 2026,
+        "id": "ktm-390-duke-estandar",
+        "anio": 2023,
         "por_que": "Una moto chica con genio de grande."
       },
       {
@@ -169,7 +169,7 @@
       },
       {
         "id": "kawasaki-ninja-400-estandar",
-        "anio": 2023,
+        "anio": 2021,
         "por_que": "Liviana como una 300 y con más empuje."
       },
       {
@@ -194,7 +194,7 @@
     "opciones": [
       {
         "id": "yamaha-mt-07-estandar",
-        "anio": 2023,
+        "anio": 2019,
         "por_que": "El bicilíndrico más divertido de su rango."
       },
       {
@@ -209,12 +209,12 @@
       },
       {
         "id": "suzuki-v-strom-650-estandar",
-        "anio": 2023,
+        "anio": 2020,
         "por_que": "La viajera sensata: cómoda y confiable."
       },
       {
         "id": "suzuki-dr650-estandar",
-        "anio": 2021,
+        "anio": 2018,
         "por_que": "Simple y dura para dar la vuelta a Suramérica."
       }
     ]
@@ -224,12 +224,12 @@
     "opciones": [
       {
         "id": "yamaha-mt-09-sp-890-cc",
-        "anio": 2026,
+        "anio": 2022,
         "por_que": "Tres cilindros con carácter."
       },
       {
         "id": "yamaha-tenere-700-estandar",
-        "anio": 2026,
+        "anio": 2025,
         "por_que": "Nacida para el desierto y feliz en la trocha."
       },
       {
@@ -244,7 +244,7 @@
       },
       {
         "id": "bmw-f-850-gs-adventure",
-        "anio": 2024,
+        "anio": 2022,
         "por_que": "Para cruzar fronteras con maletas."
       }
     ]
@@ -254,7 +254,7 @@
     "opciones": [
       {
         "id": "bmw-s-1000-rr-ms-hp-carbon",
-        "anio": 2021,
+        "anio": 2019,
         "por_que": "La superbike que cambió las reglas."
       },
       {
@@ -274,7 +274,7 @@
       },
       {
         "id": "harley-davidson-street-glide-special-anniversary",
-        "anio": 2019,
+        "anio": 2017,
         "por_que": "Kilómetros de autopista con música."
       }
     ]
@@ -294,7 +294,7 @@
       },
       {
         "id": "harley-davidson-street-glide-special",
-        "anio": 2023,
+        "anio": 2021,
         "por_que": "La gran turismo estadounidense por excelencia."
       },
       {

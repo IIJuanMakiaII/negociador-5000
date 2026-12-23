@@ -48,12 +48,13 @@ export function calcularValorAjustado({ valorGuia, ajusteKmPct, ajusteColorPct =
 
 /**
  * Precio de mercado del que parte la negociación. Orden: lo que el usuario vio en anuncios,
- * el valor de ejemplo tal cual, o el avalúo oficial llevado a precio de mercado con el factor.
+ * el valor de ejemplo o el de nuestra muestra de anuncios tal cual, o el avalúo oficial llevado a precio de mercado con el factor.
  */
-export function calcularMercado({ avaluo, anuncios = null, esEjemplo = false, factor }) {
+export function calcularMercado({ avaluo, anuncios = null, esEjemplo = false, deAnuncios = false, factor }) {
   if (esPositivo(anuncios)) return { valor: anuncios, origen: 'anuncios', factor: null };
   if (!esPositivo(avaluo)) return { valor: null, origen: 'sin_dato', factor: null };
-  return esEjemplo ? { valor: avaluo, origen: 'ejemplo', factor: null } : { valor: avaluo * factor, origen: 'avaluo', factor };
+  if (esEjemplo || deAnuncios) return { valor: avaluo, origen: esEjemplo ? 'ejemplo' : 'muestra', factor: null };
+  return { valor: avaluo * factor, origen: 'avaluo', factor };
 }
 
 /* ---------- 4.2 Veredicto ---------- */
@@ -198,6 +199,14 @@ export function posicionEnEscala(ratio, min, max) {
   return clamp((ratio - min) / (max - min), 0, 1) * 100;
 }
 
+/** Posición 0–100 en una regla de tramos del mismo ancho. `bordes` va del mínimo al máximo, en orden. */
+export function posicionEnTramos(ratio, bordes) {
+  const tramos = bordes.length - 1;
+  let i = 0;
+  while (i < tramos - 1 && ratio > bordes[i + 1]) i++;
+  return (i * 100 + posicionEnEscala(ratio, bordes[i], bordes[i + 1])) / tramos;
+}
+
 /* ---------- Parámetros ---------- */
 
 export const parametrosVencidos = (config, anioActual) =>
@@ -232,7 +241,7 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
 
   const guia = obtenerValorGuia(referencia.valores_cop, entrada.anio);
   const esEjemplo = referencia.es_ejemplo === true;
-  const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, factor: v('factor_avaluo_mercado')[modo] });
+  const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, deAnuncios: referencia.base_valor === 'anuncios', factor: referencia.factor_mercado ?? v('factor_avaluo_mercado')[modo] });
   const banderas = evaluarBanderas(entrada.papeles);
   const costos = {
     soat: calcularSoat({ modo, tipo: referencia.tipo, cc, edad, tarifas: v('costo_soat') }),

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
+import { conMercado, validarFactores } from '../js/mercado.js';
 import { claveFoto, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,6 +25,8 @@ const config = await leer('config');
 if (config) errores.push(...validarConfig(config));
 
 const resumen = [];
+const factores = await leer('factores_mercado');
+const listas = {};
 const fotos = await leer('fotos');
 if (fotos) {
   errores.push(...validarFotos(fotos));
@@ -35,12 +38,24 @@ for (const modo of ['carros', 'motos']) {
   const referencias = await leer(modo);
   const entusiastas = await leer(`enthusiast_${modo}`);
   if (referencias) errores.push(...validarReferencias(referencias, modo, anioActual));
-  if (Array.isArray(referencias) && entusiastas) errores.push(...validarEntusiastas(entusiastas, referencias, modo));
+  if (Array.isArray(referencias)) listas[modo] = referencias;
+  if (Array.isArray(referencias) && entusiastas && config && factores) {
+    const conPrecio = conMercado(referencias, { general: config.factor_avaluo_mercado?.valor?.[modo], propios: factores[modo], redondeo: config.redondeo_cop?.valor });
+    errores.push(...validarEntusiastas(entusiastas, conPrecio, modo));
+  }
   if (Array.isArray(referencias)) {
     const ejemplos = referencias.filter((r) => r?.es_ejemplo === true).length;
     const lineas = [...new Set(referencias.map(claveFoto))];
     const sinFoto = lineas.filter((l) => !fotos?.[modo]?.[l]);
     resumen.push(`${modo}: ${referencias.length} referencias, ${ejemplos} de ejemplo; ${lineas.length - sinFoto.length} de ${lineas.length} líneas con foto${sinFoto.length ? ` (sin foto: ${sinFoto.join(', ').replaceAll('|', ' ')})` : ''}`);
+  }
+}
+
+if (factores && listas.carros && listas.motos) {
+  errores.push(...validarFactores(factores, listas));
+  for (const modo of ['carros', 'motos']) {
+    const total = new Set(listas[modo].filter((r) => r.base_valor !== 'anuncios').map(claveFoto));
+    resumen.push(`${modo}: ${Object.keys(factores[modo]?.lineas ?? {}).length} de ${total.size} líneas y ${Object.keys(factores[modo]?.versiones ?? {}).length} versiones con factor propio de anuncios`);
   }
 }
 

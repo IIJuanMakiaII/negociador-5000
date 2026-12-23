@@ -120,6 +120,7 @@ export function convertir(texto, modo, { factor = 1, anioActual }) {
       cilindraje_cc: Number.isFinite(cc) ? cc : 1, combustible: dato('combustible'),
       valores_cop, fuente: dato('fuente'), es_ejemplo: esEjemplo ?? true,
     };
+    if (dato('base_valor')) r.base_valor = dato('base_valor').toLowerCase();
     if (dato('nota')) r.nota = dato('nota');
     if (ids.has(r.id)) error(`el id "${r.id}" ya está en la fila ${ids.get(r.id)}`);
     ids.set(r.id, fila);

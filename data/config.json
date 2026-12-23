@@ -96,13 +96,13 @@
   },
   "factor_avaluo_mercado": {
     "valor": {
-      "carros": 1.25,
-      "motos": 1.34
+      "carros": 1.23,
+      "motos": 1.17
     },
     "unidad": "precio pedido / avalúo ajustado por km",
-    "descripcion": "Paso del avalúo oficial al precio de mercado. Se usa solo si no escribes el precio de anuncios parecidos",
+    "descripcion": "Paso del avalúo oficial al precio de mercado cuando la línea no tiene suficientes anuncios. Las demás usan su propio factor (data/factores_mercado.json)",
     "verificado": false,
-    "fuente": "Mediana de 23 anuncios de 6 líneas de carros y 11 de 3 líneas de motos en TuCarro, 22 dic 2026. Varía de 1,10 a 1,65 en carros y de 0,92 a 1,40 en motos (data/muestra_mercado.json)"
+    "fuente": "Mediana de los factores por línea, con anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre del 22 y 23 dic 2026 (scripts/calibrar-mercado.mjs)"
   },
   "redondeo_cop": {
     "valor": 10000,

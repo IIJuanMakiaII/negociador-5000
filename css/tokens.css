@@ -1,35 +1,42 @@
-/* Colores, tipografías y espaciados. El tema claro solo cambia valores, nunca reglas. */
+/* Colores, tipografías y espaciados. El tema oscuro solo cambia valores, nunca reglas. */
 :root {
-  color-scheme: dark;
-  --fondo: #070c17;
-  --rejilla: #0b1424;
-  --panel: #0c1628;
-  --panel-alto: #14223b;
-  --linea: #2b4268;
-  --borde-control: #6681a8;
-  --texto: #e3ecf8;
-  --tenue: #a3b5d0;
-  --cian: #3fd8f0;
-  --verde: #4be38a;
-  --magenta: #ff7ac8;
-  --ambar: #ffc247;
-  --naranja: #ff9a5e;
-  --rojo: #ff7b86;
-  --sobre-acento: #06101f;
+  color-scheme: light;
+  --fondo: #f6f8fb;
+  --panel: #ffffff;
+  --panel-alto: #f4f6fa;
+  --linea: #dde3ec;
+  --borde-control: #8592a8;
+  --texto: #15203b;
+  --tenue: #55627a;
+  --azul: #1f5f8b;
+  --verde: #0b6b3a;
+  --magenta: #9b0f68;
+  --ambar: #7d5200;
+  --naranja: #9a3d00;
+  --rojo: #b3182c;
+  --sobre-acento: #ffffff;
+  /* Relleno de la regla de precio: más vivo que el texto del mismo color. */
+  --r-alerta: #dc5a66;
+  --r-buena: #2fa866;
+  --r-justo: #6cc394;
+  --r-algo-alto: #f2b50c;
+  --r-muy-alto: #d93a3a;
+  --fuerte: #15203b;
+  --sobre-fuerte: #ffcf1f;
+  --foco: #1f5f8b;
   /* Placa colombiana: igual en los dos temas, como en la calle. */
   --placa: #ffcf1f;
   --placa-tinta: #101418;
-  --acento: var(--cian);
+  --suave-placa: #fff5cc;
+  --acento: var(--azul);
 
-  --display: "Barlow Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
-  --texto-fuente: "Barlow", system-ui, "Segoe UI", "Roboto", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Menlo", "Consolas", "Roboto Mono", "Courier New", monospace;
+  --condensada: "Barlow Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --texto-fuente: "Inter", system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
 
   --t-xs: 0.875rem;
   --t-s: 1rem;
   --t-m: 1.125rem;
   --t-l: 1.5rem;
-  --t-xl: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
 
   --e1: 0.25rem;
   --e2: 0.5rem;
@@ -38,28 +45,31 @@
   --e5: 1.5rem;
   --e6: 2rem;
   --e7: 4rem;
-  --bisel: 16px;
-  --bisel-chico: 9px;
+  --radio: 12px;
+  --radio-chico: 8px;
 }
 :root[data-modo="motos"] { --acento: var(--magenta); }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    color-scheme: light;
-    --fondo: #e4ebf4;
-    --rejilla: #d8e2ee;
-    --panel: #f9fbfe;
-    --panel-alto: #e8eff8;
-    --linea: #a9bcd6;
-    --borde-control: #5d7598;
-    --texto: #0d1a2e;
-    --tenue: #435575;
-    --cian: #00627b;
-    --verde: #0a6637;
-    --magenta: #9b0f68;
-    --ambar: #734d00;
-    --naranja: #913a00;
-    --rojo: #ab1429;
-    --sobre-acento: #ffffff;
+    color-scheme: dark;
+    --fondo: #0d131f;
+    --panel: #151d2c;
+    --panel-alto: #1d2738;
+    --linea: #2c3951;
+    --borde-control: #7384a2;
+    --texto: #eaf0f9;
+    --tenue: #abb8cc;
+    --azul: #7cc4f0;
+    --verde: #5fdc97;
+    --magenta: #ff8fd0;
+    --ambar: #ffc94d;
+    --naranja: #ffa671;
+    --rojo: #ff8b95;
+    --sobre-acento: #0d131f;
+    --fuerte: #ffcf1f;
+    --sobre-fuerte: #101418;
+    --foco: #ffcf1f;
+    --suave-placa: #38331c;
   }
 }

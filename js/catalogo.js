@@ -4,13 +4,13 @@ import { claveFoto } from './data.js';
 
 const normal = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** Una entrada por línea, con el rango de años y de valores de todas sus versiones. */
+/** Una entrada por línea, con el rango de años y de precios de mercado de todas sus versiones. */
 export function agruparLineas(referencias) {
   const lineas = new Map();
   for (const r of referencias) {
     const clave = claveFoto(r);
     const l = lineas.get(clave) ?? { clave, marca: r.marca, linea: r.linea, tipo: r.tipo, versiones: [], anios: [], min: Infinity, max: 0, esEjemplo: false };
-    const valores = Object.values(r.valores_cop).filter((v) => v > 0);
+    const valores = Object.values(r.precios_cop ?? r.valores_cop).filter((v) => v > 0);
     l.versiones.push(r);
     l.anios.push(...Object.keys(r.valores_cop).map(Number));
     l.min = Math.min(l.min, ...valores);

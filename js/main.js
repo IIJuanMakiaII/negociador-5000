@@ -68,7 +68,7 @@ function llenarAnios(versiones) {
   const todos = Array.from({ length: estado.anioActual + 2 - minimo }, (_, i) => estado.anioActual + 1 - i);
   const conValor = aniosDe(versiones);
   const resto = todos.filter((a) => !conValor.includes(a));
-  ui.llenarSelect($('anio'), conValor.length ? [{ grupo: 'Con valor de referencia', opciones: conValor }, { grupo: 'Sin valor para esta línea', opciones: resto }] : todos, 'Elige');
+  ui.llenarSelect($('anio'), conValor.length ? [{ grupo: 'Con valor de referencia', opciones: conValor }, { grupo: 'Sin dato exacto de ese año', opciones: resto }] : todos, 'Elige');
   $('anio').value = antes;
 }
 
@@ -108,7 +108,7 @@ function cambiarAnio() {
   validarCampo('anio');
   const elegida = buscarReferencia($('version').value);
   const anio = anioElegido();
-  if (elegida && anio && !elegida.valores_cop[anio] && versionesDe(referencias(), { ...lineaElegida(), anio }).length) {
+  if (elegida && anio && !elegida.precios_cop[anio] && versionesDe(referencias(), { ...lineaElegida(), anio }).length) {
     $('version').value = '';
     avisar(`${elegida.version} no tiene valor para ${anio}. Elige entre las versiones de ese año.`);
   }
@@ -131,7 +131,7 @@ function leerFicha() {
   };
 }
 
-const pintarCiudad = () => { $('placa-ciudad').textContent = $('ciudad').value; };
+const pintarCiudad = () => { $('precio-ciudad').textContent = $('ciudad').value; };
 
 function escribirFicha(ficha) {
   $('ficha').reset();
@@ -148,8 +148,8 @@ function escribirFicha(ficha) {
     $('anuncios').value = f.num(ficha.anuncios ?? NaN);
     for (const campo of ['color', 'ciudad']) if (ficha[campo]) $(campo).value = ficha[campo];
     for (const p of ui.PAPELES) {
-      const radio = [...$('ficha').elements[p.clave]].find((x) => x.value === ficha.papeles?.[p.clave]);
-      if (radio) radio.checked = true;
+      const respuesta = ficha.papeles?.[p.clave];
+      if (respuesta in p.opciones) $(`papel-${p.clave}`).value = respuesta;
     }
   }
   pintarVersiones();
@@ -240,9 +240,22 @@ function pintarResultado() {
   const referencia = buscarReferencia(analisis.entrada.id);
   const resumen = f.construirResumen(analisis, referencia);
   ui.pintarResultado($('resultado-cuerpo'), {
-    analisis, referencia, datosFoto: datosFoto(referencia), desactualizado, config: estado.datos.config,
-    acciones: { copiar: () => copiar(resumen), whatsapp: `https://wa.me/?text=${encodeURIComponent(resumen)}` },
+    analisis, referencia, desactualizado, config: estado.datos.config,
+    acciones: { copiar: () => copiar(resumen), whatsapp: `https://wa.me/?text=${encodeURIComponent(resumen)}`,
+      descargar: () => descargar(f.nombreInforme(referencia, analisis.entrada.anio), f.construirInforme(analisis, referencia, new Date())) },
   });
+}
+
+/** Guarda un texto como archivo, sin salir del navegador. */
+function descargar(nombre, texto) {
+  // La marca inicial hace que los editores viejos de Windows lean bien las tildes.
+  const url = URL.createObjectURL(new Blob([`\uFEFF${texto}`], { type: 'text/plain;charset=utf-8' }));
+  const enlace = ui.el('a', { href: url, download: nombre });
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  avisar(`Informe descargado: ${nombre}`);
 }
 
 async function copiar(texto) {
@@ -406,7 +419,8 @@ function pintarHistorial() {
 
 /* ---------- Modo ---------- */
 
-const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Es la base del impuesto, no un precio de mercado. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
+const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Los precios que muestra la app son estimados: ese avalúo multiplicado por lo que piden de más en anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre leídos el 22 y 23 de diciembre de 2026. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
+const PIE_MOTOS = ' Las motos de 125 cc o menos no están en esa tabla: su precio sale directamente de los anuncios.';
 
 function pintarModo() {
   const { modo } = estado;
@@ -415,8 +429,8 @@ function pintarModo() {
   document.querySelector(`[name="modo"][value="${modo}"]`).checked = true;
   const ejemplos = referencias().filter((r) => r.es_ejemplo).length;
   $('aviso-ejemplo').hidden = !hayEjemplos(referencias());
-  $('aviso-ejemplo').textContent = `${ejemplos} de ${referencias().length} referencias tienen valores de EJEMPLO y están marcadas${modo === 'motos' ? ': son de 125 cc o menos, no pagan impuesto y no salen en la tabla oficial' : ''}.`;
-  $('pie-fuente').textContent = `${PIE} Esta app no está afiliada ni respaldada por el Ministerio de Transporte, Fasecolda, MercadoLibre, TuCarro ni el RUNT.`;
+  $('aviso-ejemplo').textContent = `${ejemplos} de ${referencias().length} referencias tienen valores de EJEMPLO y están marcadas.`;
+  $('pie-fuente').textContent = `${PIE}${modo === 'motos' ? PIE_MOTOS : ''} Esta app no está afiliada ni respaldada por el Ministerio de Transporte, Fasecolda, MercadoLibre, TuCarro, CarroYa, VendeTuNave ni el RUNT.`;
   $('anuncios').placeholder = $('precio').placeholder = modo === 'carros' ? '45.000.000' : '9.500.000';
   $('escalera-intro').textContent = modo === 'carros'
     ? 'Carros con carácter para cada presupuesto. Toca uno para cargarlo en la ficha.'
@@ -476,6 +490,19 @@ function pintarVencidos() {
   $('aviso-vencidos').textContent = `Hay parámetros de años anteriores (${vencidos.join(', ')}). Actualízalos en data/config.json.`;
 }
 
+/** Marca en el menú la última sección que ya pasó por el tercio de arriba de la pantalla. */
+function seguirSecciones() {
+  const enlaces = [...document.querySelectorAll('.menu a')];
+  const marcar = () => {
+    const activo = enlaces.map((a) => ({ a, y: $(a.hash.slice(1)).getBoundingClientRect().top }))
+      .filter(({ y }) => y <= window.innerHeight / 3).sort((x, y) => y.y - x.y)[0]?.a;
+    for (const a of enlaces) a.toggleAttribute('aria-current', a === activo);
+    activo?.setAttribute('aria-current', 'true');
+  };
+  window.addEventListener('scroll', marcar, { passive: true });
+  marcar();
+}
+
 async function iniciar() {
   const reloj = () => { $('reloj').textContent = f.horaBogota(new Date()); };
   reloj();
@@ -484,7 +511,7 @@ async function iniciar() {
   try {
     estado.datos = await cargarDatos(estado.anioActual);
   } catch (e) {
-    $('carga').querySelector('h2').textContent = '// No se pudieron cargar los datos';
+    $('carga').querySelector('h2').textContent = 'No se pudieron cargar los datos';
     $('carga-texto').textContent = `${e.message} Revisa la carpeta data/ con "npm run validate" y recarga la página.`;
     return;
   }
@@ -509,6 +536,7 @@ async function iniciar() {
   $('lanzar').addEventListener('click', lanzar);
   $('carga').hidden = true;
   $('paneles').hidden = false;
+  seguirSecciones();
 }
 
 iniciar();
