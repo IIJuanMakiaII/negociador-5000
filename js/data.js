@@ -13,6 +13,7 @@ export const PARAMETROS = [
   'ajuste_por_color', 'factor_avaluo_mercado', 'redondeo_cop', 'umbrales_veredicto', 'negociacion', 'costo_traspaso_pct',
   'costo_traspaso_fijo', 'costo_soat', 'costo_revision', 'anios_sin_revision', 'costo_peritaje',
   'impuesto_vehicular', 'posturas', 'ingreso_en_smmlv', 'limites_formulario', 'interfaz', 'ciudades',
+  'precio_combustible', 'rendimiento_carros', 'rendimiento_motos', 'costo_mantenimiento', 'caida_anual_respaldo', 'salto_generacion', 'comparador',
 ];
 const ANIO_MIN = 1980;
 // Por debajo de esto casi siempre es una tabla que viene en miles de pesos.
@@ -118,7 +119,14 @@ export function validarConfig(config) {
   }
   for (const tipo of TIPOS.carros) {
     if (!v('costo_soat').clase_por_tipo?.[tipo]) errores.push(`config.costo_soat: falta la clase del tipo "${tipo}"`);
+    if (!v('rendimiento_carros').clase_por_tipo?.[tipo]) errores.push(`config.rendimiento_carros: falta la clase del tipo "${tipo}"`);
   }
+  const mant = v('costo_mantenimiento');
+  for (const [nombre, tabla] of [['rendimiento_carros', v('rendimiento_carros').tabla], ['rendimiento_motos', v('rendimiento_motos')], ['costo_mantenimiento.carros', mant.carros], ['costo_mantenimiento.motos', mant.motos]]) {
+    if (!Array.isArray(tabla) || !tabla.length || !tabla.every((x) => x.valor > 0)) errores.push(`config.${nombre}: necesita filas con un valor mayor que 0`);
+  }
+  for (const c of ['gasolina', 'diésel']) if (!(v('precio_combustible').promedio?.[c] > 0)) errores.push(`config.precio_combustible: falta el promedio de ${c}`);
+  for (const m of ['carros', 'motos']) if (!(v('caida_anual_respaldo')[m] > 0 && v('caida_anual_respaldo')[m] < 1)) errores.push(`config.caida_anual_respaldo: ${m} debe ser una fracción entre 0 y 1`);
   return errores;
 }
 

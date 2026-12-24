@@ -1,0 +1,5 @@
+# La app no usa la muestra de anuncios: se queda en el repositorio, no en la página publicada.
+data/muestra_mercado.json
+scripts
+tests
+data-templates

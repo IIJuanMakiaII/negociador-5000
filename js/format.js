@@ -68,7 +68,7 @@ export const nombreBase = (r) => (r.es_ejemplo ? 'Valor de ejemplo'
     : r.anuncios ? `Precio según ${r.anuncios} anuncios` : 'Precio según anuncios');
 
 /** Texto del archivo que se descarga: el resumen, las cuentas y lo que falta confirmar. */
-export function construirInforme(a, referencia, fecha) {
+export function construirInforme(a, referencia, fecha, tenencia = null) {
   const partes = [construirResumen(a, referencia), `Informe del ${fechaCorta(fecha)} (hora de Bogotá). Ciudad: ${a.entrada.ciudad}`];
   const seccion = (titulo, filas) => { if (filas.length) partes.push([titulo.toUpperCase(), ...filas].join('\n')); };
   if (a.valorAjustado !== null) {
@@ -82,6 +82,13 @@ export function construirInforme(a, referencia, fecha) {
     ].filter(Boolean));
   }
   if (a.costoTotal) seccion('Costo total de adquisición (estimado)', [...a.costoTotal.items.map((i) => `${i.nombre}: ${cop(i.valor)}`), `Total: ${cop(a.costoTotal.total)}`]);
+  if (tenencia) {
+    const t = tenencia.valores;
+    seccion(`Costo de tenerlo ${tenencia.anios} años (estimado, a ${km(tenencia.uso.kmAnual)} por año)`, [
+      `Depreciación: ${cop(t.depreciacion)}`, `Combustible: ${cop(t.combustible)}`, `Mantenimiento: ${cop(t.mantenimiento)}`, `SOAT: ${cop(t.soat)}`,
+      `Impuesto: ${cop(t.impuesto)}`, `Técnico-mecánica: ${cop(t.revision)}`, `Traspaso y peritaje: ${cop(t.tramites)}`, `Total: ${cop(tenencia.total)}`,
+    ]);
+  }
   seccion('Por confirmar', a.banderas.filter((b) => b.nivel === 'duda').map((b) => `${b.titulo}. ${b.mensaje}`));
   return partes.join('\n\n');
 }

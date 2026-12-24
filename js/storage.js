@@ -30,9 +30,10 @@ function escribir(lista) {
   }
 }
 
+export const huella = (e) => JSON.stringify([e.modo, e.entrada]);
+
 /** Agrega al inicio. Repetir el mismo análisis lo sube de lugar en vez de duplicarlo. */
 export function agregarAlHistorial(nueva, maximo) {
-  const huella = (e) => JSON.stringify([e.modo, e.entrada]);
   const otras = leerHistorial().filter((e) => huella(e) !== huella(nueva));
   escribir([nueva, ...otras].slice(0, maximo));
 }

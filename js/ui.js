@@ -23,7 +23,7 @@ export function el(etiqueta, props = {}, ...hijos) {
 }
 
 /** Icono de la hoja de símbolos de index.html. Siempre decorativo: el texto va al lado. */
-function icono(nombre) {
+export function icono(nombre) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'icono');
   svg.setAttribute('aria-hidden', 'true');
@@ -33,7 +33,7 @@ function icono(nombre) {
   return svg;
 }
 
-const sello = (texto, ok = false) => el('span', { class: ok ? 'sello sello--ok' : 'sello' }, texto);
+export const sello = (texto, ok = false) => el('span', { class: ok ? 'sello sello--ok' : 'sello' }, texto);
 export const selloParametro = (p) => (p.verificado ? sello('verificado', true) : sello('estimado'));
 
 const lista = (filas) => el('dl', { class: 'lista' }, filas.filter(Boolean).map(([nombre, valor, clase]) =>
@@ -306,7 +306,9 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
   partes.push(el('div', { class: 'acciones' },
     el('button', { class: 'boton', type: 'button', onclick: acciones.copiar }, icono('copiar'), 'Copiar resumen'),
     el('a', { class: 'boton', href: acciones.whatsapp, target: '_blank', rel: 'noopener noreferrer' }, icono('mensaje'), 'Compartir por WhatsApp'),
-    el('button', { class: 'boton', type: 'button', onclick: acciones.descargar }, icono('bajar'), 'Descargar informe')));
+    el('button', { class: 'boton', type: 'button', onclick: acciones.descargar }, icono('bajar'), 'Descargar informe'),
+    el('button', { class: 'boton', type: 'button', onclick: acciones.comparar }, icono('comparar'), 'Comparar con otra'),
+    el('a', { class: 'boton', href: acciones.revision }, icono('lista'), 'Lista para ir a verlo')));
   contenedor.replaceChildren(...partes.flat());
 }
 

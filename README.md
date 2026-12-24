@@ -174,12 +174,81 @@ El avalúo oficial es la base del impuesto, no un precio de venta, y casi siempr
 - **Qué se descartó.** Blindados, taxis, vehículos nuevos, precios incoherentes con su línea y época, y anuncios con dos años distintos.
 - **Límites.** Son precios pedidos, no de cierre, y no hay anuncios de cada versión en cada año. Unas 35 versiones de carros sin anuncios propios tienen un avalúo muy distinto al de su línea y su precio puede quedar lejos (por ejemplo, el Hyundai Elantra Supreme GLS 1.6 de 2015 sale en $111 millones). Si escribes el precio de anuncios parecidos, reemplaza al estimado.
 
+## Costo de tenerlo 3 años
+
+La app suma lo que cuesta comprar, usar y vender el vehículo: depreciación, combustible, mantenimiento, SOAT, impuesto, técnico-mecánica, traspaso y peritaje. Las cuentas están en `js/costos.js` y los supuestos en `data/config.json`.
+
+| Dato | De dónde sale | ¿Verificado? |
+|---|---|---|
+| Precio del galón | [CREG, desde el 1 de diciembre de 2026](https://creg.gov.co/publicaciones/15565/precios-de-combustibles-liquidos/), 13 ciudades; las demás usan el promedio | Sí |
+| Rendimiento de carros | Aproximado de la Tabla 14 del [informe de vehículos ligeros de la UPME (2018)](https://docs.upme.gov.co/DemandayEficiencia/Doc_Hemeroteca/Informe_final_Regulacion_rendimiento_vehiculos_ligeros_Colombia_V4.pdf), menos el 20 % que usa ese informe para pasar del laboratorio a la calle. Los pickups medianos y las mejoras de diésel e híbrido son supuestos | No |
+| Rendimiento de motos | Hasta 300 cc, ciclos ECE R-40 del [informe de motocicletas de la UPME](https://docs.upme.gov.co/DemandayEficiencia/Documents/Entregable_7_Consolidado_de_informes_etiquetado_Eficiencia_Motocicletas.pdf); por encima, supuesto | No |
+| Mantenimiento | Supuesto. El orden de magnitud se contrastó con [Minuto60](https://minuto60.com/economia/cuanto-cuesta-mantener-un-carro-colombia-2026/10622) y [El Colombiano](https://www.elcolombiano.com/negocios/cuanto-cuesta-mantener-una-moto-colombia-2026-HF42655714) | No |
+| Depreciación | Lo que vale hoy el mismo vehículo 3 años más viejo, con los datos de la app | Estimado |
+
+- **Es una foto de hoy, no un pronóstico.** Todo está en pesos de hoy, sin inflación. La reventa no baja si recorres más de lo esperado.
+- **Saltos de generación.** Si entre dos años modelo seguidos el valor cae más de 18 %, casi siempre cambió la generación o el equipo (el Mazda 3 Touring 2.0 sube 60 % de 2021 a 2022). Ese tramo no se cuenta como desgaste y la gráfica lo explica. Pasa en 141 versiones de carros y 26 de motos.
+- **SOAT y revisión.** Se suman los tres años completos. Si están vencidos no se cobran otra vez, porque ya son los del primer año. Los impuestos atrasados sí se suman.
+- **No incluye** seguro todo riesgo, parqueadero, lavadas, multas ni intereses de un crédito.
+
+## Comparador de dos ofertas
+
+Se llena con los dos últimos análisis del historial y puedes cambiar cualquiera. El orden para decidir es:
+
+1. **Papeles.** Una oferta con bandera roja pierde contra una limpia, aunque cueste menos. Si las dos la tienen, no recomienda ninguna.
+2. **Costo a 3 años.** Gana la más barata, con el mismo recorrido para las dos.
+3. **Desempate.** Si la diferencia es de 5 % o menos, gana la que piden más barata frente a su valor.
+
+Solo mira la plata. No mide comodidad, seguridad, espacio ni estado mecánico.
+
+## Lista de revisión
+
+`revision.html` es una página aparte, liviana, para abrir en el celular o imprimir. Tiene una lista de carros y otra de motos (`data/revision.json`). Los puntos con el sello "Clave" son para no comprar si fallan. Lo marcado se guarda solo en ese navegador, así que no pasa del computador al celular. La lista la escribí con criterio general de compra de usados: no la revisó un perito.
+
+## Cruce de precios con Pandas
+
+`scripts/cruzar_precios.py` compara precios publicados con el valor de guía (el avalúo oficial) y dice cuánto más piden por línea.
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r scripts/requirements.txt
+```
+
+```bash
+.venv/bin/python scripts/cruzar_precios.py
+```
+
+Sin opciones usa `data/muestra_mercado.json`. Con `--anuncios mis_precios.csv` lee tu propia tabla: columnas `modo`, `marca`, `linea`, `anio` y `precio`; `version`, `km` y `sitio` son opcionales. Deja dos CSV en `salidas/`, que no se sube al repositorio. Es una segunda implementación, independiente de la de JavaScript, y sus pruebas exigen que las dos den lo mismo en las 200 líneas con factor propio:
+
+```bash
+.venv/bin/python -m unittest discover tests
+```
+
+### Por qué no es un scraper
+
+Revisé los términos en diciembre de 2026 y el script no entra a ningún portal:
+
+| Portal | Qué encontré | Decisión |
+|---|---|---|
+| Mercado Libre y TuCarro | Las páginas piden verificación y no pude leer los términos completos. Según extractos de un buscador, su declaración de privacidad (versiones de Argentina y México) dice que toma medidas contra la extracción automática | No automatizar. Usar su API oficial o escribir los precios a mano |
+| CarroYa | Sus [términos](https://www.carroya.com/assets/pdfs/terminos-y-condiciones.pdf) permiten el uso "personal y no comercial" y prohíben distribuir el material con fines comerciales. No vi una cláusula sobre robots | No automatizar sin permiso escrito |
+| VendeTuNave | Sus [términos](https://www.vendetunave.co/terminos-y-condiciones) no mencionan robots ni copia, y su `robots.txt` lo permite | Aun así, pedir permiso antes de automatizar |
+
+Esto es una lectura propia, no un concepto legal. La muestra que ya estaba en el proyecto se tomó **antes** de esta revisión e incluye anuncios de los cuatro portales. No trae enlaces, fotos, textos ni datos de quien vende. Para no redistribuirla en la página, `.vercelignore` la deja fuera del despliegue; sigue en el repositorio.
+
 ## Cómo está organizado
 
 ```
 index.html          Estructura de la página
+revision.html       Lista de revisión para el celular o para imprimir
 css/                tokens (colores, tipografías), base (distribución), components, arte (fotos y tarjetas)
 js/calc.js          Toda la matemática, en funciones puras
+js/costos.js        Costo a 3 años, depreciación y comparador, en funciones puras
+js/ui_costos.js     Pinta el costo, la curva y el comparador
+js/revision.js      Página de la lista de revisión (su lógica está en js/lista.js)
 js/data.js          Carga y validación de los JSON
 js/catalogo.js      Agrupa y filtra el catálogo, en funciones puras
 js/arte.js          Dibujos de respaldo para las líneas sin foto
@@ -190,13 +259,14 @@ js/format.js        Formato de pesos, km, porcentajes y textos del resumen y del
 scripts/lineas.mjs            Catálogo de líneas y patrones para leer las tablas oficiales
 scripts/cruzar-versiones.mjs  Cruza avalúo y matrículas y arma data/{carros,motos}.json
 scripts/calibrar-mercado.mjs  Calcula los factores de avalúo a precio de mercado
+scripts/cruzar_precios.py     Cruza precios publicados con la guía usando Pandas
 scripts/precios-anuncios.mjs  Pone precio a las motos de 125 cc o menos con anuncios
 js/storage.js       Historial en localStorage
 data/               Precios, parámetros, vehículos de entusiasta y créditos de fotos
 img/                Fotos
 data-templates/     Plantillas para Excel
 scripts/            Conversor de CSV y validador
-tests/              Pruebas con node:test
+tests/              Pruebas con node:test y unittest
 ```
 
 ## Decisiones y supuestos

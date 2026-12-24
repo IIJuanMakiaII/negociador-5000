@@ -1,0 +1,40 @@
+/* Costo a 3 años, curva de depreciación y comparador. */
+.panel--tenencia > .nota { margin: calc(-1 * var(--e2)) 0 var(--e4); }
+.tenencia { display: grid; gap: var(--e5) var(--e6); grid-template-columns: minmax(0, 1fr); }
+.tenencia h3 { margin-top: 0; }
+#tenencia-uso .campo__pista { margin-top: var(--e2); }
+@media (min-width: 900px) { .tenencia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+.barras { display: grid; gap: var(--e3); margin-block: var(--e4); }
+.barras > div { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--e3); font-size: 0.9375rem; }
+.barras dd { font-variant-numeric: tabular-nums; text-align: right; }
+.barras__pista { grid-column: 1 / -1; height: 8px; background: var(--panel-alto); border-radius: 0 4px 4px 0; }
+.barras__pista > span { display: block; height: 100%; background: var(--grafica); border-radius: 0 4px 4px 0; }
+
+.curva__marco { position: relative; }
+.curva__svg { display: block; max-width: 100%; height: auto; touch-action: pan-y; }
+.curva__guia { stroke: var(--linea); }
+.curva__base { stroke: var(--borde-control); }
+.curva__linea { fill: none; stroke: var(--grafica); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.curva__punto { fill: var(--grafica); }
+.curva__marca { fill: var(--grafica); stroke: var(--panel); stroke-width: 2; }
+.curva__cursor { stroke: var(--tenue); }
+.curva__eje { fill: var(--tenue); font-size: 13px; font-variant-numeric: tabular-nums; }
+.curva__nombre { fill: var(--texto); font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.curva__globo { position: absolute; top: 0; translate: -50% 0; display: grid; padding: var(--e1) var(--e3); background: var(--texto); color: var(--panel); border-radius: 6px; font-size: 0.8125rem; line-height: 1.4; text-align: center; white-space: nowrap; pointer-events: none; }
+.tabla-cifras { width: auto; }
+.tabla-cifras td { min-width: 0; color: var(--texto); font-variant-numeric: tabular-nums; }
+
+.comparar__lados { display: grid; gap: var(--e4); grid-template-columns: minmax(0, 1fr); margin-bottom: var(--e4); }
+@media (min-width: 900px) { .comparar__lados { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr); } }
+.comparar__marco { max-height: none; }
+.comparar__tabla { font-size: 0.9375rem; }
+.comparar__tabla td, .comparar__tabla td:last-child { min-width: 0; color: var(--texto); text-align: right; font-variant-numeric: tabular-nums; }
+.comparar__tabla th { font-weight: 400; color: var(--tenue); }
+.comparar__tabla thead th { color: var(--texto); font-weight: 600; text-align: right; vertical-align: bottom; }
+.comparar__tabla tr > :last-child { padding-right: 0; }
+.comparar__tabla .comparar__menor { font-weight: 600; }
+.comparar__total > * { background: var(--panel-alto); }
+.comparar__tabla .comparar__total th { color: var(--texto); font-weight: 600; }
+.comparar__total td { font-size: 1.0625rem; }
+@media (max-width: 479px) { .comparar__tabla { font-size: 0.8125rem; } .comparar__tabla th, .comparar__tabla td { padding-right: var(--e2); } .comparar__total td { font-size: 0.875rem; } }

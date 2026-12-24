@@ -502,5 +502,216 @@
     "verificado": false,
     "vigencia": 2026,
     "fuente": "Alcaldías de Medellín y Cali y prensa, segundo semestre de 2026; confirmar en la secretaría de movilidad"
+  },
+  "precio_combustible": {
+    "valor": {
+      "promedio": {
+        "gasolina": 15886,
+        "diésel": 11320
+      },
+      "gasolina": {
+        "Bogotá": 16331,
+        "Medellín": 16251,
+        "Cali": 16339,
+        "Barranquilla": 15964,
+        "Cartagena": 15921,
+        "Montería": 16171,
+        "Bucaramanga": 16089,
+        "Villavicencio": 16431,
+        "Pereira": 16276,
+        "Manizales": 16304,
+        "Ibagué": 16245,
+        "Pasto": 13920,
+        "Cúcuta": 14281
+      },
+      "diésel": {
+        "Bogotá": 11616,
+        "Medellín": 11641,
+        "Cali": 11763,
+        "Barranquilla": 11291,
+        "Cartagena": 11256,
+        "Montería": 11506,
+        "Bucaramanga": 11364,
+        "Villavicencio": 11716,
+        "Pereira": 11703,
+        "Manizales": 11688,
+        "Ibagué": 11607,
+        "Pasto": 10529,
+        "Cúcuta": 9486
+      }
+    },
+    "unidad": "COP/galón",
+    "descripcion": "Precio de referencia del galón de gasolina corriente y de ACPM en 13 ciudades; las demás usan el promedio",
+    "verificado": true,
+    "vigencia": 2026,
+    "fuente": "CREG, precios vigentes desde el 1 de diciembre de 2026"
+  },
+  "rendimiento_carros": {
+    "valor": {
+      "clase_por_tipo": {
+        "sedán": "automóvil",
+        "hatchback": "automóvil",
+        "deportivo": "automóvil",
+        "SUV": "camioneta",
+        "campero": "camioneta",
+        "pickup": "pickup"
+      },
+      "tabla": [
+        {
+          "clase": "automóvil",
+          "cc_max": 1400,
+          "valor": 53
+        },
+        {
+          "clase": "automóvil",
+          "cc_max": 2000,
+          "valor": 50
+        },
+        {
+          "clase": "automóvil",
+          "cc_max": null,
+          "valor": 42
+        },
+        {
+          "clase": "camioneta",
+          "cc_max": 2500,
+          "valor": 40
+        },
+        {
+          "clase": "camioneta",
+          "cc_max": null,
+          "valor": 28
+        },
+        {
+          "clase": "pickup",
+          "cc_max": 2700,
+          "valor": 30
+        },
+        {
+          "clase": "pickup",
+          "cc_max": null,
+          "valor": 25
+        }
+      ],
+      "factor": {
+        "diésel": 1.2,
+        "híbrido": 1.4
+      }
+    },
+    "unidad": "km por galón",
+    "descripcion": "Rendimiento de un carro según tipo y motor. Diésel e híbrido rinden más por un factor supuesto",
+    "verificado": false,
+    "fuente": "Aproximación propia con la Tabla 14 del informe de vehículos ligeros de la UPME (2018), menos el 20 % que ese informe usa para pasar de laboratorio a la calle. Los pickups de hasta 2.700 cc y los factores de diésel e híbrido son supuestos"
+  },
+  "rendimiento_motos": {
+    "valor": [
+      {
+        "cc_max": 100,
+        "valor": 190
+      },
+      {
+        "cc_max": 200,
+        "valor": 150
+      },
+      {
+        "cc_max": 300,
+        "valor": 110
+      },
+      {
+        "cc_max": 500,
+        "valor": 85
+      },
+      {
+        "cc_max": 800,
+        "valor": 70
+      },
+      {
+        "cc_max": null,
+        "valor": 55
+      }
+    ],
+    "unidad": "km por galón",
+    "descripcion": "Rendimiento de una moto según cilindraje",
+    "verificado": false,
+    "fuente": "Hasta 300 cc: aproximado de los ciclos ECE R-40 del informe de motocicletas de la UPME (datos ANLA 2019 a 2024). Por encima de 300 cc: supuesto del proyecto"
+  },
+  "costo_mantenimiento": {
+    "valor": {
+      "carros": [
+        {
+          "cc_max": 1600,
+          "valor": 1200000
+        },
+        {
+          "cc_max": 2500,
+          "valor": 1700000
+        },
+        {
+          "cc_max": null,
+          "valor": 2600000
+        }
+      ],
+      "motos": [
+        {
+          "cc_max": 200,
+          "valor": 900000
+        },
+        {
+          "cc_max": 400,
+          "valor": 1500000
+        },
+        {
+          "cc_max": null,
+          "valor": 2600000
+        }
+      ],
+      "parte_fija": 0.4,
+      "alza_por_anio": 0.05,
+      "edad_sin_alza": 5,
+      "alza_max": 2,
+      "marcas_premium": [
+        "Audi",
+        "BMW",
+        "Mercedes-Benz",
+        "MINI",
+        "Porsche",
+        "Volvo",
+        "Ducati",
+        "Harley-Davidson",
+        "Triumph"
+      ],
+      "factor_premium": 1.8
+    },
+    "unidad": "COP/año con el recorrido anual esperado",
+    "descripcion": "Mantenimiento y desgaste: aceite, filtros, frenos y llantas. Sube con el recorrido, con la edad y en marcas premium",
+    "verificado": false,
+    "vigencia": 2026,
+    "fuente": "Supuesto del proyecto. Orden de magnitud contrastado con Minuto60 ($800.000 a $1,5 millones al año en carros) y El Colombiano (precios de taller para motos, 2026)"
+  },
+  "caida_anual_respaldo": {
+    "valor": {
+      "carros": 0.076,
+      "motos": 0.076
+    },
+    "unidad": "fracción del valor por año",
+    "descripcion": "Caída anual del valor cuando la versión no tiene años suficientes para medirla",
+    "verificado": false,
+    "fuente": "Mediana de las versiones de la app con dato para tres años atrás: conservan el 79 % del valor"
+  },
+  "salto_generacion": {
+    "valor": 0.18,
+    "unidad": "fracción del valor por año",
+    "descripcion": "Caída entre dos años modelo seguidos a partir de la cual se toma como cambio de generación y no como desgaste",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto. En los datos la caída típica es de 7,5 % al año y solo 1 de cada 70 pasos pasa de 18 %"
+  },
+  "comparador": {
+    "valor": {
+      "empate": 0.05
+    },
+    "unidad": "fracción del costo a 3 años",
+    "descripcion": "Diferencia por debajo de la cual dos ofertas se consideran empatadas",
+    "verificado": false,
+    "fuente": "Supuesto del proyecto"
   }
 }

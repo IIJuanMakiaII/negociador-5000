@@ -29,6 +29,8 @@
   --placa-tinta: #101418;
   --suave-placa: #fff5cc;
   --acento: var(--azul);
+  /* Trazos de gráficas: un paso más saturado que el texto del mismo color. */
+  --grafica: #1a64a8;
 
   --condensada: "Barlow Condensed", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   --texto-fuente: "Inter", system-ui, -apple-system, "Segoe UI", "Roboto", sans-serif;
@@ -48,7 +50,7 @@
   --radio: 12px;
   --radio-chico: 8px;
 }
-:root[data-modo="motos"] { --acento: var(--magenta); }
+:root[data-modo="motos"] { --acento: var(--magenta); --grafica: #9b0f68; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -71,5 +73,7 @@
     --sobre-fuerte: #101418;
     --foco: #ffcf1f;
     --suave-placa: #38331c;
+    --grafica: #4a9fe0;
   }
+  :root[data-modo="motos"] { --grafica: #e566ae; }
 }

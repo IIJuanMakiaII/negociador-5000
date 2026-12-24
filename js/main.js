@@ -3,9 +3,11 @@
 import * as calc from './calc.js';
 import * as f from './format.js';
 import * as ui from './ui.js';
+import * as uc from './ui_costos.js';
+import { calcularTenencia, compararOfertas } from './costos.js';
 import { cargarDatos, claveFoto, hayEjemplos } from './data.js';
 import { agruparLineas, aniosDe, filtrarLineas, versionesDe } from './catalogo.js';
-import { agregarAlHistorial, borrarHistorial, historialPersistente, leerHistorial } from './storage.js';
+import { agregarAlHistorial, borrarHistorial, historialPersistente, huella, leerHistorial } from './storage.js';
 import { actual, buscarReferencia, entusiastas, estado, parametro, referencias } from './state.js';
 
 const { $ } = ui;
@@ -93,6 +95,7 @@ function pintarVersiones() {
   $('versiones-cambiar').textContent = `Ver ${otras === 1 ? 'la otra versión' : `las otras ${otras} versiones`}${anio && delAnio.length ? ` de ${anio}` : ''}`;
   const muestra = elegida ?? todas[0];
   ui.pintarVista($('vista'), { datos: datosFoto(muestra), referencia: muestra, modo: estado.modo });
+  if (!actual().analisis) pintarCostos();
 }
 
 function elegirVersion(id) {
@@ -235,6 +238,7 @@ function pintarOpciones(indice) {
 /* ---------- Resultado ---------- */
 
 function pintarResultado() {
+  pintarCostos();
   const { analisis, desactualizado } = actual();
   if (!analisis) return ui.pintarEspera($('resultado-cuerpo'), estado.modo, parametro('umbrales_veredicto'));
   const referencia = buscarReferencia(analisis.entrada.id);
@@ -242,8 +246,119 @@ function pintarResultado() {
   ui.pintarResultado($('resultado-cuerpo'), {
     analisis, referencia, desactualizado, config: estado.datos.config,
     acciones: { copiar: () => copiar(resumen), whatsapp: `https://wa.me/?text=${encodeURIComponent(resumen)}`,
-      descargar: () => descargar(f.nombreInforme(referencia, analisis.entrada.anio), f.construirInforme(analisis, referencia, new Date())) },
+      descargar: () => descargar(f.nombreInforme(referencia, analisis.entrada.anio), f.construirInforme(analisis, referencia, new Date(), tenenciaDe(estado.modo, analisis))),
+      comparar: () => compararActual(analisis),
+      revision: `revision.html#${new URLSearchParams({ modo: estado.modo, v: `${referencia.marca} ${referencia.linea} ${analisis.entrada.anio}` })}` },
   });
+}
+
+/* ---------- Costo a 3 años y curva ---------- */
+
+function tenenciaDe(modo, analisis, kmAnual = estado.uso.kmAnual) {
+  return calcularTenencia({ analisis, referencia: buscarReferencia(analisis.entrada.id, modo), config: estado.datos.config, anioActual: estado.anioActual,
+    uso: { kmAnual, rendimiento: estado.uso.rendimiento[analisis.entrada.id] } });
+}
+
+/** Con análisis muestra ese vehículo; sin análisis, la curva de la versión elegida en la ficha. */
+function pintarCostos({ campos = true } = {}) {
+  const { analisis, desactualizado } = actual();
+  const referencia = buscarReferencia(analisis?.entrada.id ?? $('version').value);
+  $('tenencia').hidden = !referencia;
+  if (!referencia) return;
+  const tenencia = analisis && tenenciaDe(estado.modo, analisis);
+  $('tenencia-nombre').textContent = `${f.nombreVehiculo(referencia)}${analisis ? `, modelo ${analisis.entrada.anio}` : ''}${desactualizado ? '. Cambiaste la ficha: esto es del último análisis.' : ''}`;
+  $('tenencia-uso').hidden = !tenencia;
+  if (campos && tenencia) {
+    $('uso-km').value = f.num(tenencia.uso.kmAnual);
+    $('uso-rendimiento').value = f.num(tenencia.uso.rendimiento);
+  }
+  if (tenencia) $('uso-pista').textContent = `Galón a ${f.cop(tenencia.uso.galon)} en ${analisis.entrada.ciudad}. El rendimiento es estimado: si sabes el real, cámbialo.`;
+  uc.pintarTenencia($('tenencia-costos'), { analisis, tenencia });
+  pintarCurva(referencia, analisis, tenencia);
+}
+
+function pintarCurva(referencia, analisis, tenencia) {
+  const anio = analisis?.entrada.anio ?? anioElegido();
+  const valorDe = (a) => calc.obtenerValorGuia(referencia.precios_cop, a).valor;
+  // Si la reventa no sale de la curva, un punto "En 3 años" sobre ella mostraría otro valor.
+  const futuro = tenencia?.metodoReventa === 'curva' ? anio - tenencia.anios : null;
+  uc.pintarCurva($('curva'), { precios: referencia.precios_cop, salto: parametro('salto_generacion'), marcas: anio ? [
+    { anio, valor: valorDe(anio), texto: `Hoy: ${anio}` },
+    ...(futuro ? [{ anio: futuro, valor: valorDe(futuro), texto: `En ${tenencia.anios} años`, abajo: true }] : []),
+  ] : [] });
+}
+
+function prepararCostos() {
+  const cambiar = (campo, guardar) => {
+    campo.addEventListener('input', () => { formatearEnVivo(campo); guardar(f.leerEntero(campo.value) || null); pintarCostos({ campos: false }); pintarComparador({ campos: campo !== $('comparar-km') }); });
+    // Un campo vacío vuelve al valor esperado, y se ve.
+    campo.addEventListener('change', () => { pintarCostos(); pintarComparador(); });
+  };
+  cambiar($('uso-km'), (n) => { estado.uso.kmAnual = n; });
+  cambiar($('comparar-km'), (n) => { estado.uso.kmAnual = n; });
+  cambiar($('uso-rendimiento'), (n) => { estado.uso.rendimiento[actual().analisis.entrada.id] = n; });
+  let ancho = 0;
+  new ResizeObserver(([{ contentRect }]) => {
+    if (Math.abs(contentRect.width - ancho) < 2) return;
+    ancho = contentRect.width;
+    if (ancho) pintarCostos({ campos: false });
+  }).observe($('curva'));
+}
+
+/* ---------- Comparador ---------- */
+
+/** Entradas del historial que ocupan los dos lados. */
+function elegidas(historial) {
+  const [a, b] = estado.comparar ?? historial.slice(0, 2).map(huella);
+  return [a, b].map((x) => historial.find((h) => huella(h) === x) ?? null);
+}
+
+function pintarComparador({ campos = true } = {}) {
+  const historial = leerHistorial().filter((h) => buscarReferencia(h.entrada.id, h.modo));
+  const lados = elegidas(historial);
+  for (const [i, id] of ['comparar-a', 'comparar-b'].entries()) {
+    const otro = lados[1 - i];
+    ui.llenarSelect($(id), historial.filter((h) => h !== otro).map((h) => ({ valor: huella(h), texto: `${h.nombre} ${h.entrada.anio}, ${h.entrada.precio ? f.cop(h.entrada.precio) : 'sin precio'}, ${f.km(h.entrada.km)}` })), historial.length ? 'Elige una oferta' : 'Aún no hay ofertas');
+    $(id).value = lados[i] ? huella(lados[i]) : '';
+    $(id).disabled = !historial.length;
+  }
+  const completos = lados.every(Boolean);
+  // Un carro y una moto se comparan con el mismo recorrido: el del carro.
+  const mixto = completos && lados[0].modo !== lados[1].modo;
+  const kmAnual = estado.uso.kmAnual ?? (mixto ? parametro('km_esperados_por_anio_carro') : null);
+  const ofertas = lados.map((h) => {
+    if (!h) return null;
+    const referencia = buscarReferencia(h.entrada.id, h.modo);
+    const analisis = calc.analizarOferta({ entrada: h.entrada, referencia, modo: h.modo, config: estado.datos.config, anioActual: estado.anioActual });
+    return { referencia, analisis, tenencia: tenenciaDe(h.modo, analisis, kmAnual) };
+  });
+  $('comparar-uso').hidden = !completos;
+  if (campos && completos) $('comparar-km').value = f.num(ofertas.find((o) => o.tenencia)?.tenencia.uso.kmAnual ?? NaN);
+  uc.pintarComparacion($('comparacion'), { ofertas, resultado: completos ? compararOfertas(...ofertas, parametro('comparador')) : null });
+}
+
+function prepararComparador() {
+  for (const [i, id] of ['comparar-a', 'comparar-b'].entries()) {
+    $(id).addEventListener('change', () => {
+      const par = elegidas(leerHistorial()).map((h) => (h ? huella(h) : null));
+      par[i] = $(id).value || null;
+      estado.comparar = par;
+      pintarComparador();
+    });
+  }
+}
+
+/** Fija la oferta de la pantalla a la izquierda y deja libre el otro lado si no hay con qué comparar. */
+function compararActual(analisis) {
+  const historial = leerHistorial();
+  const esta = historial.find((h) => h.modo === estado.modo && JSON.stringify(h.entrada) === JSON.stringify(analisis.entrada));
+  const otra = historial.find((h) => h !== esta);
+  estado.comparar = null;
+  if (esta) estado.comparar = [huella(esta), otra ? huella(otra) : null];
+  pintarComparador();
+  if (!otra) estado.comparar = null;
+  mostrarPanel($('comparador'), $('comparar-b'));
+  if (!otra) avisar('Ya quedó esta. Analiza la otra oferta y vuelve al comparador.');
 }
 
 /** Guarda un texto como archivo, sin salir del navegador. */
@@ -403,6 +518,7 @@ function lanzar() {
 /* ---------- Historial ---------- */
 
 function pintarHistorial() {
+  pintarComparador();
   const lista = leerHistorial();
   ui.pintarHistorial($('historial'), {
     lista,
@@ -492,7 +608,7 @@ function pintarVencidos() {
 
 /** Marca en el menú la última sección que ya pasó por el tercio de arriba de la pantalla. */
 function seguirSecciones() {
-  const enlaces = [...document.querySelectorAll('.menu a')];
+  const enlaces = [...document.querySelectorAll('.menu a[href^="#"]')];
   const marcar = () => {
     const activo = enlaces.map((a) => ({ a, y: $(a.hash.slice(1)).getBoundingClientRect().top }))
       .filter(({ y }) => y <= window.innerHeight / 3).sort((x, y) => y.y - x.y)[0]?.a;
@@ -517,6 +633,8 @@ async function iniciar() {
   }
   prepararFicha();
   prepararCalculadora();
+  prepararCostos();
+  prepararComparador();
   ui.pintarParametros($('parametros'), estado.datos.config);
   ui.pintarCreditos($('creditos'), estado.datos.fotos);
   $('filtros').addEventListener('submit', (e) => e.preventDefault());

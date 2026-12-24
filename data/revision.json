@@ -1,0 +1,362 @@
+{
+  "nota": "Lista general de compra de usados. No reemplaza el peritaje de un taller.",
+  "carros": [
+    {
+      "titulo": "Papeles, antes de ir",
+      "puntos": [
+        {
+          "id": "runt",
+          "texto": "Consulta la placa en el RUNT: que las características coincidan y que no tenga prenda, embargo ni limitación a la propiedad",
+          "grave": true
+        },
+        {
+          "id": "duenio",
+          "texto": "La cédula de quien vende coincide con la licencia de tránsito, o trae un poder autenticado",
+          "grave": true
+        },
+        {
+          "id": "simit",
+          "texto": "Consulta en el SIMIT las multas de quien vende: con multas no se puede hacer el traspaso"
+        },
+        {
+          "id": "impuestos",
+          "texto": "Pide el paz y salvo de impuestos de los últimos 5 años"
+        },
+        {
+          "id": "vigencias",
+          "texto": "SOAT y técnico-mecánica vigentes; anota hasta cuándo"
+        },
+        {
+          "id": "historia",
+          "texto": "Pide facturas de mantenimiento y pregunta por choques o reclamaciones al seguro"
+        }
+      ]
+    },
+    {
+      "titulo": "Identidad",
+      "puntos": [
+        {
+          "id": "vin",
+          "texto": "Los números de chasis, motor y serie son los de la licencia, sin lija, soldadura ni remaches raros",
+          "grave": true
+        },
+        {
+          "id": "vidrios",
+          "texto": "Las placas grabadas en vidrios y espejos coinciden, y los vidrios tienen fechas parecidas"
+        }
+      ]
+    },
+    {
+      "titulo": "Por fuera, con luz de día",
+      "puntos": [
+        {
+          "id": "pintura",
+          "texto": "El tono y el brillo son iguales en todas las latas, sin restos de pintura en cauchos"
+        },
+        {
+          "id": "luces_lata",
+          "texto": "Las separaciones entre puertas, capó y baúl son parejas"
+        },
+        {
+          "id": "estructura",
+          "texto": "Bajo el tapete del baúl y el capó no hay soldaduras, arrugas ni pintura nueva",
+          "grave": true
+        },
+        {
+          "id": "oxido",
+          "texto": "No hay óxido en estribos, guardabarros ni parte baja"
+        },
+        {
+          "id": "llantas",
+          "texto": "Las cuatro llantas se gastan parejo y tienen menos de 5 años (las cuatro cifras DOT: semana y año)"
+        }
+      ]
+    },
+    {
+      "titulo": "Motor, encendido en frío",
+      "puntos": [
+        {
+          "id": "frio",
+          "texto": "El motor está frío cuando llegas y prende al primer intento"
+        },
+        {
+          "id": "aceite",
+          "texto": "El aceite no se ve lechoso ni con grumos en la tapa",
+          "grave": true
+        },
+        {
+          "id": "refrigerante",
+          "texto": "El refrigerante está en su nivel, limpio y sin manchas de aceite",
+          "grave": true
+        },
+        {
+          "id": "fugas",
+          "texto": "No hay goteos debajo ni manguera reseca"
+        },
+        {
+          "id": "humo",
+          "texto": "No echa humo azul o blanco constante por el escape",
+          "grave": true
+        },
+        {
+          "id": "ruido",
+          "texto": "En mínima suena parejo, sin golpeteo ni vibración"
+        }
+      ]
+    },
+    {
+      "titulo": "Por dentro",
+      "puntos": [
+        {
+          "id": "testigos",
+          "texto": "Al abrir, todos los testigos del tablero prenden; con el motor encendido se apagan, incluido el de airbag",
+          "grave": true
+        },
+        {
+          "id": "km",
+          "texto": "El desgaste del timón, los pedales y la silla corresponde al kilometraje"
+        },
+        {
+          "id": "humedad",
+          "texto": "No huele a humedad ni hay barro bajo tapetes: puede ser señal de inundación",
+          "grave": true
+        },
+        {
+          "id": "electrico",
+          "texto": "Funcionan aire, vidrios, seguros, luces, pito y limpiabrisas"
+        },
+        {
+          "id": "cinturones",
+          "texto": "Los cinturones salen, traban y regresan"
+        }
+      ]
+    },
+    {
+      "titulo": "Prueba de manejo, 15 minutos",
+      "puntos": [
+        {
+          "id": "recto",
+          "texto": "Va derecho al soltar un momento el timón en una vía plana"
+        },
+        {
+          "id": "frenos",
+          "texto": "Frena derecho, sin vibrar ni chillar",
+          "grave": true
+        },
+        {
+          "id": "caja",
+          "texto": "Los cambios entran suaves, sin tirones ni ruidos"
+        },
+        {
+          "id": "clutch",
+          "texto": "El clutch no patina en subida (caja mecánica)"
+        },
+        {
+          "id": "suspension",
+          "texto": "No suena al pasar huecos ni al girar del todo"
+        },
+        {
+          "id": "temperatura",
+          "texto": "La temperatura se queda estable después de andar"
+        }
+      ]
+    },
+    {
+      "titulo": "Antes de pagar",
+      "puntos": [
+        {
+          "id": "peritaje",
+          "texto": "Haz un peritaje en un centro que elijas tú, no quien vende"
+        },
+        {
+          "id": "anticipo",
+          "texto": "No des anticipos sin un contrato firmado por las dos partes",
+          "grave": true
+        },
+        {
+          "id": "pago",
+          "texto": "Paga cuando el traspaso esté radicado, de día y en un lugar seguro"
+        }
+      ]
+    }
+  ],
+  "motos": [
+    {
+      "titulo": "Papeles, antes de ir",
+      "puntos": [
+        {
+          "id": "runt",
+          "texto": "Consulta la placa en el RUNT: que las características coincidan y que no tenga prenda, embargo ni limitación a la propiedad",
+          "grave": true
+        },
+        {
+          "id": "duenio",
+          "texto": "La cédula de quien vende coincide con la licencia de tránsito, o trae un poder autenticado",
+          "grave": true
+        },
+        {
+          "id": "simit",
+          "texto": "Consulta en el SIMIT las multas de quien vende: con multas no se puede hacer el traspaso"
+        },
+        {
+          "id": "impuestos",
+          "texto": "Pide el paz y salvo de impuestos de los últimos 5 años"
+        },
+        {
+          "id": "vigencias",
+          "texto": "SOAT y técnico-mecánica vigentes; anota hasta cuándo"
+        },
+        {
+          "id": "historia",
+          "texto": "Pide facturas de mantenimiento y pregunta por choques o reclamaciones al seguro"
+        }
+      ]
+    },
+    {
+      "titulo": "Identidad",
+      "puntos": [
+        {
+          "id": "vin",
+          "texto": "Los números de chasis y motor son los de la licencia, sin lija ni golpes",
+          "grave": true
+        },
+        {
+          "id": "modificaciones",
+          "texto": "El color, el cilindraje y los cambios hechos aparecen en la licencia"
+        }
+      ]
+    },
+    {
+      "titulo": "Chasis y estética",
+      "puntos": [
+        {
+          "id": "chasis",
+          "texto": "El chasis y el subchasis no tienen soldaduras, grietas ni pintura nueva",
+          "grave": true
+        },
+        {
+          "id": "caidas",
+          "texto": "Mira raspones en manubrio, palancas, posapiés y tapas del motor: cuentan las caídas"
+        },
+        {
+          "id": "topes",
+          "texto": "Los topes de la dirección no están doblados",
+          "grave": true
+        },
+        {
+          "id": "oxido",
+          "texto": "No hay óxido en tanque, exosto ni tornillos"
+        }
+      ]
+    },
+    {
+      "titulo": "Ruedas, frenos y suspensión",
+      "puntos": [
+        {
+          "id": "llantas",
+          "texto": "Las llantas tienen buen labrado y menos de 5 años (las cuatro cifras DOT: semana y año)"
+        },
+        {
+          "id": "rines",
+          "texto": "Los rines giran derechos, sin golpes ni radios sueltos"
+        },
+        {
+          "id": "discos",
+          "texto": "Los discos no tienen borde marcado y quedan pastillas"
+        },
+        {
+          "id": "barras",
+          "texto": "Las barras delanteras no están rayadas ni botan aceite"
+        },
+        {
+          "id": "direccion",
+          "texto": "La dirección gira de lado a lado sin trabarse ni tener juego",
+          "grave": true
+        },
+        {
+          "id": "arrastre",
+          "texto": "La cadena y los piñones no tienen dientes en punta, o la correa no está agrietada"
+        }
+      ]
+    },
+    {
+      "titulo": "Motor, encendido en frío",
+      "puntos": [
+        {
+          "id": "frio",
+          "texto": "El motor está frío cuando llegas y prende al primer intento"
+        },
+        {
+          "id": "aceite",
+          "texto": "El aceite tiene nivel y no se ve lechoso",
+          "grave": true
+        },
+        {
+          "id": "fugas",
+          "texto": "No hay goteos en el motor ni en las mangueras"
+        },
+        {
+          "id": "humo",
+          "texto": "No echa humo azul al acelerar",
+          "grave": true
+        },
+        {
+          "id": "ruido",
+          "texto": "No suena la cadenilla ni golpetea en mínima"
+        },
+        {
+          "id": "electrico",
+          "texto": "Funcionan luces, direccionales, freno, pito y tablero; la batería carga"
+        },
+        {
+          "id": "testigos",
+          "texto": "Los testigos de motor y ABS prenden y luego se apagan"
+        }
+      ]
+    },
+    {
+      "titulo": "Prueba de manejo",
+      "puntos": [
+        {
+          "id": "recto",
+          "texto": "Va derecha, sin bamboleo al soltar un poco el manubrio"
+        },
+        {
+          "id": "frenos",
+          "texto": "Frena parejo adelante y atrás",
+          "grave": true
+        },
+        {
+          "id": "caja",
+          "texto": "Entran todos los cambios y el neutro sin saltarse"
+        },
+        {
+          "id": "clutch",
+          "texto": "El clutch no patina al acelerar en cambio alto"
+        },
+        {
+          "id": "temperatura",
+          "texto": "No se recalienta después de andar"
+        }
+      ]
+    },
+    {
+      "titulo": "Antes de pagar",
+      "puntos": [
+        {
+          "id": "peritaje",
+          "texto": "Haz un peritaje en un centro que elijas tú, no quien vende"
+        },
+        {
+          "id": "anticipo",
+          "texto": "No des anticipos sin un contrato firmado por las dos partes",
+          "grave": true
+        },
+        {
+          "id": "pago",
+          "texto": "Paga cuando el traspaso esté radicado, de día y en un lugar seguro"
+        }
+      ]
+    }
+  ]
+}

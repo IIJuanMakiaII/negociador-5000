@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/arte.css">
+  <link rel="stylesheet" href="css/costos.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -32,6 +33,8 @@
     <symbol id="i-mal" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></symbol>
     <symbol id="i-mensaje" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8zM9 9.5c0 3 2.5 5.5 5.5 5.5"/></symbol>
+    <symbol id="i-comparar" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="m4 6 1.5 1.5L8 5m-4 7 1.5 1.5L8 11m-4 7 1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/></symbol>
     <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 16v4h16v-4"/></symbol>
   </svg>
   <div class="franja" aria-hidden="true"></div>
@@ -41,11 +44,13 @@
     <!-- Enlace a la portada sin ancla: el navegador vuelve a cargar la página y empieza arriba. -->
     <h1><a class="placa placa--marca" href="./" title="Volver al inicio"><span class="placa__numero">El Negociador 5000</span> <span class="placa__ciudad">Colombia</span></a></h1>
     <nav class="menu" aria-label="Secciones">
-      <a href="#t-ficha">Analizar oferta</a>
+      <a href="#t-ficha">Analizar</a>
+      <a href="#t-comparar">Comparar</a>
       <a href="#t-catalogo">Catálogo</a>
       <a href="#t-escalera">Entusiastas</a>
-      <a href="#t-calc">Cuánto puedo pagar</a>
+      <a href="#t-calc">Presupuesto</a>
       <a href="#t-historial">Historial</a>
+      <a href="revision.html">Lista de revisión</a>
     </nav>
     <fieldset class="interruptor" id="interruptor">
       <legend class="solo-lector">Tipo de vehículo</legend>
@@ -144,6 +149,43 @@
         <p class="solo-lector" id="anuncio" aria-live="polite"></p>
         <div id="resultado-cuerpo"></div>
         <p class="runt"><svg class="icono" aria-hidden="true"><use href="#i-bien"/></svg>Verifica siempre la placa en el RUNT antes de pagar.</p>
+      </section>
+
+      <section class="panel panel--tenencia" id="tenencia" aria-labelledby="t-tenencia" hidden>
+        <h2 id="t-tenencia">Cuánto cuesta tenerlo 3 años</h2>
+        <p class="nota" id="tenencia-nombre"></p>
+        <div class="tenencia">
+          <div>
+            <div id="tenencia-uso">
+              <div class="campos">
+                <div class="campo">
+                  <label for="uso-km">Recorrido al año</label>
+                  <div class="con-unidad"><input id="uso-km" inputmode="numeric" autocomplete="off" aria-describedby="uso-pista"><span aria-hidden="true">km</span></div>
+                </div>
+                <div class="campo">
+                  <label for="uso-rendimiento">Km por galón</label>
+                  <div class="con-unidad"><input id="uso-rendimiento" inputmode="numeric" autocomplete="off" aria-describedby="uso-pista"><span aria-hidden="true">km</span></div>
+                </div>
+              </div>
+              <p class="campo__pista" id="uso-pista"></p>
+            </div>
+            <div id="tenencia-costos"></div>
+          </div>
+          <div class="tenencia__curva">
+            <h3 id="t-curva">Valor según el año del modelo</h3>
+            <div class="curva" id="curva"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel--comparador" id="comparador" aria-labelledby="t-comparar">
+        <h2 id="t-comparar">Comparador de dos ofertas</h2>
+        <div class="comparar__lados">
+          <div class="campo"><label for="comparar-a">Primera oferta</label><select id="comparar-a"></select></div>
+          <div class="campo"><label for="comparar-b">Segunda oferta</label><select id="comparar-b"></select></div>
+          <div class="campo" id="comparar-uso" hidden><label for="comparar-km">Recorrido al año</label><div class="con-unidad"><input id="comparar-km" inputmode="numeric" autocomplete="off"><span aria-hidden="true">km</span></div></div>
+        </div>
+        <div id="comparacion" aria-live="polite"></div>
       </section>
 
       <section class="seccion panel--catalogo" aria-labelledby="t-catalogo">

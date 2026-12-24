@@ -11,6 +11,10 @@ export const estado = {
   datos: null,
   porModo: porModo(),
   postura: null,
+  // Uso real que escribe la persona: sirve para el costo a 3 años y para el comparador.
+  uso: { kmAnual: null, rendimiento: {} },
+  // Huellas de las dos ofertas elegidas a mano; null = las dos últimas del historial.
+  comparar: null,
   girando: false,
 };
 
