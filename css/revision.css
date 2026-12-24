@@ -26,7 +26,7 @@
 .punto__falla input:checked + span { background: var(--rojo); border-color: var(--rojo); color: var(--sobre-acento); }
 textarea { width: 100%; padding: var(--e3); background: var(--panel); color: var(--texto); border: 1px solid var(--borde-control); border-radius: var(--radio-chico); font: inherit; }
 .hoja__pie { margin-top: var(--e5); }
-@media (min-width: 900px) { .grupos { columns: 2; column-gap: var(--e6); } .grupo { break-inside: avoid; } .hoja .acciones .boton { flex: none; } }
+@media (min-width: 56.25em) { .grupos { columns: 2; column-gap: var(--e6); } .grupo { break-inside: avoid; } .hoja .acciones .boton { flex: none; } }
 
 @media print {
   :root, :root[data-modo] { color-scheme: light; --fondo: #fff; --panel: #fff; --texto: #000; --tenue: #333; --linea: #bbb; --borde-control: #000; --rojo: #000; --verde: #000; }

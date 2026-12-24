@@ -31,9 +31,10 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- Cabecera de borde a borde ---------- */
 .cabecera { background: var(--panel); border-bottom: 1px solid var(--linea); }
-.cabecera__fila, .hero, main, .pie { width: 100%; max-width: 1264px; margin-inline: auto; padding-inline: var(--e4); }
+.cabecera__fila, .hero, main, .pie { width: 100%; max-width: 79rem; margin-inline: auto; padding-inline: var(--e4); }
 .cabecera__fila { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--e2) var(--e3); padding-block: var(--e3) 0; align-items: center; }
-.menu { grid-column: 1 / -1; display: flex; gap: 0 var(--e5); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--e4)); padding-inline: var(--e4); }
+/* Si no cabe, pasa a otra línea: ninguna sección queda escondida. */
+.menu { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--e4); }
 .menu a { display: grid; align-content: center; min-height: 44px; color: var(--tenue); text-decoration: none; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; border-block: 3px solid transparent; }
 .menu a:focus-visible { outline-offset: -3px; }
 .menu a:hover { color: var(--texto); }
@@ -46,7 +47,9 @@ main { padding-bottom: var(--e6); }
 .pie { padding-block: var(--e5) var(--e6); color: var(--tenue); font-size: var(--t-xs); display: grid; gap: var(--e2); }
 .pie p { max-width: 90ch; }
 
-@media (min-width: 720px) {
+/* Celular con la letra del navegador agrandada: la placa y el interruptor van uno debajo del otro. */
+@media (max-width: 20.9375em) { .cabecera__fila { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+@media (min-width: 45em) {
   .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel--ficha, .panel--resultado, .panel--tenencia, .panel--comparador, .panel--catalogo, .panel--escalera, .panel--historial, .panel--parametros { grid-column: 1 / -1; }
   .panel--tenencia { grid-row: 2; }
@@ -55,7 +58,7 @@ main { padding-bottom: var(--e6); }
   .panel--escalera { grid-row: 5; }
   .panel--parametros { grid-row: 9; }
 }
-@media (min-width: 720px) and (max-width: 1079px) {
+@media (min-width: 45em) and (max-width: 67.4375em) {
   .panel--ficha { grid-row: 1; }
   .panel--resultado { grid-row: 2; }
   .panel--tenencia { grid-row: 3; }
@@ -66,11 +69,11 @@ main { padding-bottom: var(--e6); }
   .panel--ruleta { grid-column: 2; grid-row: 7; }
   .panel--historial { grid-column: 2; grid-row: 8; }
 }
-@media (min-width: 1080px) {
+@media (min-width: 67.5em) {
   html { scroll-padding-top: 6.5rem; }
   .cabecera { position: sticky; top: 0; z-index: 9; }
   .cabecera__fila { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--e5); padding-block: var(--e3); }
-  .menu { grid-column: 2; grid-row: 1; margin: 0; padding: 0; column-gap: 1.125rem; }
+  .menu { grid-column: 2; grid-row: 1; column-gap: 1.125rem; }
   .interruptor { grid-column: 3; }
   .panel--resultado { margin-top: 0; display: flex; flex-direction: column; }
   #resultado-cuerpo { flex: 1; }
@@ -86,7 +89,7 @@ main { padding-bottom: var(--e6); }
   .tambor > :only-child { grid-column: 1 / -1; }
 }
 
-@media (min-width: 1080px) and (max-width: 1239px) {
+@media (min-width: 67.5em) and (max-width: 77.4375em) {
   .cabecera__fila { column-gap: var(--e4); }
   .menu { column-gap: var(--e3); }
   .menu a { font-size: 0.875rem; }

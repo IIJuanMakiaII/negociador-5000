@@ -3,7 +3,7 @@
 .panel > h2 { margin-bottom: var(--e4); }
 .panel h3 { margin-block: var(--e5) var(--e2); }
 #ficha > h3 { margin-top: var(--e5); }
-@media (min-width: 720px) { .panel { padding: var(--e5); } }
+@media (min-width: 45em) { .panel { padding: var(--e5); } }
 /* Secciones para mirar, no para llenar: sin caja. */
 .seccion { min-width: 0; }
 .seccion > h2 { margin-bottom: var(--e3); }
@@ -31,7 +31,7 @@
 .interruptor span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding-inline: var(--e3); border-radius: 7px; color: var(--tenue); font-size: var(--t-xs); font-weight: 600; }
 .interruptor input:checked + span { background: var(--fuerte); color: var(--sobre-fuerte); }
 .interruptor input:focus-visible + span, .segmento input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; position: relative; z-index: 1; }
-@media (max-width: 419px) { .interruptor .icono { display: none; } .interruptor span { padding-inline: var(--e2); font-size: 0.8125rem; } .placa--marca { padding-inline: 11px; } .placa--marca .placa__numero { font-size: 1.125rem; } }
+@media (max-width: 26.1875em) { .interruptor .icono { display: none; } .interruptor span { padding-inline: var(--e2); font-size: 0.8125rem; } .placa--marca { padding-inline: 11px; } .placa--marca .placa__numero { font-size: 1.125rem; } }
 
 .aviso-ejemplo { margin-bottom: var(--e4); padding: var(--e2) var(--e3); background: var(--suave-placa); border-radius: var(--radio-chico); font-size: var(--t-xs); }
 
@@ -81,6 +81,7 @@ input[type="range"] { width: 100%; min-height: 36px; margin: 0; accent-color: va
 .segmento span { display: grid; place-items: center; text-align: center; min-height: 42px; padding: var(--e1) var(--e2); border-radius: 7px; line-height: 1.25; }
 .segmento small { font-size: inherit; }
 .segmento input:checked + span { background: var(--fuerte); color: var(--sobre-fuerte); font-weight: 600; }
+@media (max-width: 20.9375em) { .segmentos { flex-direction: column; } }
 .opciones { margin-block: var(--e4); display: grid; gap: 6px; }
 
 /* ---------- Botones ---------- */
@@ -140,7 +141,7 @@ input[type="range"] { width: 100%; min-height: 36px; margin: 0; accent-color: va
 .rango > .rango__objetivo { background: var(--suave-placa); border-color: var(--placa); }
 .rango__objetivo dt, .rango__objetivo dd:not(.rango__uso) { color: var(--verde); }
 .rango .rango__objetivo .rango__uso { color: var(--texto); }
-@media (max-width: 599px) {
+@media (max-width: 37.4375em) {
   .rango { grid-template-columns: minmax(0, 1fr); gap: var(--e2); }
   .rango > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 var(--e3); padding-inline: var(--e3); text-align: left; }
   .rango .rango__uso { grid-column: 1; grid-row: 2; }

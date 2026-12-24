@@ -3,7 +3,7 @@
 .tenencia { display: grid; gap: var(--e5) var(--e6); grid-template-columns: minmax(0, 1fr); }
 .tenencia h3 { margin-top: 0; }
 #tenencia-uso .campo__pista { margin-top: var(--e2); }
-@media (min-width: 900px) { .tenencia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (min-width: 56.25em) { .tenencia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
 .barras { display: grid; gap: var(--e3); margin-block: var(--e4); }
 .barras > div { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--e3); font-size: 0.9375rem; }
@@ -26,7 +26,7 @@
 .tabla-cifras td { min-width: 0; color: var(--texto); font-variant-numeric: tabular-nums; }
 
 .comparar__lados { display: grid; gap: var(--e4); grid-template-columns: minmax(0, 1fr); margin-bottom: var(--e4); }
-@media (min-width: 900px) { .comparar__lados { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 56.25em) { .comparar__lados { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr); } }
 .comparar__marco { max-height: none; }
 .comparar__tabla { font-size: 0.9375rem; }
 .comparar__tabla td, .comparar__tabla td:last-child { min-width: 0; color: var(--texto); text-align: right; font-variant-numeric: tabular-nums; }
@@ -37,4 +37,4 @@
 .comparar__total > * { background: var(--panel-alto); }
 .comparar__tabla .comparar__total th { color: var(--texto); font-weight: 600; }
 .comparar__total td { font-size: 1.0625rem; }
-@media (max-width: 479px) { .comparar__tabla { font-size: 0.8125rem; } .comparar__tabla th, .comparar__tabla td { padding-right: var(--e2); } .comparar__total td { font-size: 0.875rem; } }
+@media (max-width: 29.9375em) { .comparar__tabla { font-size: 0.8125rem; } .comparar__tabla th, .comparar__tabla td { padding-right: var(--e2); } .comparar__total td { font-size: 0.875rem; } }
