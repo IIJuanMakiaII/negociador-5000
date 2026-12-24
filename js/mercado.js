@@ -26,7 +26,7 @@ export function conMercado(referencias, { general, propios = null, redondeo }) {
     if (r.es_ejemplo || r.base_valor === 'anuncios') return { ...r, precios_cop: r.valores_cop };
     const { factor, anuncios, de } = factorDe(r, { general, propios });
     return {
-      ...r, factor_mercado: factor, factor_anuncios: anuncios, factor_de: de,
+      ...r, factor_mercado: factor, factor_anuncios: anuncios, factor_de: de, dudosa: propios?.dudosas?.includes(r.id) ?? false,
       precios_cop: Object.fromEntries(Object.entries(r.valores_cop).map(([anio, v]) => [anio, redondear(v * factor, redondeo)])),
     };
   });
@@ -37,6 +37,7 @@ export function validarFactores(factores, referencias) {
   const errores = [];
   for (const modo of ['carros', 'motos']) {
     const grupos = { lineas: [claveLinea, factores.minimo_linea], versiones: [(r) => r.id, factores.minimo_version] };
+    for (const id of factores[modo]?.dudosas ?? []) if (!referencias[modo].some((r) => r.id === id)) errores.push(`factores_mercado.${modo}.dudosas: "${id}" no existe`);
     for (const [grupo, [clave, minimo]] of Object.entries(grupos)) {
       const existen = new Set(referencias[modo].map(clave));
       if (!factores[modo]?.[grupo] || !(minimo > 0)) errores.push(`factores_mercado.${modo}: falta "${grupo}" o su mínimo de anuncios`);

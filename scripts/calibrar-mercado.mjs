@@ -66,6 +66,20 @@ export function factores(conRelacion, { minimoLinea = MINIMO_LINEA, minimoVersio
   return { general: dos(mediana(Object.values(lineas).map((x) => x.factor))), lineas, versiones, descartados: conRelacion.length - creibles.length };
 }
 
+/**
+ * Versiones sin anuncios propios cuyo precio calculado se sale de lo que piden por su línea en ese mismo año
+ * (al menos 5 anuncios, con 15 % de margen). Su avalúo no guarda proporción con la calle, así que el veredicto queda provisional.
+ */
+export function dudosas(anuncios, referencias, ajuste, { lineas, versiones }) {
+  const porId = new Map(referencias.map((r) => [r.id, r]));
+  const grupos = Map.groupBy(anuncios, (a) => `${claveFoto(porId.get(a.ids[0]))}|${a.anio}`);
+  return referencias.filter((r) => !versiones[r.id] && lineas[claveFoto(r)] && Object.entries(r.valores_cop).some(([anio, v]) => {
+    const precios = (grupos.get(`${claveFoto(r)}|${anio}`) ?? []).map((a) => a.precio / (1 + ajuste(a)));
+    const precio = v * lineas[claveFoto(r)].factor;
+    return precios.length >= 5 && (precio < Math.min(...precios) * 0.85 || precio > Math.max(...precios) * 1.15);
+  })).map((r) => r.id);
+}
+
 export const ajusteDe = (config, modo, fecha) => ({ anio, km }) => (km === null ? 0 : calcularAjusteKm({
   km, anio, anioActual: Number(fecha.slice(0, 4)), kmPorAnio: config[`km_esperados_por_anio_${modo.slice(0, -1)}`].valor,
   ajustePorKm: config.ajuste_por_km.valor[modo], tope: config.tope_ajuste_km.valor,
@@ -74,11 +88,13 @@ export const ajusteDe = (config, modo, fecha) => ({ anio, km }) => (km === null 
 export function calibrar({ muestra, config, referencias, modo }) {
   const linea = new Map(referencias.map((r) => [r.id, claveFoto(r)]));
   const anuncios = muestra[modo].map((a) => ({ ...a, linea: linea.get(a.ids[0]) }));
-  return factores(relaciones(anuncios, referencias, ajusteDe(config, modo, muestra.fecha)));
+  const ajuste = ajusteDe(config, modo, muestra.fecha);
+  const r = factores(relaciones(anuncios, referencias, ajuste));
+  return { ...r, dudosas: dudosas(anuncios, referencias, ajuste, r) };
 }
 
 const unaPorLinea = (o) => `{\n${Object.entries(o).map(([k, v]) => `      ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n    }`;
-const bloque = ({ lineas, versiones }) => `{\n    "lineas": ${unaPorLinea(lineas)},\n    "versiones": ${unaPorLinea(versiones)}\n  }`;
+const bloque = ({ lineas, versiones, dudosas: lista }) => `{\n    "lineas": ${unaPorLinea(lineas)},\n    "versiones": ${unaPorLinea(versiones)},\n    "dudosas": ${JSON.stringify(lista, null, 6).replace(/\n]$/, '\n    ]')}\n  }`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const datos = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');

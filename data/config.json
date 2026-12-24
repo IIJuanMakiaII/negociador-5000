@@ -97,7 +97,7 @@
   "factor_avaluo_mercado": {
     "valor": {
       "carros": 1.24,
-      "motos": 1.16
+      "motos": 1.21
     },
     "unidad": "precio pedido / avalúo ajustado por km",
     "descripcion": "Paso del avalúo oficial al precio de mercado cuando la línea no tiene suficientes anuncios. Las demás usan su propio factor (data/factores_mercado.json)",

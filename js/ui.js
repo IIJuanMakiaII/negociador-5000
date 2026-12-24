@@ -242,7 +242,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
         icono(provisional ? 'duda' : ['buena', 'justo'].includes(a.veredicto.codigo) ? 'bien' : 'alerta'),
         el('div', {},
           el('p', { class: 'veredicto__titulo' }, `${f.tituloVeredicto(a, referencia)} (${f.pct(a.veredicto.ratio)})`),
-          el('p', { class: 'veredicto__texto' }, provisional ? 'No tenemos anuncios suficientes de esta línea y el precio real puede ser muy distinto. Antes de negociar, busca tres anuncios parecidos y escribe su precio en la ficha.' : t.texto))),
+          el('p', { class: 'veredicto__texto' }, provisional ? 'No tenemos anuncios suficientes de esta versión y el precio real puede ser muy distinto. Antes de negociar, busca tres anuncios parecidos y escribe su precio en la ficha.' : t.texto))),
       medidor(a, v('umbrales_veredicto'), v('interfaz')));
     } else {
       partes.push(el('div', { class: 'veredicto' },

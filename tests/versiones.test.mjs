@@ -115,6 +115,7 @@ describe('del avalúo al precio de mercado', () => {
     const r = analizar();
     assert.match(tituloVeredicto(r, referencia), /^Provisional: /);
     assert.doesNotMatch(tituloVeredicto(r, { ...referencia, factor_anuncios: 3 }), /Provisional/);
+    assert.match(tituloVeredicto(r, { ...referencia, factor_anuncios: 3, dudosa: true }), /^Provisional: /);
     assert.doesNotMatch(tituloVeredicto(analizar({ anuncios: 60e6 }), referencia), /Provisional/);
   });
   test('valida el precio de los anuncios', () => {
@@ -213,7 +214,7 @@ describe('precio de mercado por versión y línea', () => {
     const [muestra, guardados] = [leer('muestra_mercado'), leer('factores_mercado')];
     for (const modo of ['carros', 'motos']) {
       const r = calibrar({ muestra, config, referencias: leer(modo), modo });
-      assert.deepEqual({ lineas: r.lineas, versiones: r.versiones }, guardados[modo]);
+      assert.deepEqual({ lineas: r.lineas, versiones: r.versiones, dudosas: r.dudosas }, guardados[modo]);
       assert.equal(r.general, config.factor_avaluo_mercado.valor[modo]);
     }
     assert.deepEqual(validarFactores(guardados, { carros: leer('carros'), motos: leer('motos') }), []);

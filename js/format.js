@@ -35,8 +35,8 @@ export const VEREDICTOS = {
   muy_alto: { titulo: 'Muy alto', texto: 'Está muy por encima del valor de referencia. Si no baja, busca otro.' },
 };
 
-/** Sin anuncios propios el precio sale del promedio general: el veredicto no se puede dar por firme. */
-export const esProvisional = (a, referencia) => a.mercado.origen === 'avaluo' && !referencia.factor_anuncios;
+/** Sin anuncios de la línea, o con un avalúo que no cuadra con ellos (`dudosa`): el veredicto no se puede dar por firme. */
+export const esProvisional = (a, referencia) => a.mercado.origen === 'avaluo' && (!referencia.factor_anuncios || !!referencia.dudosa);
 export const tituloVeredicto = (a, referencia) => {
   const { titulo } = VEREDICTOS[a.veredicto.codigo];
   return esProvisional(a, referencia) ? `Provisional: ${titulo[0].toLowerCase()}${titulo.slice(1)}` : titulo;

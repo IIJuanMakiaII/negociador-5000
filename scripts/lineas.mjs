@@ -5,7 +5,7 @@
 export const CARROS = [
   ['Audi', 'A3', 'hatchback', 'A3'], ['Audi', 'A4', 'sedán', 'A4', 'ALLROAD'], ['Audi', 'Q3', 'SUV', 'Q3'], ['Audi', 'Q5', 'SUV', 'Q5'],
   ['BMW', 'Serie 1', 'hatchback', '(?=1\\d\\d ?[ID])'], ['BMW', 'Serie 3', 'sedán', '(?=3\\d\\d ?(E|[ID])\\b)'], ['BMW', 'X1', 'SUV', 'X1'], ['BMW', 'X3', 'SUV', 'X3'],
-  ['Chery', 'Tiggo 2', 'SUV', 'TIGGO 2(?! 0)'],
+  ['Chery', 'Tiggo', 'SUV', 'TIGGO(?= 2[. ]0)'],
   ['Chevrolet', 'Aveo', 'sedán', 'AVEO', 'TAXI'], ['Chevrolet', 'Beat', 'hatchback', 'BEAT'], ['Chevrolet', 'Captiva', 'SUV', 'CAPTIVA'],
   ['Chevrolet', 'Cobalt', 'sedán', 'COBALT', 'TAXI'], ['Chevrolet', 'Cruze', 'sedán', 'CRUZE'], ['Chevrolet', 'D-Max', 'pickup', '(LUV )?D ?MAX', 'CHASIS'],
   ['Chevrolet', 'Equinox', 'SUV', 'EQUINOX'], ['Chevrolet', 'Joy', 'hatchback', '(ONIX )?JOY'], ['Chevrolet', 'Onix', 'hatchback', 'ONIX', 'JOY'],
