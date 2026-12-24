@@ -237,11 +237,12 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
   } else {
     if (a.veredicto) {
       const t = f.VEREDICTOS[a.veredicto.codigo];
-      partes.push(el('div', { class: 'veredicto', 'data-veredicto': a.veredicto.codigo },
-        icono(['buena', 'justo'].includes(a.veredicto.codigo) ? 'bien' : 'alerta'),
+      const provisional = f.esProvisional(a, referencia);
+      partes.push(el('div', { class: 'veredicto', 'data-veredicto': provisional ? null : a.veredicto.codigo },
+        icono(provisional ? 'duda' : ['buena', 'justo'].includes(a.veredicto.codigo) ? 'bien' : 'alerta'),
         el('div', {},
-          el('p', { class: 'veredicto__titulo' }, `${t.titulo} (${f.pct(a.veredicto.ratio)})`),
-          el('p', { class: 'veredicto__texto' }, t.texto))),
+          el('p', { class: 'veredicto__titulo' }, `${f.tituloVeredicto(a, referencia)} (${f.pct(a.veredicto.ratio)})`),
+          el('p', { class: 'veredicto__texto' }, provisional ? 'No tenemos anuncios suficientes de esta línea y el precio real puede ser muy distinto. Antes de negociar, busca tres anuncios parecidos y escribe su precio en la ficha.' : t.texto))),
       medidor(a, v('umbrales_veredicto'), v('interfaz')));
     } else {
       partes.push(el('div', { class: 'veredicto' },
@@ -253,7 +254,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
       partes.push(el('p', { class: 'aviso-linea' }, `El valor de ${a.entrada.anio} es una estimación: no hay dato para ese año y se calculó entre ${a.guia.vecinos[0]} y ${a.guia.vecinos[1]}.`));
     }
 
-    if (a.mercado.origen === 'avaluo') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado: el avalúo oficial por ${f.factor(a.mercado.factor)}, ${referencia.factor_anuncios ? `según ${referencia.factor_anuncios} anuncios reales de ${referencia.factor_de === 'version' ? 'esta versión o muy parecidas' : `${referencia.marca} ${referencia.linea}`}. ${referencia.factor_de === 'linea' ? 'No hay suficientes de esta versión, así que puede fallar más' : 'Son precios pedidos, no de cierre'}` : 'el promedio general, porque no hay suficientes anuncios de esta línea. Puede fallar bastante'}. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
+    if (a.mercado.origen === 'avaluo') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado: el avalúo oficial por ${f.factor(a.mercado.factor)}, ${referencia.factor_anuncios ? `según ${referencia.factor_anuncios} anuncios reales de ${referencia.factor_de === 'version' ? 'esta versión o muy parecidas' : `${referencia.marca} ${referencia.linea}`}. ${referencia.factor_de === 'linea' ? 'No hay suficientes de esta versión, así que puede fallar más' : 'Son precios pedidos, no de cierre'}${referencia.factor_anuncios < 5 ? '. Son muy pocos, así que puede fallar bastante' : ''}` : 'el promedio general, porque no hay suficientes anuncios de esta línea. Puede fallar bastante'}. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
 
     if (a.mercado.origen === 'muestra') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado con ${referencia.anuncios ? `${referencia.anuncios} anuncios` : 'anuncios'} de esta línea, de varios años. Es una muestra pequeña y son precios pedidos, no de cierre. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
 

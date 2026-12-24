@@ -1,6 +1,6 @@
 {
   "fecha": "2026-12-23",
-  "nota": "Precios pedidos en anuncios de carros y motos usados. VendeTuNave y CarroYa se leyeron en sus páginas de resultados; TuCarro y Mercado Libre, solo en los extractos de un buscador. Son precios de oferta, no de cierre. `ids` trae las versiones que el anuncio puede ser.",
+  "nota": "Precios pedidos en anuncios de carros y motos usados. VendeTuNave y CarroYa se leyeron en sus páginas de resultados; TuCarro y Mercado Libre, solo en los extractos de un buscador, más tres Mazda MX-5 copiados a mano de una captura de pantalla. Son precios de oferta, no de cierre. `ids` trae las versiones que el anuncio puede ser.",
   "carros": [
     {"sitio": "VendeTuNave", "ids": ["audi-a3-1.5"], "anio": 2026, "precio": 129000000, "km": 3719},
     {"sitio": "CarroYa", "ids": ["audi-a3-1.5"], "anio": 2026, "precio": 130000000, "km": 5000},
@@ -6255,6 +6255,9 @@
     {"sitio": "VendeTuNave", "ids": ["mazda-cx-9-signature-2.5"], "anio": 2024, "precio": 158000000, "km": 19000},
     {"sitio": "VendeTuNave", "ids": ["mazda-cx-9-signature-2.5"], "anio": 2024, "precio": 160000000, "km": 39000},
     {"sitio": "VendeTuNave", "ids": ["mazda-mx-5-convertible-grand-touring-lx-2.0", "mazda-mx-5-sport-prht-2.0-mt"], "anio": 2011, "precio": 78500000, "km": 77000},
+    {"sitio": "TuCarro", "ids": ["mazda-mx-5-sport-prht-2.0-mt"], "anio": 2011, "precio": 78900000, "km": 94306},
+    {"sitio": "TuCarro", "ids": ["mazda-mx-5-convertible-grand-touring-lx-2.0"], "anio": 2011, "precio": 86000000, "km": 79800},
+    {"sitio": "TuCarro", "ids": ["mazda-mx-5-convertible-grand-touring-lx-2.0"], "anio": 2011, "precio": 93900000, "km": 61424},
     {"sitio": "TuCarro", "ids": ["mazda-mx-5-sport-prht-2.0-at", "mazda-mx-5-sport-prht-2.0-mt"], "anio": 2011, "precio": 98000000, "km": 68300},
     {"sitio": "VendeTuNave", "ids": ["mercedes-benz-clase-a-a-200-1.3", "mercedes-benz-clase-a-a-180-1.3", "mercedes-benz-clase-a-a-200-progressive-1.3"], "anio": 2019, "precio": 75000000, "km": 112000},
     {"sitio": "VendeTuNave", "ids": ["mercedes-benz-clase-a-a-200-1.3", "mercedes-benz-clase-a-a-180-1.3", "mercedes-benz-clase-a-a-200-progressive-1.3"], "anio": 2019, "precio": 79900000, "km": 57000},

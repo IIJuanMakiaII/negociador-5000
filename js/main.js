@@ -413,7 +413,7 @@ function analizar(evento) {
 
   const rojas = analisis.banderas.filter((b) => b.nivel === 'roja').map((b) => `Bandera roja: ${b.titulo}.`);
   const veredicto = analisis.valorAjustado === null ? 'Sin valor de referencia para ese año.'
-    : `${analisis.veredicto ? `${f.VEREDICTOS[analisis.veredicto.codigo].titulo}. ` : ''}Valor ajustado: ${f.cop(analisis.valorAjustado)}.`;
+    : `${analisis.veredicto ? `${f.tituloVeredicto(analisis, referencia)}. ` : ''}Valor ajustado: ${f.cop(analisis.valorAjustado)}.`;
   $('anuncio').textContent = [...rojas, veredicto].join(' ');
 }
 

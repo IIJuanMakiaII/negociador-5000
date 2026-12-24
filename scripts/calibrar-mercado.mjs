@@ -9,8 +9,11 @@ import { calcularAjusteKm } from '../js/calc.js';
 import { claveFoto } from '../js/data.js';
 import { FACTOR_CREIBLE } from '../js/mercado.js';
 
-/** Con menos anuncios que estos, la versión usa el factor de su línea y la línea usa el general. */
-export const MINIMO_LINEA = 5;
+/**
+ * Con menos anuncios que estos, la versión usa el factor de su línea y la línea usa el general.
+ * Con dos anuncios el error mediano ya es menor que el del general (medido con esta misma muestra).
+ */
+export const MINIMO_LINEA = 2;
 export const MINIMO_VERSION = 3;
 /** Fuera de este rango casi siempre hay un error en el anuncio (un cero de más, la cuota inicial). El tope es alto porque el avalúo de algunas líneas viejas está muy por debajo de la calle. */
 export const RELACION_CREIBLE = FACTOR_CREIBLE;

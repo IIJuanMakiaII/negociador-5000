@@ -35,6 +35,13 @@ export const VEREDICTOS = {
   muy_alto: { titulo: 'Muy alto', texto: 'Está muy por encima del valor de referencia. Si no baja, busca otro.' },
 };
 
+/** Sin anuncios propios el precio sale del promedio general: el veredicto no se puede dar por firme. */
+export const esProvisional = (a, referencia) => a.mercado.origen === 'avaluo' && !referencia.factor_anuncios;
+export const tituloVeredicto = (a, referencia) => {
+  const { titulo } = VEREDICTOS[a.veredicto.codigo];
+  return esProvisional(a, referencia) ? `Provisional: ${titulo[0].toLowerCase()}${titulo.slice(1)}` : titulo;
+};
+
 export function construirResumen(a, referencia) {
   const lineas = [
     'EL NEGOCIADOR 5000 — COLOMBIA',
@@ -44,7 +51,7 @@ export function construirResumen(a, referencia) {
   if (a.valorAjustado === null) {
     lineas.push('Sin valor de referencia para ese año: no hay veredicto de precio.');
   } else {
-    if (a.veredicto) lineas.push(`Veredicto: ${VEREDICTOS[a.veredicto.codigo].titulo} (${pct(a.veredicto.ratio)} del valor ajustado)`);
+    if (a.veredicto) lineas.push(`Veredicto: ${tituloVeredicto(a, referencia)} (${pct(a.veredicto.ratio)} del valor ajustado)`);
     lineas.push(
       `Valor ajustado: ${cop(a.valorAjustado)}${a.guia.estimado ? ' (estimado entre años vecinos)' : ''}`,
       `Apertura: ${cop(a.negociacion.apertura)}`,

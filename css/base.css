@@ -69,8 +69,8 @@ main { padding-bottom: var(--e6); }
 @media (min-width: 1080px) {
   html { scroll-padding-top: 6.5rem; }
   .cabecera { position: sticky; top: 0; z-index: 9; }
-  .cabecera__fila { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--e6); padding-block: var(--e3); }
-  .menu { grid-column: 2; grid-row: 1; margin: 0; padding: 0; column-gap: clamp(var(--e3), 1.6vw, var(--e5)); }
+  .cabecera__fila { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--e5); padding-block: var(--e3); }
+  .menu { grid-column: 2; grid-row: 1; margin: 0; padding: 0; column-gap: 1.125rem; }
   .interruptor { grid-column: 3; }
   .panel--resultado { margin-top: 0; display: flex; flex-direction: column; }
   #resultado-cuerpo { flex: 1; }

@@ -19,7 +19,7 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parent.parent
 MODOS = ("carros", "motos")
-MINIMO = 5  # anuncios por línea para confiar en su mediana
+MINIMO = 2  # anuncios por línea para confiar en su mediana
 CREIBLE = (0.4, 7)  # fuera de este rango casi siempre es un error del anuncio
 
 

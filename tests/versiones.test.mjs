@@ -1,3 +1,4 @@
+import { tituloVeredicto } from '../js/format.js';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -104,6 +105,17 @@ describe('del avalúo al precio de mercado', () => {
     assert.equal(analizar({ anio: 2010 }).veredicto, null);
     const r = analizar({ anio: 2010, km: 240000, anuncios: 50e6 });
     assert.deepEqual([r.valorAjustado, r.veredicto.codigo, r.costos.impuestos], [50e6, 'justo', null]);
+  });
+  test('Mazda MX-5 2011: el precio queda dentro de lo que piden en los anuncios', () => {
+    const mx5 = conMercado(leer('carros'), { general: config.factor_avaluo_mercado.valor.carros, propios: leer('factores_mercado').carros, redondeo: 10000 }).filter((r) => r.linea === 'MX-5');
+    assert.equal(mx5.length, 3);
+    for (const r of mx5) assert.ok(r.precios_cop[2011] > 70e6 && r.precios_cop[2011] < 98e6, `${r.id}: ${r.precios_cop[2011]}`);
+  });
+  test('sin anuncios de la línea el veredicto es provisional; con anuncios, no', () => {
+    const r = analizar();
+    assert.match(tituloVeredicto(r, referencia), /^Provisional: /);
+    assert.doesNotMatch(tituloVeredicto(r, { ...referencia, factor_anuncios: 3 }), /Provisional/);
+    assert.doesNotMatch(tituloVeredicto(analizar({ anuncios: 60e6 }), referencia), /Provisional/);
   });
   test('valida el precio de los anuncios', () => {
     const f = { id: 'x', anio: 2020, km: 1000, precio: null };

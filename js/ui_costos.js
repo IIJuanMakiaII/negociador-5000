@@ -161,7 +161,7 @@ export function pintarComparacion(contenedor, { ofertas, resultado }) {
   const filas = [
     ['Kilometraje', ofertas.map((o) => f.km(o.analisis.entrada.km))],
     ['Precio', ofertas.map((o) => (precio(o) ? `${f.cop(precio(o))}${o.tenencia && !o.tenencia.precioEsPedido ? ' (objetivo)' : ''}` : 'Sin dato'))],
-    ['Veredicto de precio', ofertas.map((o) => f.VEREDICTOS[o.analisis.veredicto?.codigo]?.titulo ?? 'Sin veredicto')],
+    ['Veredicto de precio', ofertas.map((o) => (o.analisis.veredicto ? f.tituloVeredicto(o.analisis, o.referencia) : 'Sin veredicto'))],
     ...Object.entries(RUBROS).map(([k, nombre]) => [nombre, ofertas.map((o) => f.cop(o.tenencia?.valores[k])), null, ofertas.map((o) => o.tenencia?.valores[k])]),
     ['Costo en 3 años', ofertas.map((o) => f.cop(o.tenencia?.total)), 'comparar__total', ofertas.map((o) => o.tenencia?.total)],
     ['Lo venderías por', ofertas.map((o) => f.cop(o.tenencia?.reventa))],

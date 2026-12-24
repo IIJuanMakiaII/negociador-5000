@@ -167,9 +167,10 @@ Primero sube el proyecto a un repositorio de GitHub.
 
 El avalúo oficial es la base del impuesto, no un precio de venta, y casi siempre queda por debajo de lo que se pide en la calle. La app lo multiplica por un factor sacado de anuncios reales y muestra ese precio en el catálogo, en la lista de versiones, en el modo entusiasta y en el análisis. El impuesto se sigue calculando con el avalúo.
 
-- **De dónde salen los anuncios.** 12.675 de carros y 768 de motos, leídos el 22 y 23 de diciembre de 2026 (`data/muestra_mercado.json`): VendeTuNave y CarroYa en sus páginas de resultados; TuCarro y Mercado Libre solo en los extractos de un buscador, porque piden verificación y no se saltó.
-- **Qué factor se usa.** El de la versión si tiene 3 anuncios o más (primero los que nombran la versión; si no alcanzan, también los que no la aclaran y podrían ser ella); si no, el de su línea con 5 o más; si no, el general (`factor_avaluo_mercado`). Los calcula `node scripts/calibrar-mercado.mjs --escribir` y quedan en `data/factores_mercado.json`.
-- **Cobertura.** 151 de 154 líneas de carros y 49 de 104 de motos de más de 125 cc tienen factor de línea; algunas más lo tienen solo por versión. El resto usa el general y el resultado lo dice.
+- **De dónde salen los anuncios.** 12.678 de carros y 768 de motos, leídos el 22 y 23 de diciembre de 2026 (`data/muestra_mercado.json`): VendeTuNave y CarroYa en sus páginas de resultados; TuCarro y Mercado Libre solo en los extractos de un buscador, porque piden verificación y no se saltó. Tres Mazda MX-5 se copiaron a mano de una captura de pantalla.
+- **Qué factor se usa.** El de la versión si tiene 3 anuncios o más (primero los que nombran la versión; si no alcanzan, también los que no la aclaran y podrían ser ella); si no, el de su línea con 2 o más; si no, el general (`factor_avaluo_mercado`). Los calcula `node scripts/calibrar-mercado.mjs --escribir` y quedan en `data/factores_mercado.json`.
+- **Cobertura.** 153 de 154 líneas de carros y 73 de 104 de motos de más de 125 cc tienen factor de línea; algunas más lo tienen solo por versión. Con menos de 5 anuncios el resultado avisa que puede fallar. El resto usa el general y su veredicto sale como **provisional**, con el aviso de buscar anuncios parecidos.
+- **Por qué bastan 2 anuncios.** Antes se pedían 5, y el Mazda MX-5 de 2011 salía en $50 millones cuando lo piden entre $78 y $98. Probado con esta misma muestra, el error mediano con 2 anuncios es de 10 % en carros y 9 % en motos, contra 11 % del factor general. En los carros los errores grandes son parecidos, por eso el aviso.
 - **Qué tan bien acierta.** Calculando con una parte de los anuncios y probando con los demás, el error mediano frente al precio pedido fue de 7 % en carros y en motos, y cerca de 8 de cada 10 quedaron a menos de 15 %. Con el factor único anterior era de 11 % en carros y 16 % en motos.
 - **Qué se descartó.** Blindados, taxis, vehículos nuevos, precios incoherentes con su línea y época, y anuncios con dos años distintos.
 - **Límites.** Son precios pedidos, no de cierre, y no hay anuncios de cada versión en cada año. Unas 35 versiones de carros sin anuncios propios tienen un avalúo muy distinto al de su línea y su precio puede quedar lejos (por ejemplo, el Hyundai Elantra Supreme GLS 1.6 de 2015 sale en $111 millones). Si escribes el precio de anuncios parecidos, reemplaza al estimado.
@@ -221,7 +222,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/cruzar_precios.py
 ```
 
-Sin opciones usa `data/muestra_mercado.json`. Con `--anuncios mis_precios.csv` lee tu propia tabla: columnas `modo`, `marca`, `linea`, `anio` y `precio`; `version`, `km` y `sitio` son opcionales. Deja dos CSV en `salidas/`, que no se sube al repositorio. Es una segunda implementación, independiente de la de JavaScript, y sus pruebas exigen que las dos den lo mismo en las 200 líneas con factor propio:
+Sin opciones usa `data/muestra_mercado.json`. Con `--anuncios mis_precios.csv` lee tu propia tabla: columnas `modo`, `marca`, `linea`, `anio` y `precio`; `version`, `km` y `sitio` son opcionales. Deja dos CSV en `salidas/`, que no se sube al repositorio. Es una segunda implementación, independiente de la de JavaScript, y sus pruebas exigen que las dos den lo mismo en las 226 líneas con factor propio:
 
 ```bash
 .venv/bin/python -m unittest discover tests
