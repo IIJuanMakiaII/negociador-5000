@@ -94,7 +94,7 @@ export function pintarCatalogo(contenedor, lineas, { modo, buscarFoto, alElegir 
     el('span', { class: 'tarjeta__nombre' }, `${l.marca} ${l.linea}`),
     el('span', { class: 'tarjeta__detalle' }, `${l.tipo[0].toUpperCase()}${l.tipo.slice(1)}, ${rango(l.desde, l.hasta)}`),
     el('span', { class: 'tarjeta__versiones' }, `${l.versiones.length} ${l.versiones.length === 1 ? 'versión' : 'versiones'}`),
-    el('span', { class: 'tarjeta__precio' }, l.min === l.max ? f.millones(l.min) : `${f.millones(l.min)} a ${f.millones(l.max)}`, ...(l.esEjemplo ? [' ', sello('ejemplo')] : []))))));
+    el('span', { class: 'tarjeta__precio' }, ...(l.min === l.max ? [f.millones(l.min)] : [el('span', {}, `Desde ${f.millones(l.min)} `, el('small', {}, `modelo ${l.anioMin}`)), el('span', {}, `Hasta ${f.millones(l.max)} `, el('small', {}, `modelo ${l.anioMax}`))]), ...(l.esEjemplo ? [' ', sello('ejemplo')] : []))))));
 }
 
 /** Botones de una sola selección. Usa radios para que funcionen con teclado y lector de pantalla. */

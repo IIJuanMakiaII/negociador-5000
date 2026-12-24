@@ -9,12 +9,14 @@ export function agruparLineas(referencias) {
   const lineas = new Map();
   for (const r of referencias) {
     const clave = claveFoto(r);
-    const l = lineas.get(clave) ?? { clave, marca: r.marca, linea: r.linea, tipo: r.tipo, versiones: [], anios: [], min: Infinity, max: 0, esEjemplo: false };
-    const valores = Object.values(r.precios_cop ?? r.valores_cop).filter((v) => v > 0);
+    const l = lineas.get(clave) ?? { clave, marca: r.marca, linea: r.linea, tipo: r.tipo, versiones: [], anios: [], min: Infinity, max: 0, anioMin: null, anioMax: null, esEjemplo: false };
+    const valores = Object.entries(r.precios_cop ?? r.valores_cop).filter(([, v]) => v > 0);
     l.versiones.push(r);
     l.anios.push(...Object.keys(r.valores_cop).map(Number));
-    l.min = Math.min(l.min, ...valores);
-    l.max = Math.max(l.max, ...valores);
+    for (const [anio, v] of valores) {
+      if (v < l.min) [l.min, l.anioMin] = [v, Number(anio)];
+      if (v > l.max) [l.max, l.anioMax] = [v, Number(anio)];
+    }
     l.esEjemplo ||= r.es_ejemplo;
     lineas.set(clave, l);
   }

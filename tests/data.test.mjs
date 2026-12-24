@@ -82,7 +82,7 @@ describe('catálogo', () => {
   const claves = (f) => filtrarLineas(lineas, f).map((l) => l.clave);
   test('agrupa versiones y calcula rangos sin contar valores en 0', () => {
     const m = lineas.find((l) => l.clave === 'Mazda|3');
-    assert.deepEqual([m.versiones.length, m.desde, m.hasta, m.min, m.max], [2, 2015, 2022, 50e6, 110e6]);
+    assert.deepEqual([m.versiones.length, m.desde, m.hasta, m.min, m.anioMin, m.max, m.anioMax], [2, 2015, 2022, 50e6, 2015, 110e6, 2022]);
     assert.equal(lineas.find((l) => l.clave === 'BMW|X1').min, 70e6);
   });
   test('busca sin tildes, por varias palabras y por versión', () => {

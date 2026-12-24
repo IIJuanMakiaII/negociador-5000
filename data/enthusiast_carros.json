@@ -8,13 +8,13 @@
         "por_que": "Liviano, simple y con una comunidad enorme que lo restaura y lo modifica."
       },
       {
-        "id": "chevrolet-spark-life-ls-1.0",
+        "id": "chevrolet-spark-life-lujo-1.0-mt",
         "anio": 2015,
         "por_que": "Pequeño y ágil: buena escuela para sacarle jugo a un motor chico."
       },
       {
         "id": "chevrolet-aveo-sd-1.6-at",
-        "anio": 2009,
+        "anio": 2008,
         "por_que": "Mecánica conocida por todos los talleres del país."
       },
       {
@@ -121,11 +121,6 @@
         "id": "seat-ibiza-style-1.6-at",
         "anio": 2022,
         "por_que": "Pisada firme y aspecto deportivo."
-      },
-      {
-        "id": "skoda-octavia-style-1.4",
-        "anio": 2018,
-        "por_que": "Turbo, baúl enorme y perfil bajo."
       }
     ]
   },
@@ -159,8 +154,13 @@
       },
       {
         "id": "mini-cooper-s-2.0",
-        "anio": 2020,
+        "anio": 2019,
         "por_que": "Se maneja como un kart."
+      },
+      {
+        "id": "skoda-octavia-style-1.4",
+        "anio": 2018,
+        "por_que": "Turbo, baúl enorme y perfil bajo."
       }
     ]
   },
@@ -238,8 +238,8 @@
         "por_que": "El 4x4 más fácil de modificar."
       },
       {
-        "id": "porsche-macan-lux-2.0-at",
-        "anio": 2019,
+        "id": "porsche-macan-s-diesel-3.0-at",
+        "anio": 2018,
         "por_que": "Una SUV que se maneja como deportivo."
       },
       {

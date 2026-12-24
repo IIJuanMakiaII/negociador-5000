@@ -241,7 +241,9 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
 
   const guia = obtenerValorGuia(referencia.valores_cop, entrada.anio);
   const esEjemplo = referencia.es_ejemplo === true;
-  const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, deAnuncios: referencia.base_valor === 'anuncios', factor: referencia.factor_mercado ?? v('factor_avaluo_mercado')[modo] });
+  // El precio de cada año ya trae su corrección, así que el factor que se muestra es el de ese año.
+  const factorDelAnio = referencia.factor_mercado && guia.valor ? obtenerValorGuia(referencia.precios_cop, entrada.anio).valor / guia.valor : null;
+  const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, deAnuncios: referencia.base_valor === 'anuncios', factor: factorDelAnio ?? v('factor_avaluo_mercado')[modo] });
   const banderas = evaluarBanderas(entrada.papeles);
   const costos = {
     soat: calcularSoat({ modo, tipo: referencia.tipo, cc, edad, tarifas: v('costo_soat') }),
