@@ -1,6 +1,7 @@
 // Carga y validación de los JSON. Los validadores son puros y los reutiliza scripts/validate-data.mjs.
 
 import { conMercado } from './mercado.js';
+import { validarComparables } from './comparables.js';
 
 export const TIPOS = {
   carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup', 'deportivo'],
@@ -150,6 +151,19 @@ export function validarFotos(fotos) {
   return errores;
 }
 
+/**
+ * Foto de un anuncio de CarroYa de la misma línea: del mismo año o, si no hay, del más cercano.
+ * Se carga desde CarroYa, no se copia. Devuelve undefined si no hay ninguna.
+ */
+export function fotoDeAnuncio(fotos, modo, clave, anio = null) {
+  const suyas = fotos?.[modo]?.[clave];
+  if (!suyas) return undefined;
+  const anios = Object.keys(suyas).map(Number);
+  const cual = suyas[anio] ? Number(anio) : anios.reduce((a, b) => (Math.abs(b - (anio ?? Infinity)) < Math.abs(a - (anio ?? Infinity)) || (!anio && b > a) ? b : a));
+  const id = suyas[cual];
+  return { url: `${fotos.base}${id.split('_')[0]}/${id}_l.jpg`, anio: cual, externa: true };
+}
+
 export const hayEjemplos = (referencias) => referencias.some((r) => r.es_ejemplo === true);
 
 /** Descarta opciones de entusiasta cuyo vehículo ya no existe o ya no cabe en el presupuesto, para que la app no se rompa ni engañe. */
@@ -184,13 +198,16 @@ export async function cargarDatos(anioActual) {
   if (errores.length) throw new Error(`Los datos tienen errores. ${errores.slice(0, 3).join('. ')}.`);
   // Sin factores propios, o con alguno dañado, la app sigue con el factor general, que es menos exacto.
   const factores = await leer('factores_mercado').catch(() => null);
+  // Igual con los anuncios: sin ellos, los precios vuelven a ser la estimación por avalúo.
+  const [anuncios, fotosAnuncios] = await Promise.all(['comparables', 'fotos_anuncios'].map((n) => leer(n).catch(() => null)));
+  const comparables = validarComparables(anuncios).length ? null : anuncios;
   const [refCarros, refMotos] = [['carros', carros], ['motos', motos]].map(([modo, lista]) => conMercado(lista, {
-    general: config.factor_avaluo_mercado.valor[modo], propios: factores?.[modo], redondeo: config.redondeo_cop.valor,
+    general: config.factor_avaluo_mercado.valor[modo], propios: factores?.[modo], comparables: comparables?.[modo], redondeo: config.redondeo_cop.valor,
   }));
   // Las fotos son un adorno: si faltan o están dañadas, la app sigue con los dibujos.
   const fotos = await leer('fotos').catch(() => null);
   return {
-    config,
+    config, comparables, fotosAnuncios,
     fotos: validarFotos(fotos).length ? { portada: {}, carros: {}, motos: {} } : fotos,
     referencias: { carros: refCarros, motos: refMotos },
     entusiastas: { carros: limpiarEntusiastas(entCarros, refCarros), motos: limpiarEntusiastas(entMotos, refMotos) },

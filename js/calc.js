@@ -1,6 +1,8 @@
 // Lógica de negocio: SOLO funciones puras. Sin DOM, sin fecha del sistema, sin storage.
 // Los parámetros (umbrales, tasas, costos) llegan siempre como argumentos desde config.json.
 
+import { diferenciaConMediana, escalar, factoresDeOferta } from './comparables.js';
+
 export const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 
 export function redondear(valor, multiplo) {
@@ -244,6 +246,8 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
   // El precio de cada año ya trae su corrección, así que el factor que se muestra es el de ese año.
   const factorDelAnio = referencia.factor_mercado && guia.valor ? obtenerValorGuia(referencia.precios_cop, entrada.anio).valor / guia.valor : null;
   const mercado = calcularMercado({ avaluo: guia.valor, anuncios: entrada.anuncios, esEjemplo, deAnuncios: referencia.base_valor === 'anuncios', factor: factorDelAnio ?? v('factor_avaluo_mercado')[modo] });
+  const comparable = esPositivo(entrada.anuncios) ? null : referencia.comparables?.[entrada.anio] ?? null;
+  if (comparable) Object.assign(mercado, { valor: referencia.precios_cop[entrada.anio], origen: 'comparables', factor: null });
   const banderas = evaluarBanderas(entrada.papeles);
   const costos = {
     soat: calcularSoat({ modo, tipo: referencia.tipo, cc, edad, tarifas: v('costo_soat') }),
@@ -269,7 +273,9 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
   const ajusteColorPct = v('ajuste_por_color')[entrada.color] ?? 0;
   const valorAjustado = calcularValorAjustado({ valorGuia: mercado.valor, ajusteKmPct: ajusteKm.pct, ajusteColorPct, redondeo });
   const veredicto = calcularVeredicto(entrada.precio, valorAjustado, v('umbrales_veredicto'));
-  const negociacion = calcularNegociacion({ valorAjustado, descuentos: pendientes.total, factores: v('negociacion'), redondeo });
+  // Con anuncios, el rango sale de lo que piden de verdad; sin ellos, de los porcentajes de config.json.
+  const comparables = comparable && { ...escalar(comparable, 1 + ajusteKm.pct + ajusteColorPct, redondeo), mediana: valorAjustado, diferencia: diferenciaConMediana(entrada.precio, valorAjustado) };
+  const negociacion = calcularNegociacion({ valorAjustado, descuentos: pendientes.total, factores: comparables ? factoresDeOferta(comparables, entrada.precio) : v('negociacion'), redondeo });
   const traspaso = calcularTraspaso({ precio: negociacion.objetivo, pct: v('costo_traspaso_pct'), fijo: v('costo_traspaso_fijo')[modo], redondeo });
   const items = [
     { nombre: 'Precio objetivo', valor: negociacion.objetivo },
@@ -278,7 +284,7 @@ export function analizarOferta({ entrada, referencia, modo, config, anioActual }
     { nombre: 'Peritaje sugerido', valor: costos.peritaje },
   ];
   return {
-    ...base, ajusteKm, ajusteColorPct, valorAjustado, veredicto, negociacion,
+    ...base, ajusteKm, ajusteColorPct, valorAjustado, veredicto, negociacion, comparables,
     costoTotal: { items, total: items.reduce((s, i) => s + i.valor, 0) },
   };
 }

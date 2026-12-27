@@ -1,0 +1,27 @@
+/* Campo para pegar un anuncio y panel de anuncios parecidos. */
+.pegar { display: grid; gap: var(--e2); justify-items: start; margin-bottom: var(--e5); padding-bottom: var(--e5); border-bottom: 1px solid var(--linea); }
+.pegar label { font-size: var(--t-xs); font-weight: 600; }
+.pegar textarea { width: 100%; min-height: 4.5rem; padding: var(--e3); font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde-control); border-radius: var(--radio-chico); resize: vertical; }
+.pegar p { margin: 0; }
+.pegar__estado:empty, #pegar-resultado:empty { display: none; }
+.pegar__estado { font-weight: 600; }
+#pegar-resultado { width: 100%; }
+
+.comparables { margin-block: var(--e5); }
+.comparables h4 { margin: var(--e4) 0 var(--e2); font-size: var(--t-s); }
+.comparables__argumentos ul { margin: 0; padding-left: 1.2em; list-style: disc; display: grid; gap: var(--e1); }
+.comparables__foto { margin: var(--e4) 0 0; max-width: 22rem; }
+.comparables__foto .foto { width: 100%; border-radius: var(--radio-chico); }
+
+.recta { position: relative; height: 3.5rem; margin: var(--e4) 0 var(--e2); }
+.recta > span { position: absolute; }
+.recta__todo { left: var(--min); right: calc(100% - var(--max)); bottom: 0.7rem; height: 2px; background: var(--borde-control); }
+.recta__caja { left: var(--p25); right: calc(100% - var(--p75)); bottom: 0.2rem; height: 1.1rem; background: var(--r-justo); border-radius: 4px; }
+.recta__mediana { left: var(--mediana); bottom: 0; width: 3px; height: 1.5rem; margin-left: -1.5px; background: var(--fuerte); }
+.recta__pide { left: clamp(1.6rem, var(--pide), calc(100% - 1.6rem)); bottom: 1.75rem; transform: translateX(-50%); padding: 2px var(--e2); font-size: var(--t-xs); font-weight: 700; color: var(--placa-tinta); background: var(--placa); border-radius: 4px; }
+.recta__pide::after { content: ''; position: absolute; top: 100%; left: 50%; width: 2px; height: 0.6rem; margin-left: -1px; background: var(--fuerte); }
+
+.cinco { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--e3); margin: 0; }
+.cinco dt { font-size: var(--t-xs); color: var(--tenue); }
+.cinco dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cinco__centro dd { font-weight: 700; }

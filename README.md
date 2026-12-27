@@ -11,7 +11,7 @@ También trae un catálogo con fotos, buscador y filtros (más de 150 líneas de
 
 Es una página estática: HTML, CSS y JavaScript sin frameworks, sin paso de build y sin dependencias.
 
-> **Los precios de carros y de motos con más de 125 cc son el avalúo oficial del Ministerio de Transporte**, no un precio de mercado: la app lo avisa y estima cuánto se paga en realidad (ver "Precio de mercado"). Las motos de 125 cc o menos no pagan impuesto vehicular y no salen en esa tabla, así que su valor sale de **precios pedidos en anuncios reales** (ver "Motos de 125 cc o menos").
+> **El precio de cada versión es la mediana de lo que piden en anuncios parecidos** (ver "Anuncios comparables"). Donde no hay suficientes, es una estimación a partir del avalúo oficial del Ministerio de Transporte (ver "Precio de mercado estimado"). El impuesto siempre se calcula con el avalúo. Las motos de 125 cc o menos no pagan impuesto vehicular y no salen en esa tabla, así que su valor sale de **precios pedidos en anuncios reales** (ver "Motos de 125 cc o menos").
 
 ## Cómo correrlo
 
@@ -109,7 +109,8 @@ Las fotos están en `img/` y sus créditos en `data/fotos.json`. Hay una por **l
 - Vienen de [Wikimedia Commons](https://commons.wikimedia.org/), [Unsplash](https://unsplash.com/) y [Pexels](https://www.pexels.com/), siempre con licencia libre (CC0, CC BY, CC BY-SA, dominio público, Unsplash License o Pexels License). Usar una foto sin verificar su licencia es un riesgo real aunque el proyecto sea personal y sin fines de lucro: los derechos de autor protegen la foto igual. Casi todas exigen **nombrar al autor**: no borres los créditos que muestra la app.
 - Las recorté y reduje a 640 px. Las que son CC BY-SA conservan esa misma licencia.
 - Para agregar o cambiar una, guarda el JPG en `img/`, escribe su entrada y corre `npm run validate`, que revisa que el archivo exista y dice qué líneas no tienen foto. No uses fotos de Google, concesionarios o portales de usados: tienen derechos de autor.
-- Si una línea no tiene foto, la app muestra un dibujo y dice "Sin foto".
+- Si una línea no tiene foto propia, la app muestra la de un anuncio de CarroYa de esa línea, del mismo año o del más cercano (`data/fotos_anuncios.json`). El panel de anuncios también muestra una. **No tienen licencia libre**: son de quien publicó el anuncio, pueden mostrar placas, se cargan desde el servidor de CarroYa y dejarán de verse cuando la borre. Para quitarlas basta borrar ese archivo.
+- Si tampoco hay, o no carga, sale un dibujo y dice "Sin foto".
 
 ## Cómo editar los parámetros
 
@@ -163,7 +164,23 @@ Primero sube el proyecto a un repositorio de GitHub.
 
 **GitHub Pages:** en el repositorio abre *Settings → Pages*, elige *Deploy from a branch*, la rama `main` y la carpeta `/ (root)`. Las rutas son relativas, así que funciona en `usuario.github.io/repositorio/`.
 
+## Anuncios comparables
+
+`data/comparables.json` resume 42.020 anuncios de Mercado Libre y CarroYa (38.064 de carros y 3.956 de motos) por línea, versión y año: cuántos hay, mínimo, P25, mediana, P75 y máximo. No trae enlaces, títulos, vendedores ni placas.
+
+- **Origen.** Son 52.285 registros que el autor del proyecto recogió con sus propios programas en diciembre de 2026. Esos programas y los archivos crudos no están en el repositorio: tienen nombres de vendedores y placas. Mercado Libre pide verificación contra robots y sus condiciones, o las de CarroYa, pueden no permitir este uso; quien publique la página debe revisarlo.
+- **Cómo se arma.** `npm run ingerir` lee `scraper/negociador5000_vehiculos.json`, reconoce marca, línea y versión en el texto y escribe el resumen. Descarta y cuenta: línea no reconocida (6.214), nuevos de 0 km (2.492), repetidos (857), taxis, blindados y dañados (392), sin año creíble (175), precio lejos de su línea (132) y precio absurdo (3). En las líneas que también son taxi quita los amarillos y los que piden más de 1,6 veces lo esperado, porque incluyen el cupo.
+- **Cuáles son parecidos.** Los del mismo año; si hay menos de 8, también los de 1 y luego 2 años de diferencia, con el precio llevado al año buscado. El kilometraje no descarta anuncios: corrige el precio. Con menos de 5 no hay estadística.
+- **Versión o línea.** Primero los anuncios de la versión. Si no alcanzan, los de toda la línea, salvo que la estimación por avalúo se aleje más de 20 % de ellos: un GTI no cuesta lo mismo que el Golf del medio. El panel dice cuál se usó. Los años sin anuncios se corrigen lo mismo que el año con anuncios más cercano.
+- **Cobertura.** 747 versiones de carros y 93 de motos tienen mediana propia en algún año; 232 y 55 no tienen ninguna y siguen con la estimación. Hay 107 líneas fuera del catálogo que se pueden analizar pegando el anuncio, sin impuesto ni costo total.
+- **Negociación.** Se abre en el P25 (nunca por debajo de 80 % del techo), el objetivo es el punto medio y el techo es la mediana, o lo que piden si es menos, menos los papeles pendientes.
+- **Qué tan bien acierta.** Dejando por fuera una quinta parte de los anuncios cada vez, el error mediano frente al precio pedido baja de 6,9 % a 6,3 % en carros y de 6,3 % a 5,9 % en motos; quedan a menos de 15 % el 85 % y el 86 %. Contra 53 valores de Fasecolda baja de 5,7 % a 4,7 %, aunque quedan a menos de 10 % 38 casos y antes eran 41.
+- **Límites.** Son precios pedidos, no de cierre. La cifra de la prueba anterior no es del todo independiente: la estimación vieja usó anuncios de los mismos portales. CarroYa no siempre dice la versión, y un anuncio puede contar para varias con el mismo nombre.
+
 ## Precio de mercado estimado
+
+Se usa donde no hay anuncios comparables suficientes.
+
 
 El avalúo oficial es la base del impuesto, no un precio de venta, y casi siempre queda por debajo de lo que se pide en la calle. La app lo multiplica por un factor sacado de anuncios reales y muestra ese precio en el catálogo, en la lista de versiones, en el modo entusiasta y en el análisis. El impuesto se sigue calculando con el avalúo.
 
@@ -258,11 +275,15 @@ js/catalogo.js      Agrupa y filtra el catálogo, en funciones puras
 js/arte.js          Dibujos de respaldo para las líneas sin foto
 js/ui.js            Pinta los paneles
 js/main.js          Arranque y eventos
+js/comparables.js   Estadística de anuncios, oferta y argumentos, en funciones puras
+js/reconocer.js     Reconoce marca, línea, año, km y precio en el texto de un anuncio
+js/ui_comparables.js  Pinta el panel de anuncios parecidos
 js/state.js         Estado de cada modo
 js/format.js        Formato de pesos, km, porcentajes y textos del resumen y del informe
 scripts/lineas.mjs            Catálogo de líneas y patrones para leer las tablas oficiales
 scripts/cruzar-versiones.mjs  Cruza avalúo y matrículas y arma data/{carros,motos}.json
 scripts/calibrar-mercado.mjs  Calcula los factores de avalúo a precio de mercado
+scripts/ingerir-anuncios.mjs  Limpia los anuncios crudos y arma data/comparables.json
 scripts/cruzar_precios.py     Cruza precios publicados con la guía usando Pandas
 scripts/precios-anuncios.mjs  Pone precio a las motos de 125 cc o menos con anuncios
 js/storage.js       Historial en localStorage
@@ -298,7 +319,8 @@ tests/              Pruebas con node:test y unittest
 - **Híbridos y su año de llegada.** La tabla oficial trae valores para híbridos desde 2003 aunque el modelo no existiera. Los limité a un piso por línea (en general 2019, con excepciones como el Ford Fusion Hybrid desde 2013 o el Jeep Wrangler 4xe desde 2021): es un criterio propio basado en cuándo se lanzó cada híbrido, no una fecha de importación verificada en Colombia. Sus matrículas solo se muestran si el nombre dice que es híbrido, porque los registros no traen el combustible.
 - **Cilindraje de motos.** Cuando la misma moto aparece con dos cilindrajes casi iguales (por ejemplo 149 y 150 cc por redondeo), se deja una sola referencia; si el motor realmente cambió, queda como versión aparte.
 - **Fotos ilustrativas.** La foto es de la línea, a veces de otro mercado: el año, la versión, el color o el nombre comercial pueden variar (por ejemplo, Dacia en vez de Renault). Algunas son de un modelo hermano: Benelli TNT 135 (TNT 125), Bajaj Platina 100 (Platina 110), Hero Eco Deluxe (HF 100), Yamaha Crypton (T110C), Yamaha SZ-RR (SZ X), Honda CB Hornet 160R (CB160F) y KTM 390 Adventure (versión R de 2027).
-- **Líneas sin foto.** De los 154 carros solo el Chery Tiggo no tiene: la que había era de un Tiggo 3x. En 17 motos no encontré una con licencia libre que mostrara bien ese modelo; preferí dejar el dibujo antes que poner la foto de otra moto. `npm run validate` las lista.
+- **Pegar un anuncio.** El texto se lee en el navegador y no se envía. De un enlace solo se saca el nombre, porque la app no abre la página. Lo que no reconoce lo deja vacío: no adivina.
+- **Líneas sin foto con licencia.** De los 154 carros solo el Chery Tiggo no tiene: la que había era de un Tiggo 3x. En 17 motos no encontré una con licencia libre que mostrara bien ese modelo; ahí sale la foto de un anuncio de CarroYa o, si no hay, el dibujo. `npm run validate` las lista.
 - **Más fotos del modelo.** Todas las líneas tienen un botón que abre Google Imágenes en otra pestaña con la marca y la línea ya escritas. La app no copia ni previsualiza esas fotos, porque son de sus autores. Google solo recibe esa búsqueda si alguien toca el botón; no se envían el precio, los kilómetros ni la ciudad.
 - **Matrículas.** "Matrículas con ese nombre" suma Risaralda y Boyacá, no todo el país, y no separa caja ni combustible. Sirve para ver qué versiones son comunes, no como cifra de ventas.
 - **Años de cada versión.** Si las matrículas nombran la versión, uso sus años. Si no, uso los del motor o los de la línea, que son menos precisos: algunos rangos quedan más amplios que la realidad, como los de ciertas Toyota Hilux 2.4.
@@ -311,7 +333,7 @@ tests/              Pruebas con node:test y unittest
 - **Lo que no se copió de la imagen.** La campana y el avatar, porque la app no tiene cuentas ni notificaciones, y los estados de papeles ya aprobados, porque nadie los ha verificado.
 - **Regla de precio.** Cinco tramos del mismo ancho para que los nombres quepan en un celular; los porcentajes de abajo son los cortes de `config.json` y el globo se ubica en proporción dentro de su tramo.
 - **Descargar informe.** Crea un archivo de texto en el navegador, sin enviar nada.
-- **Tipografías.** Inter para todo y Barlow Condensed solo para la placa del nombre. Se piden a Google Fonts sin bloquear la página; es la única conexión externa. Si falla, quedan las del sistema.
+- **Tipografías.** Inter para todo y Barlow Condensed solo para la placa del nombre. Se piden a Google Fonts sin bloquear la página; junto con las fotos de anuncios de CarroYa, son las únicas conexiones externas. Si falla, quedan las del sistema.
 - **Placa amarilla.** Es la seña de la página y también el enlace al inicio: al tocarla se recarga la página, se vacía la ficha y el historial se conserva. El amarillo se reserva para el nombre, el precio pedido, el objetivo y la acción principal; azul y magenta marcan lo seleccionado en carros y en motos.
 - **Sin conexión.** La app funciona sin internet desde un servidor local. La versión publicada necesita conexión para abrirse, porque no tiene *service worker*.
 

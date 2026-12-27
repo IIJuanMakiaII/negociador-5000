@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/arte.css">
   <link rel="stylesheet" href="css/costos.css">
+  <link rel="stylesheet" href="css/comparables.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -86,6 +87,14 @@
       <section class="panel panel--ficha" aria-labelledby="t-ficha">
         <h2 id="t-ficha">Ficha del vehículo</h2>
         <form id="ficha" novalidate>
+          <div class="pegar">
+            <label for="pegar">Pega el anuncio <span class="opcional">(opcional)</span></label>
+            <textarea id="pegar" rows="2" autocomplete="off" aria-describedby="pegar-pista" placeholder="Mazda 3 2018 Grand Touring, 72.000 km, $64.900.000"></textarea>
+            <p class="campo__pista" id="pegar-pista">El texto o el enlace. Lo leemos aquí mismo, sin enviarlo ni abrir la página. De un enlace solo se saca el nombre.</p>
+            <button class="boton" type="button" id="pegar-boton">Leer anuncio</button>
+            <p class="pegar__estado" id="pegar-estado" role="status"></p>
+            <div id="pegar-resultado"></div>
+          </div>
           <div class="campos">
             <div class="vista campo--ancho" id="vista" hidden></div>
             <div class="campo">
@@ -136,7 +145,7 @@
               <div class="con-unidad"><span aria-hidden="true">$</span><input id="anuncios" name="anuncios" inputmode="numeric" autocomplete="off" aria-describedby="pista-anuncios error-anuncios"></div>
               <p class="campo__error" id="error-anuncios"></p>
             </div>
-            <p class="campo__pista campo--ancho" id="pista-anuncios">Busca tres o más anuncios de la misma versión y año y escribe el precio del medio. Si lo dejas vacío, lo estimamos con el avalúo oficial y miles de anuncios reales de diciembre de 2026.</p>
+            <p class="campo__pista campo--ancho" id="pista-anuncios">Busca tres o más anuncios de la misma versión y año y escribe el precio del medio. Si lo dejas vacío, usamos los anuncios de Mercado Libre y CarroYa de diciembre de 2026.</p>
           </div>
           <h3>Estado de papeles</h3>
           <div class="papeles" id="papeles"></div>

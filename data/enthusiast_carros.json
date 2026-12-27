@@ -4,11 +4,11 @@
     "opciones": [
       {
         "id": "renault-twingo-access-1.1-mt",
-        "anio": 2011,
+        "anio": 2010,
         "por_que": "Liviano, simple y con una comunidad enorme que lo restaura y lo modifica."
       },
       {
-        "id": "chevrolet-aveo-sd-1.6-at",
+        "id": "chevrolet-aveo-gti-1.6-mt",
         "anio": 2007,
         "por_que": "Mecánica conocida por todos los talleres del país."
       },
@@ -54,7 +54,7 @@
       },
       {
         "id": "chevrolet-sonic-lt-1.6-at",
-        "anio": 2018,
+        "anio": 2017,
         "por_que": "Compacto con buena posición de manejo."
       },
       {
@@ -104,12 +104,12 @@
       },
       {
         "id": "mazda-3-sedan-prime-2.0-mt",
-        "anio": 2018,
+        "anio": 2017,
         "por_que": "El sedán que puso el buen manejo al alcance de más gente."
       },
       {
         "id": "renault-duster-dynamique-2.0-4x4-mt",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "Tracción 4x4 de verdad para salir del pavimento."
       },
       {
@@ -134,7 +134,7 @@
       },
       {
         "id": "honda-civic-exl-2.0-at",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "Motor que gira alto y repuestos en todas partes."
       },
       {

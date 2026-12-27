@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { conMercado, validarFactores } from '../js/mercado.js';
+import { validarComparables } from '../js/comparables.js';
 import { claveFoto, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,6 +27,8 @@ if (config) errores.push(...validarConfig(config));
 
 const resumen = [];
 const factores = await leer('factores_mercado');
+const comparables = await leer('comparables');
+if (comparables) errores.push(...validarComparables(comparables));
 const listas = {};
 const fotos = await leer('fotos');
 if (fotos) {
@@ -40,8 +43,10 @@ for (const modo of ['carros', 'motos']) {
   if (referencias) errores.push(...validarReferencias(referencias, modo, anioActual));
   if (Array.isArray(referencias)) listas[modo] = referencias;
   if (Array.isArray(referencias) && entusiastas && config && factores) {
-    const conPrecio = conMercado(referencias, { general: config.factor_avaluo_mercado?.valor?.[modo], propios: factores[modo], redondeo: config.redondeo_cop?.valor });
+    const conPrecio = conMercado(referencias, { general: config.factor_avaluo_mercado?.valor?.[modo], propios: factores[modo], comparables: comparables?.[modo], redondeo: config.redondeo_cop?.valor });
     errores.push(...validarEntusiastas(entusiastas, conPrecio, modo));
+    const con = (de) => conPrecio.filter((r) => Object.values(r.comparables ?? {}).some((e) => e.de === de)).length;
+    resumen.push(`${modo}: ${con('version')} versiones con mediana de sus anuncios, ${conPrecio.filter((r) => !r.comparables).length} sin ninguna, solo con estimación`);
   }
   if (Array.isArray(referencias)) {
     const ejemplos = referencias.filter((r) => r?.es_ejemplo === true).length;

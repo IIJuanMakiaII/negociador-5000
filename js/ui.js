@@ -41,7 +41,7 @@ const lista = (filas) => el('dl', { class: 'lista' }, filas.filter(Boolean).map(
 
 /* ---------- Fotos ---------- */
 
-const rutaFoto = (f) => `img/${f.archivo}`;
+const rutaFoto = (f) => f.url ?? `img/${f.archivo}`;
 
 /** Foto real de la línea. Si no hay o no carga, muestra la silueta y lo dice. */
 export function foto(datos, { nombre, tipo, modo, inmediata = false }) {
@@ -52,13 +52,13 @@ export function foto(datos, { nombre, tipo, modo, inmediata = false }) {
   };
   if (!datos) { respaldo(); return marco; }
   marco.append(el('img', {
-    src: rutaFoto(datos), alt: nombre, width: 640, height: 427, decoding: 'async', loading: inmediata ? null : 'lazy',
+    src: rutaFoto(datos), alt: nombre, width: 640, height: 427, decoding: 'async', referrerpolicy: datos.externa ? 'no-referrer' : null, loading: inmediata ? null : 'lazy',
     style: datos.foco ? { 'object-position': datos.foco } : {}, onerror: respaldo,
   }));
   return marco;
 }
 
-const credito = (d) => ['Foto: ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.autor), `, ${d.licencia}`];
+const credito = (d) => (d.externa ? [`Foto de un anuncio de CarroYa, modelo ${d.anio}. Es otro vehículo de la misma línea`] : ['Foto: ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.autor), `, ${d.licencia}`]);
 
 export function pintarVista(contenedor, { datos, referencia, modo }) {
   contenedor.hidden = !referencia;
@@ -212,7 +212,7 @@ function medidor({ veredicto }, u, interfaz) {
     el('div', { class: 'medidor__nombres' }, tramos.map(([datos, nombre]) => el('span', datos, nombre))));
 }
 
-export function pintarResultado(contenedor, { analisis: a, referencia, config, desactualizado, acciones }) {
+export function pintarResultado(contenedor, { analisis: a, referencia, config, desactualizado, acciones, panelComparables = null }) {
   const v = (k) => config[k].valor;
   const partes = [];
   const bloques = [];
@@ -258,6 +258,8 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
 
     if (a.mercado.origen === 'muestra') partes.push(el('p', { class: 'aviso-linea' }, `Precio de mercado estimado con ${referencia.anuncios ? `${referencia.anuncios} anuncios` : 'anuncios'} de esta línea, de varios años. Es una muestra pequeña y son precios pedidos, no de cierre. Escribe el precio en anuncios parecidos y el veredicto será más confiable.`));
 
+    if (panelComparables) partes.push(panelComparables);
+
     partes.push(el('h3', {}, 'Rango de negociación'),
       el('dl', { class: 'rango' },
         el('div', {}, el('dt', {}, 'Apertura'), el('dd', {}, f.cop(a.negociacion.apertura)), el('dd', { class: 'rango__uso' }, 'Empieza ofreciendo esto')),
@@ -268,6 +270,7 @@ export function pintarResultado(contenedor, { analisis: a, referencia, config, d
 
     bloque(el('h3', {}, 'Cómo se llegó al valor'), lista([
       a.guia.valor === null ? null : [f.nombreBase(referencia), [f.cop(a.guia.valor), a.guia.estimado || a.mercado.origen === 'muestra' ? [' ', sello('estimado')] : '', referencia.es_ejemplo ? [' ', sello('ejemplo')] : ''].flat()],
+      a.mercado.origen === 'comparables' ? [`Mediana de ${f.num(a.comparables.n)} anuncios, a kilometraje normal`, f.cop(a.mercado.valor)] : null,
       a.mercado.origen === 'avaluo' ? ['Precio de mercado', [f.cop(a.mercado.valor), ' ', sello('estimado')]] : null,
       a.mercado.origen === 'anuncios' ? ['Anuncios parecidos', f.cop(a.mercado.valor)] : null,
       ['Kilometraje esperado', f.km(a.ajusteKm.esperado)],

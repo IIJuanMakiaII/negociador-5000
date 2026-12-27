@@ -7,3 +7,6 @@ coverage/
 salidas/
 __pycache__/
 .venv/
+
+# Anuncios crudos: traen placas y nombres de vendedores, y pesan más de lo que GitHub acepta.
+scraper/

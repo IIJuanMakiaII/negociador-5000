@@ -9,6 +9,7 @@
     "dev": "python3 -m http.server 8123",
     "test": "node --test tests/*.test.mjs",
     "validate": "node scripts/validate-data.mjs",
+    "ingerir": "node scripts/ingerir-anuncios.mjs --escribir",
     "csv:carros": "node scripts/csv-to-json.mjs carros",
     "csv:motos": "node scripts/csv-to-json.mjs motos"
   }

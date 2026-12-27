@@ -1,5 +1,7 @@
 // Formato de números y textos. Funciones puras.
 
+import { MINIMO_COMPARABLES, aniosUsados } from './comparables.js';
+
 const fCop = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const fNum = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
 
@@ -42,6 +44,33 @@ export const tituloVeredicto = (a, referencia) => {
   return esProvisional(a, referencia) ? `Provisional: ${titulo[0].toLowerCase()}${titulo.slice(1)}` : titulo;
 };
 
+/** Qué anuncios se usaron y qué tan parecidos son. */
+export function baseComparables(e, anio) {
+  const cuales = e.de === 'version' ? 'De esta versión o de una con el mismo nombre' : 'De toda la línea, sin distinguir la versión';
+  return `${cuales}, ${aniosUsados(anio, e.ventana)}, con el precio llevado a ese año y a tu kilometraje.${e.n < MINIMO_COMPARABLES ? ' Son pocos: tómalo como una guía.' : ''} Son precios pedidos en Mercado Libre y CarroYa, no de cierre.`;
+}
+
+/** Frases con cifras para usar frente al vendedor. Solo lo que los datos permiten decir. */
+export function construirArgumentos({ estadistica: e, anio, diferencia, ajusteKm = null, pendientes = 0 }) {
+  const frases = [];
+  const similares = `${num(e.n)} anuncios similares (${aniosUsados(anio, e.ventana)})`;
+  if (diferencia !== null) {
+    frases.push(Math.abs(diferencia) < 0.005 ? `Está justo en la mediana de ${similares}.`
+      : `Está ${pct(Math.abs(diferencia), 0)} por ${diferencia > 0 ? 'encima' : 'debajo'} de la mediana de ${similares}, que es ${cop(e.mediana)}.`);
+  }
+  const precio = diferencia === null ? null : e.mediana * (1 + diferencia);
+  if (precio === null || precio > e.p25) frases.push(`Uno de cada cuatro pide ${cop(e.p25)} o menos.`);
+  if (precio !== null && precio < e.p25) frases.push('Ya está entre los más baratos: pregunta por qué y revisa bien el estado antes de pedir más rebaja.');
+  if (ajusteKm && ajusteKm.pct <= -0.01) frases.push(`Tiene ${km(Math.round(-ajusteKm.diferencia))} más de lo normal para su año.`);
+  if (pendientes > 0) frases.push(`Poner los papeles al día cuesta ${cop(pendientes)}, que debe salir del precio.`);
+  return frases;
+}
+
+export const argumentosDe = (a) => (a.comparables ? construirArgumentos({
+  estadistica: a.comparables, anio: a.entrada.anio, diferencia: a.comparables.diferencia, pendientes: a.pendientes.total,
+  ajusteKm: { pct: a.ajusteKm.pct, diferencia: a.ajusteKm.esperado - a.entrada.km },
+}) : []);
+
 export function construirResumen(a, referencia) {
   const lineas = [
     'EL NEGOCIADOR 5000 — COLOMBIA',
@@ -63,6 +92,7 @@ export function construirResumen(a, referencia) {
   for (const b of a.banderas.filter((x) => x.nivel === 'roja')) lineas.push(`BANDERA ROJA: ${b.titulo}. ${b.mensaje}`);
   if (a.mercado.origen === 'avaluo') lineas.push(`Base: precio de mercado estimado desde el avalúo del Ministerio de Transporte${referencia.factor_anuncios ? ` y ${referencia.factor_anuncios} anuncios de ${referencia.factor_de === 'version' ? 'esta versión' : 'esta línea'}` : ''}. Compáralo con anuncios de hoy.`);
   if (a.mercado.origen === 'muestra') lineas.push('Base: precio estimado con una muestra pequeña de anuncios de esta línea. Compáralo con anuncios de hoy.');
+  if (a.mercado.origen === 'comparables') lineas.push(...argumentosDe(a), `Base: ${num(a.comparables.n)} anuncios de Mercado Libre y CarroYa ${a.comparables.de === 'version' ? 'de esta versión' : 'de esta línea'}. Son precios pedidos, no de cierre.`);
   if (a.mercado.origen === 'anuncios') lineas.push('Base: precio de anuncios parecidos escrito por quien hizo el análisis.');
   if (a.esEjemplo) lineas.push('OJO: calculado con datos de EJEMPLO, no con valores reales de mercado.');
   lineas.push('Verifica siempre la placa en el RUNT antes de pagar. Esto no es un peritaje.');
@@ -82,6 +112,7 @@ export function construirInforme(a, referencia, fecha, tenencia = null) {
     seccion('Cómo se llegó al valor', [
       a.guia.valor !== null && `${nombreBase(referencia).replace('ejemplo', 'EJEMPLO')}: ${cop(a.guia.valor)}${a.guia.estimado ? ' (estimado)' : ''}`,
       a.mercado.origen === 'avaluo' && `Precio de mercado estimado: ${cop(a.mercado.valor)}`,
+      a.mercado.origen === 'comparables' && `Mediana de ${num(a.comparables.n)} anuncios, a kilometraje normal: ${cop(a.mercado.valor)}`,
       a.mercado.origen === 'anuncios' && `Anuncios parecidos: ${cop(a.mercado.valor)}`,
       `Ajuste por kilometraje: ${pctConSigno(a.ajusteKm.pct)}${a.ajusteKm.topado ? ' (tope)' : ''}`,
       a.ajusteColorPct && `Ajuste por color: ${pctConSigno(a.ajusteColorPct)}`,

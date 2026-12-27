@@ -5,7 +5,10 @@ import * as f from './format.js';
 import * as ui from './ui.js';
 import * as uc from './ui_costos.js';
 import { calcularTenencia, compararOfertas } from './costos.js';
-import { cargarDatos, claveFoto, hayEjemplos } from './data.js';
+import * as ucomp from './ui_comparables.js';
+import { analizarSoloAnuncios } from './comparables.js';
+import { leerAnuncio, prepararLineas } from './reconocer.js';
+import { cargarDatos, claveFoto, fotoDeAnuncio, hayEjemplos } from './data.js';
 import { agruparLineas, aniosDe, filtrarLineas, versionesDe } from './catalogo.js';
 import { agregarAlHistorial, borrarHistorial, historialPersistente, huella, leerHistorial } from './storage.js';
 import { actual, buscarReferencia, entusiastas, estado, parametro, referencias } from './state.js';
@@ -37,7 +40,12 @@ function mostrarPanel(nodo, foco = nodo) {
   foco.focus({ preventScroll: true });
 }
 
-const datosFoto = (r, modo = estado.modo) => (r ? estado.datos.fotos[modo][typeof r === 'string' ? r : claveFoto(r)] : undefined);
+/** Foto con licencia de la línea; si no hay, la de un anuncio de CarroYa del año más cercano; si tampoco, el dibujo. */
+function datosFoto(r, modo = estado.modo, anio = null) {
+  if (!r) return undefined;
+  const clave = typeof r === 'string' ? r : claveFoto(r);
+  return estado.datos.fotos[modo][clave] ?? fotoDeAnuncio(estado.datos.fotosAnuncios, modo, clave, anio);
+}
 
 /* ---------- Ficha ---------- */
 
@@ -94,7 +102,7 @@ function pintarVersiones() {
   $('versiones-cambiar').hidden = !elegida || !otras;
   $('versiones-cambiar').textContent = `Ver ${otras === 1 ? 'la otra versión' : `las otras ${otras} versiones`}${anio && delAnio.length ? ` de ${anio}` : ''}`;
   const muestra = elegida ?? todas[0];
-  ui.pintarVista($('vista'), { datos: datosFoto(muestra), referencia: muestra, modo: estado.modo });
+  ui.pintarVista($('vista'), { datos: datosFoto(muestra, estado.modo, anio), referencia: muestra, modo: estado.modo });
   if (!actual().analisis) pintarCostos();
 }
 
@@ -185,6 +193,48 @@ function cargarEntusiasta(opcion) {
   avisar(`Ficha cargada: ${r.marca} ${r.linea}, con el kilometraje esperado. Cámbialo por el real.`);
 }
 
+/* ---------- Pegar un anuncio ---------- */
+
+let lineasConocidas;
+/** Líneas del catálogo y las que solo tienen anuncios. Se arma la primera vez que alguien pega algo. */
+function conocidas() {
+  const { referencias: refs, comparables } = estado.datos;
+  return lineasConocidas ??= prepararLineas(['carros', 'motos'].flatMap((tipo) => {
+    const claves = new Set(refs[tipo].map(claveFoto));
+    for (const [k, l] of Object.entries(comparables?.[tipo] ?? {})) if (l.fuera) claves.add(k);
+    return [...claves].map((k) => { const [marca, linea] = k.split('|'); return { marca, linea, tipo }; });
+  }));
+}
+
+function leerPegado() {
+  const texto = $('pegar').value.trim();
+  const decir = (t) => { $('pegar-estado').textContent = t; };
+  $('pegar-resultado').replaceChildren();
+  if (!texto) { decir('Pega primero el título o el texto del anuncio.'); $('pegar').focus(); return; }
+  const leido = leerAnuncio(texto, conocidas(), { anioActual: estado.anioActual, tipo: estado.modo });
+  if (!leido.linea) { decir(leido.marca ? `Vimos que es ${leido.marca}, pero no cuál línea. Elígela en la ficha.` : 'No reconocimos el vehículo. Elígelo en la ficha.'); return; }
+  const faltan = [['anio', 'el año'], ['km', 'el kilometraje'], ['precio', 'el precio']].filter(([k]) => leido[k] === null).map(([, t]) => t);
+  const falta = faltan.length ? ` No encontramos ${new Intl.ListFormat('es').format(faltan)}.` : '';
+  const clave = `${leido.marca}|${leido.linea}`;
+  if (leido.tipo !== estado.modo) cambiarModo(leido.tipo);
+  if (referencias().some((r) => claveFoto(r) === clave)) {
+    escribirFicha({ ...leido, id: '' });
+    $('pegar').value = texto; // escribirFicha limpia todo el formulario
+    marcarDesactualizado();
+    decir(`Llenamos la ficha con ${leido.marca} ${leido.linea}.${falta}${$('version').value ? ' Revisa los datos y analiza.' : ' Elige la versión y revisa los datos.'}`);
+    return;
+  }
+  const kmPorAnio = parametro(estado.modo === 'carros' ? 'km_esperados_por_anio_carro' : 'km_esperados_por_anio_moto');
+  const resultado = leido.anio && analizarSoloAnuncios(estado.datos.comparables[estado.modo][clave], leido, {
+    ajuste: { anioActual: estado.anioActual, kmPorAnio, ajustePorKm: parametro('ajuste_por_km')[estado.modo], tope: parametro('tope_ajuste_km') }, redondeo: parametro('redondeo_cop'),
+  });
+  if (!resultado) { decir(`${leido.marca} ${leido.linea} no está en el catálogo${leido.anio ? ` y no hay anuncios suficientes del ${leido.anio}` : '. Escribe también el año'}.`); return; }
+  decir(`Encontramos ${leido.marca} ${leido.linea}.${falta}`);
+  ucomp.pintarSoloAnuncios($('pegar-resultado'), { resultado, leido, modo: estado.modo,
+    argumentos: f.construirArgumentos({ estadistica: resultado.estadistica, anio: leido.anio, diferencia: resultado.diferencia }),
+    datosFoto: fotoDeAnuncio(estado.datos.fotosAnuncios, estado.modo, clave, leido.anio) });
+}
+
 /* ---------- Catálogo ---------- */
 
 let lineasModo = [];
@@ -245,6 +295,11 @@ function pintarResultado() {
   const resumen = f.construirResumen(analisis, referencia);
   ui.pintarResultado($('resultado-cuerpo'), {
     analisis, referencia, desactualizado, config: estado.datos.config,
+    panelComparables: analisis.comparables && ucomp.pintarComparables({
+      estadistica: analisis.comparables, anio: analisis.entrada.anio, precio: analisis.entrada.precio, argumentos: f.argumentosDe(analisis),
+      datosFoto: fotoDeAnuncio(estado.datos.fotosAnuncios, estado.modo, claveFoto(referencia), analisis.entrada.anio),
+      nombre: `${referencia.marca} ${referencia.linea}`, modo: estado.modo, tipo: referencia.tipo,
+    }),
     acciones: { copiar: () => copiar(resumen), whatsapp: `https://wa.me/?text=${encodeURIComponent(resumen)}`,
       descargar: () => descargar(f.nombreInforme(referencia, analisis.entrada.anio), f.construirInforme(analisis, referencia, new Date(), tenenciaDe(estado.modo, analisis))),
       comparar: () => compararActual(analisis),
@@ -535,7 +590,7 @@ function pintarHistorial() {
 
 /* ---------- Modo ---------- */
 
-const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Los precios que muestra la app son estimados: ese avalúo multiplicado por lo que piden de más en anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre leídos entre el 22 y el 27 de diciembre de 2026. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
+const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Precios: la mediana de lo que piden en anuncios de Mercado Libre y CarroYa leídos el 27 de diciembre de 2026. Donde no hay suficientes, son estimados: ese avalúo multiplicado por lo que piden de más en anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
 const PIE_MOTOS = ' Las motos de 125 cc o menos no están en esa tabla: su precio sale directamente de los anuncios.';
 
 function pintarModo() {
@@ -575,6 +630,9 @@ function prepararFicha() {
   ui.llenarSelect($('color'), Object.keys(parametro('ajuste_por_color')));
   ui.llenarSelect($('ciudad'), parametro('ciudades').map((c) => c.nombre));
   ui.pintarPapeles($('papeles'));
+  $('pegar-boton').addEventListener('click', leerPegado);
+  // Lo pegado no es parte de la ficha: escribir aquí no desactualiza el resultado.
+  $('pegar').addEventListener('input', (e) => e.stopPropagation());
 
   $('marca').addEventListener('change', llenarLineas);
   $('linea').addEventListener('change', llenarVersiones);

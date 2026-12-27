@@ -2,6 +2,7 @@
 // data/factores_mercado.json lo genera scripts/calibrar-mercado.mjs con anuncios reales.
 
 import { redondear } from './calc.js';
+import { escalar, estadisticaDe } from './comparables.js';
 
 /** Fuera de este rango, un factor es un error de datos. Hay avalúos oficiales hasta seis veces por debajo de la calle. */
 export const FACTOR_CREIBLE = [0.4, 7];
@@ -53,7 +54,32 @@ export function preciosDe(referencia, { general, propios }) {
  * Agrega a cada referencia `precios_cop`, el precio de mercado estimado de cada año, que es lo que muestra la app.
  * `valores_cop` queda intacto: es el avalúo con el que se calcula el impuesto.
  */
-export function conMercado(referencias, { general, propios = null, redondeo }) {
+export function conMercado(referencias, { general, propios = null, comparables = null, redondeo }) {
+  return estimar(referencias, { general, propios, redondeo }).map((r) => (r.es_ejemplo ? r : conComparables(r, comparables?.[claveLinea(r)], redondeo)));
+}
+
+/**
+ * Los años con anuncios suficientes cambian la estimación por la mediana de esos anuncios.
+ * `comparables` guarda la estadística de cada uno de esos años, corrida lo mismo que el precio cuando dos años se contradicen.
+ */
+export function conComparables(r, linea, redondeo) {
+  if (!linea) return r;
+  const anios = Object.keys(r.precios_cop).filter((a) => r.precios_cop[a] > 0).sort((a, b) => a - b);
+  const datos = anios.map((anio) => estadisticaDe(linea, r.id, anio, r.precios_cop[anio]));
+  if (!datos.some(Boolean)) return r;
+  // Un año sin anuncios se corrige lo mismo que el año con anuncios más cercano: así la curva no da un salto donde se acaban los datos.
+  const razon = (i) => {
+    const cerca = anios.map((_, j) => j).filter((j) => datos[j]).reduce((x, y) => (Math.abs(anios[y] - anios[i]) < Math.abs(anios[x] - anios[i]) ? y : x));
+    return datos[cerca].mediana / r.precios_cop[anios[cerca]];
+  };
+  const precios = sinRetrocesos(anios.map((anio, i) => datos[i]?.mediana ?? r.precios_cop[anio] * razon(i))).map((p) => redondear(p, redondeo));
+  return {
+    ...r, precios_cop: { ...r.precios_cop, ...Object.fromEntries(anios.map((a, i) => [a, precios[i]])) },
+    comparables: Object.fromEntries(anios.flatMap((a, i) => (datos[i] ? [[a, { ...escalar(datos[i], precios[i] / datos[i].mediana, redondeo), mediana: precios[i] }]] : []))),
+  };
+}
+
+function estimar(referencias, { general, propios, redondeo }) {
   return referencias.map((r) => {
     if (r.es_ejemplo || r.base_valor === 'anuncios') return { ...r, precios_cop: r.valores_cop };
     const { factor, anuncios, de } = factorDe(r, { general, propios });

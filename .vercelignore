@@ -3,3 +3,7 @@ data/muestra_mercado.json
 scripts
 tests
 data-templates
+
+# Anuncios crudos y resultados locales: nunca se publican.
+scraper/
+salidas/
