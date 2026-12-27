@@ -113,9 +113,10 @@ describe('ingesta', () => {
   test('descarta repetidos, taxis, precios absurdos y lo que no reconoce, y cuenta por qué', () => {
     const r = (o) => ({ fuente: 'CarroYa', tipo: 'carro', marca: 'Mazda', linea: 'CX-5', titulo: 'Mazda CX-5 2018', anio: 2018, precio: 80e6, kilometraje: 70000, link: 'x', ...o });
     const buenos = Array.from({ length: 8 }, (_, i) => r({ precio: 78e6 + i * 1e6 }));
-    const { anuncios, descartes } = limpiar([...buenos, r({ precio: 78e6 }), r({ titulo: 'Mazda CX-5 taxi' }), r({ precio: 300000 }), r({ precio: 700e6 }), r({ marca: 'Zzz', linea: 'Q', titulo: 'Zzz Q' })],
+    const { anuncios, descartes } = limpiar([...buenos, r({ precio: 78e6, imagen_url: 'foto' }), r({ titulo: 'Mazda CX-5 taxi' }), r({ precio: 300000 }), r({ precio: 700e6 }), r({ marca: 'Zzz', linea: 'Q', titulo: 'Zzz Q' })],
       { catalogo: [{ marca: 'Mazda', linea: 'CX-5', tipo: 'carros', referencias: leer('carros').filter((x) => x.linea === 'CX-5') }], anioActual: 2026, ajusteDe: () => ajuste });
     assert.equal(anuncios.length, 8);
+    assert.equal(anuncios[0].imagen_url, 'foto'); // la del repetido
     assert.deepEqual([descartes.repetido, descartes.taxi_blindado_o_danado, descartes.precio_absurdo, descartes.precio_lejos_de_su_linea, descartes.sin_linea], [1, 1, 1, 1, 1]);
   });
 });

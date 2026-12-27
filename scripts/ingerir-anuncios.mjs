@@ -94,7 +94,7 @@ export function limpiar(registros, { catalogo, extras = new Map(), estimado = ()
   const descartes = { taxi_blindado_o_danado: 0, sin_linea: 0, anio: 0, precio_absurdo: 0, repetido: 0, nuevo_0km: 0, precio_lejos_de_su_linea: 0 };
   const preparadas = prepararLineas(vocabulario(registros, catalogo));
   const porLinea = Map.groupBy(catalogo.flatMap((c) => c.referencias), clave);
-  const vistos = new Set();
+  const vistos = new Map();
   let lista = [];
   let kmDudoso = 0;
   for (const r of registros) {
@@ -112,9 +112,11 @@ export function limpiar(registros, { catalogo, extras = new Map(), estimado = ()
     const km = kmCreible(r.kilometraje, r.anio, anioActual, tipo);
     if (km === null) kmDudoso++;
     const firma = [tipo, clave(l), r.anio, r.precio, km ?? `${r.titulo}|${r.ubicacion}`].join('|');
-    if (vistos.has(firma)) { descartes.repetido++; continue; }
-    vistos.add(firma);
-    lista.push({ fuente: r.fuente, tipo, marca: l.marca, linea: l.linea, anio: r.anio, km, precio: r.precio, versiones: versionesDelAnuncio(texto, porLinea.get(clave(l)) ?? [], r.anio), imagen_url: r.imagen_url || null, titulo: r.titulo });
+    // El mismo vehículo suele estar en los dos portales y solo CarroYa trae foto: se conserva aunque se descarte la copia.
+    if (vistos.has(firma)) { vistos.get(firma).imagen_url ??= r.imagen_url || null; descartes.repetido++; continue; }
+    const anuncio = { fuente: r.fuente, tipo, marca: l.marca, linea: l.linea, anio: r.anio, km, precio: r.precio, versiones: versionesDelAnuncio(texto, porLinea.get(clave(l)) ?? [], r.anio), imagen_url: r.imagen_url || null, titulo: r.titulo };
+    vistos.set(firma, anuncio);
+    lista.push(anuncio);
   }
   // Los precios lejanos se miden contra su propia línea, cuando ya se sabe cuánto baja por año.
   const caidas = {};
@@ -139,6 +141,9 @@ export function limpiar(registros, { catalogo, extras = new Map(), estimado = ()
 const BASE_FOTO = 'https://carroya-commons.avaldigitallabs.com/';
 /** "…/uuid/uuid_123_l.jpg" → "uuid_123". Otras direcciones, como la imagen de "sin foto", no sirven. */
 export const acortarFoto = (url) => String(url ?? '').match(/^https:\/\/carroya-commons\.avaldigitallabs\.com\/([0-9a-f-]{36})\/(\1_\d+)_l\.jpg$/i)?.[2] ?? null;
+
+/** Fotos elegidas a mano: CarroYa llama "Pulsar 160 FI ABS" a la N160 y también a otras, así que el título no alcanza. */
+const FOTOS_A_MANO = { motos: { 'Bajaj|Pulsar N160': { 2024: '90e8b3a9-a491-40ce-9b8d-6a1e8e7fb488_1783817908478' } } };
 
 export function resumir({ anuncios, caidas }, { ajusteDe, redondeo }) {
   const salida = { carros: {}, motos: {} };
@@ -165,6 +170,7 @@ export function resumir({ anuncios, caidas }, { ajusteDe, redondeo }) {
     const conFoto = suyos.map((a) => [a.anio, acortarFoto(a.imagen_url)]).filter(([, f]) => f);
     if (conFoto.length) fotos[tipo][`${marca}|${linea}`] = Object.fromEntries(conFoto.reverse());
   }
+  for (const [tipo, lineas] of Object.entries(FOTOS_A_MANO)) for (const [k, f] of Object.entries(lineas)) if (catalogadas.has(`${tipo}|${k}`)) fotos[tipo][k] = { ...f, ...fotos[tipo][k] };
   return { salida, fotos };
 }
 
