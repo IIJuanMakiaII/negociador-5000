@@ -159,7 +159,8 @@
         "SUV": "camioneta",
         "campero": "camioneta",
         "pickup": "camioneta",
-        "deportivo": "familiar"
+        "deportivo": "familiar",
+        "van": "camioneta"
       },
       "carros": [
         {
@@ -554,7 +555,8 @@
         "deportivo": "automóvil",
         "SUV": "camioneta",
         "campero": "camioneta",
-        "pickup": "pickup"
+        "pickup": "pickup",
+        "van": "camioneta"
       },
       "tabla": [
         {

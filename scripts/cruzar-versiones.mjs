@@ -26,7 +26,7 @@ export function quitarPrefijos(s) {
 }
 
 // Restos de fichas de homologación que no le dicen nada a quien compra.
-const RUIDO = /^((Z6|LF|LX|ZB)[HN][AM]\d|N6M|NG|CN|F|SKY|SKYACTIVE?|FL|F\/L|N|IPM|MID|GN5|M25|CX|C\/A|CA|AB|TM|GESTR|LLEG|ND|EDF|ULC|FLHX\w*|EIII|C\.?C\.?|\/|-|[A-Z]{2,}\d{2,}[A-Z0-9]*|\d{2}|I|G)$/;
+const RUIDO = /^(\d[A-Z]{3}\d[A-Z]|323[A-Z]\d[A-Z]|1AA\w+|CX7L\w+|J210LG|G[MQ]DF|N[AM][08]|(Z6|LF|LX|ZB)[HN][AM]\d|N6M|NG|CN|F|SKY|SKYACTIVE?|FL|F\/L|N|IPM|MID|GN5|M25|CX|C\/A|CA|AB|TM|GESTR|LLEG|ND|EDF|ULC|FLHX\w*|EIII|C\.?C\.?|\/|-|[A-Z]{2,}\d{2,}[A-Z0-9]*|\d{2}|I|G)$/;
 const VACIAS = /^(AT|MT|TP|CVT|DCT|DSG|BVA|A\/T|M\/T|AT\/CVT|AUT|\d+X\d+|[AF]WD|[245]WD|4MATIC|QUATTRO|XDRIVE|SDRIVE|\d+P|\d+PTAS?|\d+|\d+[.,]\d+[LT]?I?|L|V6|V8|C\.?C\.?|Y|DE|CON|DSL|DIESEL|GASOLINA|HIBRIDO|HYBRID|HEV|MHEV|LINEA|BASE|ESTANDAR|STD|STANDARD)$/;
 /** Palabras que distinguen una versión de otra: quita caja, tracción, puertas y cilindraje. */
 export const palabrasClave = (nombre) => normalizar(nombre).split(' ').filter((p) => p && !VACIAS.test(p) && !RUIDO.test(p));
@@ -52,9 +52,11 @@ const DIESEL_CC = {
   'Ford|Ranger': [1996, 2000, 2198, 2200, 2499, 2500, 2953, 3000, 3198, 3200], 'Volkswagen|Amarok': [1968, 2000, 2967, 3000],
   'Chevrolet|D-Max': [1898, 1900, 2499, 2500, 2999, 3000], 'Nissan|Frontier': [2298, 2300, 2953, 3000, 3200],
   'Mitsubishi|L200': [2268, 2442, 2477, 2500, 2400, 3200], 'Mitsubishi|Montero Sport': [2477, 2500, 3200],
-  'Chevrolet|Trailblazer': [2776, 2800],
+  'Chevrolet|Trailblazer': [2776, 2800], 'Chevrolet|Colorado': [2776, 2800], 'Chevrolet|Luv': [2499, 2500, 2771, 2800],
+  'SsangYong|Actyon': [1998, 2000], 'SsangYong|Kyron': [1998, 2000], 'SsangYong|Rexton': [1998, 2000, 2157, 2200, 2696, 2700], 'Foton|Tunland': [1968, 2000, 2776, 2780, 2800],
+  'Mitsubishi|Montero': [2477, 2500, 2835, 2800, 3200], 'Mitsubishi|Nativa': [2477, 2500, 2835, 2800, 3200], 'Nissan|Pathfinder': [2488, 2500], 'Nissan|Patrol': [2826, 2800, 4169, 4200], 'Volvo|XC90': [2400, 2401],
 };
-const DUDOSO_CC = { 'Nissan|Frontier': [2488, 2500, 2389, 2400], 'Mitsubishi|L200': [2400], 'Ford|Ranger': [2500, 2499] };
+const DUDOSO_CC = { 'Nissan|Frontier': [2488, 2500, 2389, 2400], 'Mitsubishi|L200': [2400], 'Ford|Ranger': [2500, 2499], 'Renault|Alaskan': [2488, 2500], 'SsangYong|Korando': [1998, 2000], 'Toyota|Land Cruiser': [4461, 4477, 4500, 4600], 'Peugeot|5008': [1997, 2000] };
 
 export function combustible(clave, nombre, cc, tabla) {
   if (tabla === 'hib') return 'híbrido';
@@ -77,7 +79,7 @@ function capitalizar(p) {
   return p[0] + p.slice(1).toLowerCase();
 }
 
-const ARREGLOS = [[/\bMT09SP\b/, 'SP'], [/\bD[./ ]?C\b\.?/, 'DOBLE CABINA'], [/\/ABS\b/, 'ABS'], [/\bBSIV\b/, 'BS IV'], [/\bF\.I+\b/, ''], [/\bDC 2 5\b/, 'DOBLE CABINA'], [/\bT[PM] LS\b/, 'LS'], [/^(A|C|GLA)(\d{3})/, '$1 $2']];
+const ARREGLOS = [[/\bQUATTROTRACTION\b/, 'QUATTRO'], [/ RED\/AU.*$/, ' RED'], [/ TROPHY\/.*$/, ' TROPHY'], [/\bMT09SP\b/, 'SP'], [/\bD[./ ]?C\b\.?/, 'DOBLE CABINA'], [/\/ABS\b/, 'ABS'], [/\bBSIV\b/, 'BS IV'], [/\bF\.I+\b/, ''], [/\bDC 2 5\b/, 'DOBLE CABINA'], [/\bT[PM] LS\b/, 'LS'], [/^(A|C|GLA)(\d{3})/, '$1 $2']];
 
 /** Nombre corto y legible: nombre comercial, motor en litros, tracción y caja, siempre en ese orden. */
 export function nombrarVersion(resto, cc, modo) {
@@ -105,7 +107,8 @@ export function rangoAnios(porAnio) {
 }
 
 // Códigos de generación de BMW: el nombre oficial los trae y dicen en qué años se fabricó.
-const GENERACIONES = [[/^E(21|30)$/, 1975, 1994], [/^E36$/, 1990, 2000], [/^E46$/, 1998, 2006], [/^E9[0-3]$/, 2005, 2013], [/^E8[1278]$/, 2004, 2013], [/^F(30|31|34)$/, 2012, 2020], [/^F2[01]$/, 2011, 2019], [/^E84$/, 2009, 2015], [/^F48$/, 2015, 2022], [/^E83$/, 2003, 2010], [/^F25$/, 2010, 2017], [/^G01$/, 2017, 2024]];
+const GENERACIONES = [[/^E28$/, 1981, 1988], [/^E34$/, 1988, 1996], [/^E39$/, 1995, 2004], [/^E60$/, 2003, 2010], [/^F(07|10)$/, 2009, 2017], [/^F(32|33|36)$/, 2013, 2020], [/^F(22|23|45)$/, 2014, 2021], [/^E89$/, 2009, 2016],
+  [/^E(21|30)$/, 1975, 1994], [/^E36$/, 1990, 2000], [/^E46$/, 1998, 2006], [/^E9[0-3]$/, 2005, 2013], [/^E8[1278]$/, 2004, 2013], [/^F(30|31|34)$/, 2012, 2020], [/^F2[01]$/, 2011, 2019], [/^E84$/, 2009, 2015], [/^F48$/, 2015, 2022], [/^E83$/, 2003, 2010], [/^F25$/, 2010, 2017], [/^G01$/, 2017, 2024]];
 
 /** Años de una versión: los del motor en esa línea, recortados por los años en que aparece cada palabra de su nombre. */
 export function aniosDeVersion(claves, cc, matriculas) {
@@ -238,7 +241,7 @@ export function leerMatriculas(grupos, modo) {
   return lista;
 }
 
-const MARCAS_EXTRA = { BAJAJ: ['BAJAJ', 'AUTECO'], VESPA: ['VESPA', 'PIAGGIO'], TOYOTA: ['TOYOTA'] };
+const MARCAS_EXTRA = { SSANGYONG: ['SSANGYONG', 'SSANGYONG KGM', 'DAEWOO'], KYMCO: ['KYMCO', 'AUTECO'], VICTORY: ['VICTORY', 'AUTECO'], BAJAJ: ['BAJAJ', 'AUTECO'], VESPA: ['VESPA', 'PIAGGIO'], TOYOTA: ['TOYOTA'] };
 
 /** Referencias que no salen de la tabla oficial: valores de ejemplo o de anuncios. */
 const esPropia = (r) => r.es_ejemplo || r.base_valor === 'anuncios';
@@ -246,13 +249,13 @@ const esPropia = (r) => r.es_ejemplo || r.base_valor === 'anuncios';
 export function construir({ tablas, matriculas, previas, modo }) {
   const definiciones = modo === 'carros'
     ? CARROS.map(([marca, linea, tipo, oficial, excluir]) => ({ modo, marca, linea, tipo, oficial, excluir }))
-    : MOTOS.map(([marca, linea, tipo, oficial, enMatricula, ccMin, ccMax]) => ({ modo, marca, linea, tipo, oficial, enMatricula, ccMin, ccMax }));
+    : MOTOS.map(([marca, linea, tipo, oficial, enMatricula, ccMin, ccMax, ...anios]) => ({ modo, marca, linea, tipo, oficial, enMatricula, ccMin, ccMax, ...(anios.length ? { anios } : {}) }));
   const registros = leerMatriculas(matriculas, modo);
   const filas = tablas.filter((f) => (f.t === 'motos') === (modo === 'motos') && Object.keys(f.v).length > 1);
   const salida = [];
   const informe = [];
   const cubiertas = new Set();
-  const respaldos = new Map();
+  const respaldos = new Map(definiciones.filter((d) => d.anios).map((d) => [`${d.marca}|${d.linea}`, { desde: d.anios[0], hasta: d.anios[1] }]));
   for (const r of previas) {
     if (!esPropia(r) && r.anios_segun !== 'estimado') continue;
     const anios = Object.keys(r.valores_cop).map(Number);

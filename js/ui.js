@@ -43,18 +43,20 @@ const lista = (filas) => el('dl', { class: 'lista' }, filas.filter(Boolean).map(
 
 const rutaFoto = (f) => f.url ?? `img/${f.archivo}`;
 
-/** Foto real de la línea. Si no hay o no carga, muestra la silueta y lo dice. */
-export function foto(datos, { nombre, tipo, modo, inmediata = false }) {
+/** Foto real de la línea. Si no carga, prueba con la de reserva, y si tampoco, muestra la silueta y lo dice. `alCambiar` recibe la foto que quedó. */
+export function foto(datos, { nombre, tipo, modo, inmediata = false, alCambiar }) {
   const marco = el('span', { class: 'foto' });
-  const respaldo = () => {
-    marco.classList.add('foto--dibujo');
-    marco.replaceChildren(silueta(tipo, modo), el('span', { class: 'foto__sin' }, 'Sin foto'));
+  const poner = (d) => {
+    if (!d) {
+      marco.classList.add('foto--dibujo');
+      return marco.replaceChildren(silueta(tipo, modo), el('span', { class: 'foto__sin' }, 'Sin foto'));
+    }
+    marco.replaceChildren(el('img', {
+      src: rutaFoto(d), alt: nombre, width: 640, height: 427, decoding: 'async', referrerpolicy: d.externa ? 'no-referrer' : null, loading: inmediata ? null : 'lazy',
+      style: d.foco ? { 'object-position': d.foco } : {}, onerror: () => { poner(d.reserva); alCambiar?.(d.reserva); },
+    }));
   };
-  if (!datos) { respaldo(); return marco; }
-  marco.append(el('img', {
-    src: rutaFoto(datos), alt: nombre, width: 640, height: 427, decoding: 'async', referrerpolicy: datos.externa ? 'no-referrer' : null, loading: inmediata ? null : 'lazy',
-    style: datos.foco ? { 'object-position': datos.foco } : {}, onerror: respaldo,
-  }));
+  poner(datos);
   return marco;
 }
 
@@ -64,11 +66,13 @@ export function pintarVista(contenedor, { datos, referencia, modo }) {
   contenedor.hidden = !referencia;
   if (!referencia) return contenedor.replaceChildren();
   const nombre = `${referencia.marca} ${referencia.linea}`;
-  const marco = foto(datos, { nombre, tipo: referencia.tipo, modo, inmediata: true });
+  const textoCredito = (d) => [...(d ? [...credito(d), '. Imagen ilustrativa. '] : []), 'El enlace abre Google Imágenes en otra pestaña. Esas fotos son de sus autores, no de esta página.'];
+  const pie = el('p', { class: 'credito' }, ...textoCredito(datos));
+  const marco = foto(datos, { nombre, tipo: referencia.tipo, modo, inmediata: true, alCambiar: (d) => pie.replaceChildren(...textoCredito(d)) });
   if (datos) marco.append(el('span', { class: 'rotulo', 'aria-hidden': 'true' }, nombre));
   contenedor.replaceChildren(marco,
     el('a', { class: 'enlace', href: enlaceFotos(referencia, modo), target: '_blank', rel: 'noopener noreferrer' }, icono('foto'), 'Ver fotos de este modelo'),
-    el('p', { class: 'credito' }, ...(datos ? [...credito(datos), '. Imagen ilustrativa. '] : []), 'El enlace abre Google Imágenes en otra pestaña. Esas fotos son de sus autores, no de esta página.'));
+    pie);
 }
 
 export function pintarHero({ modo, portada, total }) {

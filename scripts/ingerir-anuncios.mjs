@@ -107,6 +107,7 @@ export function limpiar(registros, { catalogo, extras = new Map(), estimado = ()
     // Con el título largo primero: "Pulsar" solo no dice cuál es, "Pulsar NS 200" sí.
     const l = [extra?.titulo && `${r.marca} ${extra.titulo}`, r.titulo, texto].filter(Boolean).map((x) => reconocerLinea(x, preparadas, tipo)).find((x) => x?.linea);
     if (!l) { descartes.sin_linea++; continue; }
+    if (r.anio > ULTIMO_MODELO[clave(l)]) { descartes.modelo_descontinuado = (descartes.modelo_descontinuado ?? 0) + 1; continue; }
     if (r.anio >= anioActual && !(r.kilometraje >= 300)) { descartes.nuevo_0km++; continue; }
     if (LINEAS_TAXI.has(clave(l)) && (/^AMARILL/.test(normalizar(r.color)) || r.precio > CUPO_DE_TAXI * (estimado(clave(l), r.anio) ?? Infinity))) { descartes.taxi_blindado_o_danado++; continue; }
     const km = kmCreible(r.kilometraje, r.anio, anioActual, tipo);
@@ -142,6 +143,99 @@ const BASE_FOTO = 'https://carroya-commons.avaldigitallabs.com/';
 /** "…/uuid/uuid_123_l.jpg" → "uuid_123". Otras direcciones, como la imagen de "sin foto", no sirven. */
 export const acortarFoto = (url) => String(url ?? '').match(/^https:\/\/carroya-commons\.avaldigitallabs\.com\/([0-9a-f-]{36})\/(\1_\d+)_l\.jpg$/i)?.[2] ?? null;
 
+/** Último modelo que se vendió. Los anuncios de años posteriores son de otro vehículo: los "Getz 2023" son HB20 y el "Symbol 2023" es una camioneta. */
+const ULTIMO_MODELO = { 'Hyundai|Getz': 2012, 'Renault|Symbol': 2014, 'Renault|Megane': 2016, 'Suzuki|SX4': 2016, 'Chevrolet|Spark': 2023, 'Volkswagen|Gol': 2024 };
+
+/** Fotos descartadas al mirarlas: interiores, detalles, afiches con texto, motos de espaldas o un vehículo que no es de la línea. */
+const FOTOS_DESCARTADAS = new Set([
+  // Mazda MX-5 2018, Toyota Yaris 2025
+  'd56a3fd5-af89-4a20-9865-540b40f230bc_1769999588286', 'd40864ca-6ff1-412c-80f4-969f952ec625_1792267840755',
+  // Mazda MX-5 2008, Kia Sorento 2019, Dodge Durango 2019, Toyota 4Runner 2024, Toyota Yaris 2026, Volvo S60 2014, Victory Nitro 151R 2023, Yamaha BWS 125 2019, Yamaha XTZ 250 2026
+  '76cd0b46-c3b4-4383-81b2-2c297aaa933b_1763751471979', 'c4ca33bc-d01f-4298-b547-418a4f89966d_1738941260483', 'fda62eb9-4018-4bd2-85a6-a6f4bad1c90b_1695742778332', '933bfe63-3329-4066-8279-9200d396f7b2_1769032602524', 'f9ca70c9-db1b-448b-8bb4-7de4c943529b_1793207698969', 'b8d485e2-548f-49c6-8e96-c03e19f3eca7_1777067111481', '3384076f-d402-4d4a-8e4d-75e94c657270_1792681782105', '2ada68eb-277e-4002-8ad4-69eddcbb77d9_1777311054537', '03b148f9-83e7-401d-b12f-89aa44264cb0_1767631418577',
+  // Hyundai Accent 2024, Kia Rio 2024 y Renault Logan 2026 (segunda revisión)
+  '38aa761d-37e0-446a-adc4-2a46f1429a40_1787333480164', '3511d1f6-d7a8-41be-a274-6fd846ce9a2b_1796397545959', '34c762e4-dc84-46c2-b35c-671f9a72be93_1795021527050',
+  // Audi A6: 2022
+  'deeafede-04e9-4c8d-97df-de1aa2d8e488_1793335842156',
+  // Hyundai Eon: 2016, 2015
+  'ce0cb1f2-1ffe-40ba-b90c-991df72d6a44_1794663174142', 'a5a682ff-9035-490c-be2f-27408a0f479a_1687968662340',
+  // Kia Soluto: 2026, 2012
+  '6d7c59cb-6887-4509-b8f8-8ea6e788ac67_1797094094041', '32a261eb-6750-4f8b-8923-39b2a332d928_1797876556949',
+  // Mercedes-Benz GLE: 2026
+  '3dfdbbb4-7abe-4c58-b526-a5857b65d0c0_1772636795486',
+  // Nissan Pathfinder: 2021, 2020
+  'bbbee6a7-69df-4bdb-b48f-2cb602f07df6_1673200218922', 'c4e07819-b422-414a-b221-16a9472e5833_1745944165297',
+  // Renault Symbol: 2023
+  '49632b22-66cc-4b41-9069-e874d3aa51ee_1797623916653',
+  // Suzuki SX4: 2022
+  'c34b7259-5f9c-4cf4-aa01-8d746812b43a_1786750013571',
+  // Ford Ranger: 2026
+  '193e25f8-1554-47ff-b362-86ed912b3539_1774454318903',
+  // Honda HR-V: 2026
+  '2da1344a-546a-405e-bacc-7b08d0d7adaf_1791673435142',
+  // Kia Rio: 2024
+  '662e9e81-957e-44b2-83c3-c015444260d7_1796610808555',
+  // Mazda CX-5: 2027
+  '2f5d35aa-8431-4bff-b313-ccef232a4664_1789740525029',
+  // Renault Logan: 2026, 2025
+  '19d6bf0a-651c-42f5-85f8-2c3fe7371e17_1796302972377', 'ed0bb43d-8b08-45b5-af6c-f5554ac10299_1796660939297',
+  // Renault Clio: 2017
+  'a7b37617-8d61-44ed-b605-f8fcd5488483_1798121579063',
+  // Subaru Forester: 2026, 2022
+  'f654b3d8-bc14-42fd-bdf0-7e32046a9fb5_1790356686026', '3bfce105-9d04-4ab7-aa4b-a072677c9e33_1797458069406',
+  // Hyundai Accent: 2024, 2023, 2022
+  'd3d00e39-e7b0-44cd-92dc-2c0d4969bf96_1795011523895', 'c6f77ed7-bd37-475f-ab1b-498f0cda8598_1798043221435', 'ee920f31-6b77-4ce3-a4ce-f28ba993557a_1797430688635',
+  // Hyundai Getz: 2024, 2023, 2022
+  '09747225-d2cf-4f5b-b261-a560d009c0a5_1788111049423', '2d33791a-d82f-4b45-ac8a-c6dd92f72d85_1787068222630', 'c9476c2b-10cf-4102-a56f-29057b254d58_1795451296674',
+  // Kia Sportage: 2027
+  '03923996-c6f8-4711-a891-005e7ef66ec5_1797346619808',
+  // Chevrolet Trailblazer: 2022
+  'b4bb0f0e-1f6b-4192-8dbe-a15899345e36_1692638632171',
+  // Mercedes-Benz GLA: 2026
+  'acac1229-210f-4144-8974-119b789c57b4_1780706922483',
+  // Volkswagen Gol: 2026
+  '7a9c77fa-1ff9-4cf2-b92a-d426d1a7f4f4_1760734046450',
+  // Renault Megane: 2018
+  '4323c51b-5e52-4160-bbef-dc9c56617332_1796182677685',
+  // Chevrolet Spark: 2026, 2019
+  '5f5b0020-9935-4539-8781-6e2088abaa17_1793674130763', 'c2f636dd-7486-49da-b880-6144b45982ec_1696092443946',
+  // Victory Bomber 125: 2026
+  'cfc865e1-32ad-4bb1-8370-88eef62814f2_1777693644962',
+  // Victory Bomber 150: 2024
+  '5fd45d9e-bf63-4756-ba98-9b20054daadf_1792601070041',
+  // Victory Hunter 150: 2026
+  '3830d721-75c4-4cf4-bee3-e0104f8d5ee4_1784140064407',
+  // Victory MRX 125: 2024
+  '7de58c34-28ce-4d91-9ba8-b5e5743d94f9_1785798328865',
+  // Victory Nitro 125: 2026
+  '59a7d607-88e4-4e37-80f7-ae24f9c5c22c_1770075233445',
+  // Yamaha YCZ 110: 2025
+  'fbdfd2d1-9800-4c2d-a69d-c0f5e8e24bea_1783357337662',
+  // AKT CR4 162: 2024
+  '8d598744-32c0-4cb5-b31c-fcc3c5460f61_1792513928338',
+  // Bajaj Pulsar 180: 2023
+  '0093ab27-76b1-443c-bc13-14274d771c41_1796414482121',
+  // Bajaj Pulsar NS160: 2027
+  'f78998c6-a26b-4592-9567-1c2eb721f374_1796927306433',
+  // BMW G 310 GS: 2025
+  'aedde57b-24f0-41a9-964f-5b8d8202f163_1789257418191',
+  // Honda Wave 110: 2023, 2014
+  '758bb47d-a6a5-4959-a4a3-619e8e9805b0_1780717012356', '3fed99a1-0100-473f-b4c4-4d76234cf57b_1762690483512',
+  // Kawasaki Versys 650: 2022
+  '31c6270f-75d2-4d89-9225-17bf11878c65_1725414887814',
+  // Royal Enfield Hunter 350: 2027, 2021
+  '13408f7b-e17b-4f61-bfa9-89d5158c2de6_1790788937139', '5f760da9-8343-4959-90c5-e454deafdbec_1797292783040',
+  // Suzuki Gixxer 250: 2026, 2025
+  'ae9c90cd-1fd3-428c-a328-d12ff6f22352_1785943124399', '31419834-194f-4fa2-b2da-a77da6834310_1788804654726',
+  // Suzuki V-Strom 250: 2025, 2023, 2018
+  '517922c4-df44-437e-bfd3-3b4795ae14d8_1788290256378', '35829b83-5fca-49d0-b4d8-40adeb4f8207_1717001023475', 'c98b5a09-ad73-4b9b-988b-f2b3a395f5b6_1786187326318',
+  // Honda XR150L: 2026, 2025
+  'edc2c380-1f4b-41a0-91c6-cf9641ab218d_1776646845774', '07ccf292-d0c6-47ab-8a6d-46469d00dd77_1796176067969',
+  // TVS NTorq 125: 2027
+  '406280c3-8321-490d-a462-90c08b3b257c_1797276200511',
+  // Bajaj Discover 125: 2025
+  'e03c505c-6841-4772-a8e9-b06babeaeaee_1771805832656',
+]);
+
 /** Fotos elegidas a mano: CarroYa llama "Pulsar 160 FI ABS" a la N160 y también a otras, así que el título no alcanza. */
 const FOTOS_A_MANO = { motos: { 'Bajaj|Pulsar N160': { 2024: '90e8b3a9-a491-40ce-9b8d-6a1e8e7fb488_1783817908478' } } };
 
@@ -167,7 +261,7 @@ export function resumir({ anuncios, caidas }, { ajusteDe, redondeo }) {
     };
     const versiones = Object.fromEntries([...new Set(suyos.flatMap((a) => a.versiones))].sort().map((id) => [id, tabla(id)]).filter(([, t]) => Object.keys(t).length));
     salida[tipo][`${marca}|${linea}`] = { anuncios: suyos.length, ...(enCatalogo ? {} : { fuera: true }), anios: tabla(null), ...(Object.keys(versiones).length ? { versiones } : {}) };
-    const conFoto = suyos.map((a) => [a.anio, acortarFoto(a.imagen_url)]).filter(([, f]) => f);
+    const conFoto = suyos.map((a) => [a.anio, acortarFoto(a.imagen_url)]).filter(([, f]) => f && !FOTOS_DESCARTADAS.has(f));
     if (conFoto.length) fotos[tipo][`${marca}|${linea}`] = Object.fromEntries(conFoto.reverse());
   }
   for (const [tipo, lineas] of Object.entries(FOTOS_A_MANO)) for (const [k, f] of Object.entries(lineas)) if (catalogadas.has(`${tipo}|${k}`)) fotos[tipo][k] = { ...f, ...fotos[tipo][k] };
@@ -179,7 +273,8 @@ export function lectorAjuste(config, anioActual) {
   return (modo) => ({ anioActual, kmPorAnio: v(modo === 'carros' ? 'km_esperados_por_anio_carro' : 'km_esperados_por_anio_moto'), ajustePorKm: v('ajuste_por_km')[modo], tope: v('tope_ajuste_km') });
 }
 
-export function ejecutar(raiz) {
+/** `masLineas` son líneas que todavía no están en el catálogo: `[{ marca, linea, tipo }]`. */
+export function ejecutar(raiz, { masLineas = [] } = {}) {
   const leer = (r) => JSON.parse(readFileSync(path.join(raiz, r), 'utf8'));
   const origen = 'scraper/negociador5000_vehiculos.json';
   const registros = leer(origen);
@@ -187,6 +282,7 @@ export function ejecutar(raiz) {
   const fecha = new Date(statSync(path.join(raiz, origen)).mtime).toLocaleDateString('sv', { timeZone: 'America/Bogota' });
   const anioActual = Number(fecha.slice(0, 4));
   const catalogo = ['carros', 'motos'].flatMap((tipo) => [...Map.groupBy(leer(`data/${tipo}.json`), clave)].map(([, referencias]) => ({ marca: referencias[0].marca, linea: referencias[0].linea, tipo, referencias })));
+  for (const l of masLineas) if (!catalogo.some((c) => c.tipo === l.tipo && clave(c) === clave(l))) catalogo.push({ ...l, referencias: [] });
   // El título largo de CarroYa trae la versión y el cilindraje; solo está en los archivos crudos.
   const extras = new Map(['carroya_todos', 'carroya_motos'].map((n) => `scraper/${n}.json`).filter((r) => existsSync(path.join(raiz, r))).flatMap(leer)
     .map((x) => [x.detail, { titulo: `${x.ch1tituloanuncio ?? ''} ${x.clinea2 ?? ''} ${x.ctipocaja ?? ''}`.trim(), blindado: x.cesblindado === 'S' }]));

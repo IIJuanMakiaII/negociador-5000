@@ -4,7 +4,7 @@ import { conMercado } from './mercado.js';
 import { validarComparables } from './comparables.js';
 
 export const TIPOS = {
-  carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup', 'deportivo'],
+  carros: ['sedán', 'hatchback', 'SUV', 'campero', 'pickup', 'deportivo', 'van'],
   motos: ['scooter', 'urbana', 'deportiva', 'naked', 'doble propósito', 'trabajo', 'crucero'],
 };
 export const COMBUSTIBLES = ['gasolina', 'diésel', 'híbrido', 'eléctrico', 'gas', 'sin confirmar'];

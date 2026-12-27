@@ -40,11 +40,20 @@ function mostrarPanel(nodo, foco = nodo) {
   foco.focus({ preventScroll: true });
 }
 
-/** Foto con licencia de la línea; si no hay, la de un anuncio de CarroYa del año más cercano; si tampoco, el dibujo. */
+/** Último año de cada línea en el catálogo, para no mostrar de portada una generación que no está. */
+const ultimosAnios = {};
+function ultimoAnio(modo, clave) {
+  ultimosAnios[modo] ??= new Map([...Map.groupBy(estado.datos.referencias[modo], claveFoto)].map(([k, rs]) => [k, Math.max(...rs.flatMap((r) => Object.keys(r.valores_cop).map(Number)))]));
+  return ultimosAnios[modo].get(clave) ?? null;
+}
+
+/** Foto de un anuncio de CarroYa, del año pedido o del último de la línea. Si no hay o no carga, la foto con licencia; si tampoco, el dibujo. */
 function datosFoto(r, modo = estado.modo, anio = null) {
   if (!r) return undefined;
   const clave = typeof r === 'string' ? r : claveFoto(r);
-  return estado.datos.fotos[modo][clave] ?? fotoDeAnuncio(estado.datos.fotosAnuncios, modo, clave, anio);
+  const conLicencia = estado.datos.fotos[modo][clave];
+  const deAnuncio = fotoDeAnuncio(estado.datos.fotosAnuncios, modo, clave, anio ?? ultimoAnio(modo, clave));
+  return deAnuncio ? { ...deAnuncio, reserva: conLicencia } : conLicencia;
 }
 
 /* ---------- Ficha ---------- */

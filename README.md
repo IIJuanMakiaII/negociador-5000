@@ -7,7 +7,7 @@ Analizador de ofertas de **carros y motos usados** para el mercado colombiano. L
 - un rango para negociar (apertura, objetivo y techo),
 - el costo total estimado de adquisición y las banderas rojas de papeles.
 
-También trae un catálogo con fotos, buscador y filtros (más de 150 líneas de carros y 120 de motos, cada una con sus versiones reales), una calculadora de cuánto vehículo puedes pagar, una escalera y una ruleta de vehículos para entusiastas, y un historial que se guarda solo en tu navegador.
+También trae un catálogo con fotos, buscador y filtros (279 líneas de carros y 210 de motos, cada una con sus versiones reales), una calculadora de cuánto vehículo puedes pagar, una escalera y una ruleta de vehículos para entusiastas, y un historial que se guarda solo en tu navegador.
 
 Es una página estática: HTML, CSS y JavaScript sin frameworks, sin paso de build y sin dependencias.
 
@@ -51,13 +51,19 @@ El script parte de los JSON que ya existen para conservar las motos que no está
 
 ### Motos de 125 cc o menos
 
-No pagan impuesto, así que no están en la tabla del Ministerio. El valor de esas 20 referencias sale de 260 anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre, leídos en diciembre de 2026 y guardados en `data/muestra_mercado.json` (`motos_125`). El script lleva cada precio al kilometraje esperado, toma la mediana de cada año y, si un modelo más viejo queda valiendo más que uno más nuevo, promedia esos años:
+No pagan impuesto, así que no están en la tabla del Ministerio. El valor de 20 de esas referencias sale de 260 anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre, leídos en diciembre de 2026 y guardados en `data/muestra_mercado.json` (`motos_125`). El script lleva cada precio al kilometraje esperado, toma la mediana de cada año y, si un modelo más viejo queda valiendo más que uno más nuevo, promedia esos años:
 
 ```bash
 node scripts/precios-anuncios.mjs --escribir
 ```
 
 Límites: hay entre 2 y 33 anuncios por moto, son precios pedidos y no de cierre, y casi nunca dicen la variante, así que el valor es de la línea. Solo hay valor en los años con anuncio; entre dos años con dato la app interpola, y fuera de ese rango pide el precio de anuncios parecidos. La más floja es la Bajaj Platina 100, con dos anuncios (2009 y 2010). Para mejorarla, agrega anuncios a la lista y vuelve a correr el script.
+
+Otras 23 motos de 125 cc o menos (`MOTOS_SIN_AVALUO` en `scripts/lineas.mjs`) sacan su valor de los anuncios de "Anuncios comparables", con la misma cuenta. Tienen entre 5 y 34 anuncios cada una. Se agregan con:
+
+```bash
+node scripts/motos-sin-avaluo.mjs --escribir
+```
 
 ### Actualizar un precio puntual con la plantilla de Excel
 
@@ -67,7 +73,7 @@ Límites: hay entre 2 y 33 anuncios por moto, son precios pedidos y no de cierre
    | Columna | Qué va |
    |---|---|
    | `id` | Identificador único. Si la dejas vacía, se genera con marca, línea y versión |
-   | `tipo` | Carros: `sedán`, `hatchback`, `SUV`, `campero`, `pickup`, `deportivo`. Motos: `scooter`, `urbana`, `deportiva`, `naked`, `doble propósito`, `trabajo`, `crucero` |
+   | `tipo` | Carros: `sedán`, `hatchback`, `SUV`, `campero`, `pickup`, `deportivo`, `van`. Motos: `scooter`, `urbana`, `deportiva`, `naked`, `doble propósito`, `trabajo`, `crucero` |
    | `cilindraje_cc` | Centímetros cúbicos, por ejemplo `1998` |
    | `combustible` | `gasolina`, `diésel`, `híbrido`, `eléctrico`, `gas` o `sin confirmar` |
    | `2018`, `2019`… | Valor en pesos: sirven `45500000`, `45.500.000` y `45.500.000,00` |
@@ -109,7 +115,7 @@ Las fotos están en `img/` y sus créditos en `data/fotos.json`. Hay una por **l
 - Vienen de [Wikimedia Commons](https://commons.wikimedia.org/), [Unsplash](https://unsplash.com/) y [Pexels](https://www.pexels.com/), siempre con licencia libre (CC0, CC BY, CC BY-SA, dominio público, Unsplash License o Pexels License). Usar una foto sin verificar su licencia es un riesgo real aunque el proyecto sea personal y sin fines de lucro: los derechos de autor protegen la foto igual. Casi todas exigen **nombrar al autor**: no borres los créditos que muestra la app.
 - Las recorté y reduje a 640 px. Las que son CC BY-SA conservan esa misma licencia.
 - Para agregar o cambiar una, guarda el JPG en `img/`, escribe su entrada y corre `npm run validate`, que revisa que el archivo exista y dice qué líneas no tienen foto. No uses fotos de Google, concesionarios o portales de usados: tienen derechos de autor.
-- Si una línea no tiene foto propia, la app muestra la de un anuncio de CarroYa de esa línea, del mismo año o del más cercano (`data/fotos_anuncios.json`). El panel de anuncios también muestra una. **No tienen licencia libre**: son de quien publicó el anuncio, pueden mostrar placas, se cargan desde el servidor de CarroYa y dejarán de verse cuando la borre. Para quitarlas basta borrar ese archivo.
+- **La foto principal es la de un anuncio de CarroYa** de esa línea: en el catálogo, la del último año que tiene la línea; al elegir un año, la de ese año o el más cercano (`data/fotos_anuncios.json`). Si no hay o no carga, sale la de `img/`. Miré todas las del catálogo y descarté interiores, detalles, afiches y vehículos equivocados (`FOTOS_DESCARTADAS` en `scripts/ingerir-anuncios.mjs`); las de los demás años no las revisé una por una. **No tienen licencia libre**: son de quien publicó el anuncio, pueden mostrar placas, se cargan desde el servidor de CarroYa y dejarán de verse cuando la borre. Para quitarlas basta borrar ese archivo.
 - Si tampoco hay, o no carga, sale un dibujo y dice "Sin foto".
 
 ## Cómo editar los parámetros
@@ -166,15 +172,15 @@ Primero sube el proyecto a un repositorio de GitHub.
 
 ## Anuncios comparables
 
-`data/comparables.json` resume 42.020 anuncios de Mercado Libre y CarroYa (38.064 de carros y 3.956 de motos) por línea, versión y año: cuántos hay, mínimo, P25, mediana, P75 y máximo. No trae enlaces, títulos, vendedores ni placas.
+`data/comparables.json` resume 43.294 anuncios de Mercado Libre y CarroYa (38.253 de carros y 5.041 de motos) por línea, versión y año: cuántos hay, mínimo, P25, mediana, P75 y máximo. No trae enlaces, títulos, vendedores ni placas.
 
 - **Origen.** Son 52.285 registros que el autor del proyecto recogió con sus propios programas en diciembre de 2026. Esos programas y los archivos crudos no están en el repositorio: tienen nombres de vendedores y placas. Mercado Libre pide verificación contra robots y sus condiciones, o las de CarroYa, pueden no permitir este uso; quien publique la página debe revisarlo.
-- **Cómo se arma.** `npm run ingerir` lee `scraper/negociador5000_vehiculos.json`, reconoce marca, línea y versión en el texto y escribe el resumen. Descarta y cuenta: línea no reconocida (6.214), nuevos de 0 km (2.492), repetidos (857), taxis, blindados y dañados (392), sin año creíble (175), precio lejos de su línea (132) y precio absurdo (3). En las líneas que también son taxi quita los amarillos y los que piden más de 1,6 veces lo esperado, porque incluyen el cupo.
+- **Cómo se arma.** `npm run ingerir` lee `scraper/negociador5000_vehiculos.json`, reconoce marca, línea y versión en el texto y escribe el resumen. Descarta y cuenta: línea no reconocida (4.823), nuevos de 0 km (2.553), repetidos (876), taxis, blindados y dañados (392), sin año creíble (175), precio lejos de su línea (142), modelo que ya no se vendía ese año (27; los "Getz 2023" son HB20) y precio absurdo (3). En las líneas que también son taxi quita los amarillos y los que piden más de 1,6 veces lo esperado, porque incluyen el cupo.
 - **Cuáles son parecidos.** Los del mismo año; si hay menos de 8, también los de 1 y luego 2 años de diferencia, con el precio llevado al año buscado. El kilometraje no descarta anuncios: corrige el precio. Con menos de 5 no hay estadística.
 - **Versión o línea.** Primero los anuncios de la versión. Si no alcanzan, los de toda la línea, salvo que la estimación por avalúo se aleje más de 20 % de ellos: un GTI no cuesta lo mismo que el Golf del medio. El panel dice cuál se usó. Los años sin anuncios se corrigen lo mismo que el año con anuncios más cercano.
-- **Cobertura.** 747 versiones de carros y 93 de motos tienen mediana propia en algún año; 232 y 55 no tienen ninguna y siguen con la estimación. Hay 107 líneas fuera del catálogo que se pueden analizar pegando el anuncio, sin impuesto ni costo total.
+- **Cobertura.** 947 versiones de carros y 162 de motos tienen mediana de sus anuncios en algún año; 369 y 59 no tienen ninguna y siguen con la estimación. Hay 10 líneas fuera del catálogo que se pueden analizar pegando el anuncio, sin impuesto ni costo total.
 - **Negociación.** Se abre en el P25 (nunca por debajo de 80 % del techo), el objetivo es el punto medio y el techo es la mediana, o lo que piden si es menos, menos los papeles pendientes.
-- **Qué tan bien acierta.** Dejando por fuera una quinta parte de los anuncios cada vez, el error mediano frente al precio pedido baja de 6,9 % a 6,3 % en carros y de 6,3 % a 5,9 % en motos; quedan a menos de 15 % el 85 % y el 86 %. Contra 53 valores de Fasecolda baja de 5,7 % a 4,7 %, aunque quedan a menos de 10 % 38 casos y antes eran 41.
+- **Qué tan bien acierta.** (Medido antes de agregar las líneas nuevas.) Dejando por fuera una quinta parte de los anuncios cada vez, el error mediano frente al precio pedido baja de 6,9 % a 6,3 % en carros y de 6,3 % a 5,9 % en motos; quedan a menos de 15 % el 85 % y el 86 %. Contra 53 valores de Fasecolda baja de 5,7 % a 4,7 %, aunque quedan a menos de 10 % 38 casos y antes eran 41.
 - **Límites.** Son precios pedidos, no de cierre. La cifra de la prueba anterior no es del todo independiente: la estimación vieja usó anuncios de los mismos portales. CarroYa no siempre dice la versión, y un anuncio puede contar para varias con el mismo nombre.
 
 ## Precio de mercado estimado
@@ -188,7 +194,7 @@ El avalúo oficial es la base del impuesto, no un precio de venta, y casi siempr
 - **Qué factor se usa.** El de la versión si tiene 3 anuncios o más (primero los que nombran la versión; si no alcanzan, también los que no la aclaran y podrían ser ella); si no, el de su línea con 2 o más; si no, el general (`factor_avaluo_mercado`). Los calcula `node scripts/calibrar-mercado.mjs --escribir` y quedan en `data/factores_mercado.json`.
 - **Recorrido normal.** El precio del catálogo es el de un vehículo con 11.000 km por año (carros) o 6.500 (motos), la mediana de los anuncios. Antes se suponían 15.000 y 12.000, y por eso los precios salían bajos.
 - **Corrección por año.** Un solo factor dejaba mal algunos años: el Mazda 6 de 2010 a 2012 salía alto y el de 2018 a 2020, bajo. Ahora cada línea se compara con sus anuncios de ese año y los vecinos; con pocos anuncios la corrección pesa menos. Una versión con factor propio tampoco se sale de lo que piden por su línea ese año, si hay 5 anuncios o más. Y un modelo más nuevo de la misma versión nunca queda más barato que el anterior.
-- **Cobertura.** 153 de 154 líneas de carros y 104 de 104 de motos de más de 125 cc tienen factor de línea. Falta el Chery Tiggo. Con menos de 5 anuncios el resultado avisa que puede fallar. El resto usa el general y su veredicto sale como **provisional**, con el aviso de buscar anuncios parecidos.
+- **Cobertura.** 153 líneas de carros y 104 de motos de más de 125 cc tienen factor calculado con esta muestra. Las que se agregaron después, y el Chery Tiggo, lo sacan de los anuncios de `data/comparables.json`: mediana de lo que piden ÷ mediana de sus avalúos (`completarFactores` en `js/mercado.js`). A más de 5 años del anuncio más cercano usan el factor general. Con menos de 5 anuncios el resultado avisa que puede fallar. El resto usa el general y su veredicto sale como **provisional**, con el aviso de buscar anuncios parecidos.
 - **Por qué bastan 2 anuncios.** Antes se pedían 5, y el Mazda MX-5 de 2011 salía en $50 millones cuando lo piden entre $78 y $98. Probado con la muestra del 23 de diciembre, el error mediano con 2 anuncios es de 10 % en carros y 9 % en motos, contra 11 % del factor general. En los carros los errores grandes son parecidos, por eso el aviso.
 - **Qué tan bien acierta.** Calculando con una parte de los anuncios y probando con los demás, el error mediano frente al precio pedido fue de 7 % en carros y en motos, y cerca de 8 de cada 10 quedaron a menos de 15 %. Con el factor único anterior era de 11 % en carros y 16 % en motos. La corrección por año casi no cambia ese promedio, pero baja de 72 a 42 (de 1.181) los casos de línea y año en carros que quedaban a más de 15 % de lo que piden, y de 8 a 4 (de 148) en motos.
 - **Comparación con Fasecolda.** Se compararon 13 casos de línea y año (Mazda 6 y CX-5, Renault Sandero, Chevrolet Onix, Nissan March y Versa, Hyundai Tucson) con valores de la guía de enero de 2026, vistos en resúmenes de un buscador. La diferencia típica fue de 4 %; las mayores, 19 % por debajo en el Tucson 2024 y 15 % en el Mazda 6 2016 (por debajo) y el Sandero 2020 (por encima). Es una muestra pequeña, solo de carros, y esos valores no entran en el cálculo. La consulta oficial usa reCAPTCHA y sus condiciones prohíben reproducirla, así que no se automatizó.
@@ -286,6 +292,7 @@ scripts/calibrar-mercado.mjs  Calcula los factores de avalúo a precio de mercad
 scripts/ingerir-anuncios.mjs  Limpia los anuncios crudos y arma data/comparables.json
 scripts/cruzar_precios.py     Cruza precios publicados con la guía usando Pandas
 scripts/precios-anuncios.mjs  Pone precio a las motos de 125 cc o menos con anuncios
+scripts/motos-sin-avaluo.mjs  Agrega otras motos de 125 cc o menos con los anuncios ingeridos
 js/storage.js       Historial en localStorage
 data/               Precios, parámetros, vehículos de entusiasta y créditos de fotos
 img/                Fotos
@@ -315,12 +322,15 @@ tests/              Pruebas con node:test y unittest
 - **Pie de página.** Siempre dice que la base es el avalúo del Ministerio de Transporte, no un precio de mercado, y que las matrículas son de Risaralda y Boyacá, no de todo el país.
 - **Catálogo.** Muestra una tarjeta por línea. El filtro de presupuesto deja las líneas que tienen al menos un año por debajo de ese valor.
 - **Versiones y años del catálogo.** Los carros y las motos de más de 125 cc salen del cruce entre el avalúo oficial y las matrículas; las motos de 125 cc o menos, de una muestra de anuncios, y sus años son los que tienen anuncio.
+- **Qué líneas se agregaron.** En diciembre de 2026 entraron 125 líneas de carros y 86 de motos: las que tienen avalúo oficial en años que coinciden con sus anuncios y al menos 10 anuncios (carros) o 5 (motos). Las 23 motos de 125 cc o menos no tienen avalúo. Quedaron por fuera los eléctricos (Audi E-tron, BMW iX1 e iX3, BYD Yuan, Tesla Model 3, Volvo EX30), porque el cruce usa el cilindraje, y otras líneas con pocos anuncios o precios que no cuadraban.
+- **Años de cinco motos.** AKT CR4 200, CFMoto 450SR y 675SR, Ducati Diavel y Kawasaki ER-6N no aparecen en las matrículas que uso. Sus años son los de sus anuncios.
+- **Vans.** Chevrolet N300, Kia Carens, Renault Kangoo y Scenic y Suzuki Ertiga son del tipo `van`. Usan la tarifa de SOAT y el consumo de las camionetas, que es un supuesto.
 - **Combustible deducido.** La tabla oficial no trae el combustible: lo deduzco del cilindraje y del modelo (por ejemplo, el motor de 2,4 y 2,8 litros de la Toyota Hilux solo existió diésel). Donde un cilindraje existió con dos combustibles, la app muestra "sin confirmar".
 - **Híbridos y su año de llegada.** La tabla oficial trae valores para híbridos desde 2003 aunque el modelo no existiera. Los limité a un piso por línea (en general 2019, con excepciones como el Ford Fusion Hybrid desde 2013 o el Jeep Wrangler 4xe desde 2021): es un criterio propio basado en cuándo se lanzó cada híbrido, no una fecha de importación verificada en Colombia. Sus matrículas solo se muestran si el nombre dice que es híbrido, porque los registros no traen el combustible.
 - **Cilindraje de motos.** Cuando la misma moto aparece con dos cilindrajes casi iguales (por ejemplo 149 y 150 cc por redondeo), se deja una sola referencia; si el motor realmente cambió, queda como versión aparte.
-- **Fotos ilustrativas.** La foto es de la línea, a veces de otro mercado: el año, la versión, el color o el nombre comercial pueden variar (por ejemplo, Dacia en vez de Renault). Algunas son de un modelo hermano: Benelli TNT 135 (TNT 125), Bajaj Platina 100 (Platina 110), Hero Eco Deluxe (HF 100), Yamaha Crypton (T110C), Yamaha SZ-RR (SZ X), Honda CB Hornet 160R (CB160F) y KTM 390 Adventure (versión R de 2027).
+- **Fotos ilustrativas.** La foto es de otro vehículo de la misma línea. Entre las de `img/`, que son la reserva, algunas son de otro mercado: el año, la versión, el color o el nombre comercial pueden variar (por ejemplo, Dacia en vez de Renault). Algunas son de un modelo hermano: Benelli TNT 135 (TNT 125), Bajaj Platina 100 (Platina 110), Hero Eco Deluxe (HF 100), Yamaha Crypton (T110C), Yamaha SZ-RR (SZ X), Honda CB Hornet 160R (CB160F) y KTM 390 Adventure (versión R de 2027).
 - **Pegar un anuncio.** El texto se lee en el navegador y no se envía. De un enlace solo se saca el nombre, porque la app no abre la página. Lo que no reconoce lo deja vacío: no adivina.
-- **Líneas sin foto con licencia.** De los 154 carros solo el Chery Tiggo no tiene: la que había era de un Tiggo 3x. En 17 motos no encontré una con licencia libre que mostrara bien ese modelo; ahí sale la foto de un anuncio de CarroYa o, si no hay, el dibujo. `npm run validate` las lista.
+- **Fotos de CarroYa primero.** El autor del proyecto las prefirió porque muestran el vehículo como se vende en Colombia. No tienen licencia libre. Las líneas agregadas en diciembre de 2026 no tienen foto en `img/`: si la de CarroYa deja de existir, sale el dibujo. `npm run validate` las lista.
 - **Más fotos del modelo.** Todas las líneas tienen un botón que abre Google Imágenes en otra pestaña con la marca y la línea ya escritas. La app no copia ni previsualiza esas fotos, porque son de sus autores. Google solo recibe esa búsqueda si alguien toca el botón; no se envían el precio, los kilómetros ni la ciudad.
 - **Matrículas.** "Matrículas con ese nombre" suma Risaralda y Boyacá, no todo el país, y no separa caja ni combustible. Sirve para ver qué versiones son comunes, no como cifra de ventas.
 - **Años de cada versión.** Si las matrículas nombran la versión, uso sus años. Si no, uso los del motor o los de la línea, que son menos precisos: algunos rangos quedan más amplios que la realidad, como los de ciertas Toyota Hilux 2.4.
@@ -340,7 +350,8 @@ tests/              Pruebas con node:test y unittest
 ## Próximos pasos
 
 - Pedir a Fasecolda permiso o acceso para comparar todas las líneas con su Guía de Valores.
-- Ampliar la muestra de motos: 21 líneas de más de 125 cc tienen menos de 5 anuncios.
+- Ampliar la muestra de motos: 29 líneas no tienen anuncios suficientes para sacar la mediana de ningún año.
+- Agregar los eléctricos, que necesitan un cruce que no dependa del cilindraje.
 - Conseguir fotos con licencia libre de las líneas que hoy quedan "Sin foto".
 - Consultar valores por placa mediante una API autorizada.
 - Agregar un *service worker* para abrir la versión publicada sin conexión.

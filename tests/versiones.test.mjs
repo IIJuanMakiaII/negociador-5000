@@ -1,3 +1,4 @@
+import { MOTOS_SIN_AVALUO } from '../scripts/lineas.mjs';
 import { tituloVeredicto } from '../js/format.js';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -146,8 +147,12 @@ describe('del avalúo al precio de mercado', () => {
     const motos = leer('motos');
     assert.deepEqual(aplicar(motos, muestra, ajusteMoto(config, muestra.fecha), config.redondeo_cop.valor), motos);
     const deAnuncios = motos.filter((r) => r.base_valor === 'anuncios');
-    assert.equal(deAnuncios.length, 20);
-    assert.equal(deAnuncios.reduce((n, r) => n + r.anuncios, 0), muestra.anuncios.length);
+    const lineas = new Set(MOTOS_SIN_AVALUO.map(([marca, linea]) => `${marca}|${linea}`));
+    const [ingeridas, muestreadas] = [true, false].map((x) => deAnuncios.filter((r) => lineas.has(`${r.marca}|${r.linea}`) === x));
+    assert.equal(muestreadas.length, 20);
+    assert.equal(muestreadas.reduce((n, r) => n + r.anuncios, 0), muestra.anuncios.length);
+    assert.equal(ingeridas.length, lineas.size);
+    assert.ok(ingeridas.every((r) => r.anuncios >= 5));
     assert.ok(deAnuncios.every((r) => r.cilindraje_cc <= 125 && !r.es_ejemplo));
   });
   test('una moto con precio de anuncios no recibe el factor del avalúo, y lo dice', () => {

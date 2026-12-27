@@ -34,6 +34,10 @@ const CARROCERIAS = {
     vidrios: 'M64 36 L66 20 L96 20 L96 36 Z M101 20 L130 20 L130 36 L101 36 Z M135 20 L156 20 L158 36 L135 36 Z',
     extra: '<circle cx="186" cy="40" r="9" fill="#0b1220" stroke="var(--texto)" stroke-opacity=".5" stroke-width="2"/>',
   },
+  van: {
+    cuerpo: 'M10 60 L11 48 Q12 43 19 41 L42 35 L62 15 Q65 12 70 12 L176 12 Q183 12 185 18 L191 46 Q192 50 192 54 L192 60 Z',
+    vidrios: 'M50 35 L67 18 L92 18 L92 35 Z M97 18 L132 18 L132 35 L97 35 Z M137 18 L174 18 L179 35 L137 35 Z',
+  },
   pickup: {
     cuerpo: 'M10 60 L11 47 Q12 42 19 41 L52 37 L66 21 Q69 18 74 18 L108 18 Q112 18 114 22 L118 40 L192 40 L192 60 Z',
     vidrios: 'M60 36 L70 22 L92 22 L92 36 Z M97 22 L108 22 L112 36 L97 36 Z',

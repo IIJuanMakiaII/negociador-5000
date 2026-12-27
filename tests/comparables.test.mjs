@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import * as k from '../js/comparables.js';
 import * as c from '../js/calc.js';
 import * as f from '../js/format.js';
-import { conMercado } from '../js/mercado.js';
+import { completarFactores, conMercado } from '../js/mercado.js';
 import { fotoDeAnuncio } from '../js/data.js';
-import { leerAnuncio, prepararLineas } from '../js/reconocer.js';
+import { leerAnuncio, prepararLineas, reconocerLinea } from '../js/reconocer.js';
 import { acortarFoto, kmCreible, limpiar } from '../scripts/ingerir-anuncios.mjs';
 
 const leer = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
@@ -49,7 +49,7 @@ describe('dentro del análisis', () => {
   const config = leer('config');
   const base = { id: 'a', marca: 'X', linea: 'Y', version: 'Z', tipo: 'sedán', cilindraje_cc: 1600, valores_cop: { 2019: 40e6, 2020: 40e6 }, valores_verificados: true };
   const fila = [12, 0, 50e6, 54e6, 60e6, 66e6, 75e6];
-  const con = (linea) => conMercado([base], { general: 1.2, comparables: { 'X|Y': linea }, redondeo: 10000 })[0];
+  const con = (linea) => conMercado([base], { general: 1.2, propios: { lineas: { 'X|Y': { factor: 1.2, anuncios: 9 } } }, comparables: { 'X|Y': linea }, redondeo: 10000 })[0];
   test('la mediana de la versión reemplaza la estimación; la de la línea solo si es parecida', () => {
     assert.equal(con({ versiones: { a: { 2020: fila } } }).precios_cop[2020], 60e6);
     // Estimado 48 M contra 70 M de la línea: 31 % de diferencia, pasa del límite de 20 %.
@@ -132,4 +132,32 @@ describe('datos entregados', () => {
     const o = { general: 1.25, propios: leer('factores_mercado').motos, redondeo: 10000 };
     assert.deepEqual(conMercado(leer('motos'), { ...o, comparables: null }), conMercado(leer('motos'), o));
   });
+});
+
+describe('líneas agregadas con los anuncios', () => {
+  const catalogo = ['carros', 'motos'].flatMap((tipo) => [...Map.groupBy(leer(tipo), (r) => `${r.marca}|${r.linea}`).values()].map(([r]) => ({ marca: r.marca, linea: r.linea, tipo })));
+  const preparadas = prepararLineas(catalogo);
+  const linea = (texto) => reconocerLinea(texto, preparadas)?.linea;
+  test('no se confunden con la línea de nombre parecido', () => {
+    for (const [texto, esperada] of [
+      ['Toyota Yaris Cross 2024', 'Yaris Cross'], ['Toyota Yaris 2019', 'Yaris'], ['Suzuki Swift Dzire 2020', 'Dzire'], ['Suzuki Swift 2020', 'Swift'],
+      ['Hyundai Accent 2022 Hb20s 1.6', 'HB20S'], ['Hyundai HB20 2024', 'HB20'], ['Hyundai Accent 2016', 'Accent'],
+      ['Land Rover Discovery Sport 2019', 'Discovery Sport'], ['Land Rover Discovery 2015', 'Discovery'], ['Peugeot 308 2017', '308'],
+      ['Bajaj Pulsar N125 2026', 'Pulsar N125'], ['Bajaj Pulsar NS125 2022', 'Pulsar NS125'], ['Victory MRX 125 2022', 'MRX 125'],
+    ]) assert.equal(linea(texto), esperada, texto);
+  });
+  test('una línea sin factor propio lo saca de sus anuncios, y lejos de ellos usa el general', () => {
+    const ref = { id: 'a', marca: 'X', linea: 'Y', valores_cop: { 2010: 10e6, 2019: 20e6, 2020: 20e6 } };
+    const con = completarFactores([ref], { general: 1.2, propios: null, comparables: { 'X|Y': { anuncios: 9, anios: { 2020: [9, 0, 30e6, 35e6, 40e6, 45e6, 50e6] } } } });
+    assert.equal(con.lineas['X|Y'].factor, 2);
+    assert.equal(con.anios['X|Y'][2019].factor, 1);
+    cerca(con.anios['X|Y'][2010].factor, 0.6);
+    assert.deepEqual(con.anios['X|Y'][2020].rango, [35e6, 50e6]);
+  });
+  test('un factor propio no se toca', () => {
+    const propios = { lineas: { 'X|Y': { factor: 1.5 } } };
+    const ref = { id: 'a', marca: 'X', linea: 'Y', valores_cop: { 2020: 20e6 } };
+    assert.equal(completarFactores([ref], { general: 1.2, propios, comparables: { 'X|Y': { anios: { 2020: [9, 0, 1, 2, 3, 4, 5] } } } }).lineas['X|Y'].factor, 1.5);
+  });
+  test('sin año, la foto es la del modelo más nuevo', () => assert.equal(fotoDeAnuncio({ base: 'b/', carros: { 'X|Y': { 2018: 'u_1', 2021: 'u_2' } } }, 'carros', 'X|Y').anio, 2021));
 });
