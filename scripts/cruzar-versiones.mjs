@@ -1,6 +1,6 @@
 // Cruza la tabla oficial de avalúos con las matrículas reales y arma data/carros.json y data/motos.json.
 // Uso: node scripts/cruzar-versiones.mjs <carpeta con tablas.json, p_x9pp-pcn5.json y p_em3d-hmim.json> [--escribir]
-// El README (sección "De dónde salen las versiones y los precios") explica de dónde sale cada archivo.
+// docs/METODOLOGIA.md (sección "De dónde salen las versiones y los precios") explica de dónde sale cada archivo.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -292,7 +292,7 @@ export const serializar = (lista) => `[\n${lista.map((r) => JSON.stringify(r)).j
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [carpeta, opcion] = process.argv.slice(2);
-  if (!carpeta) { console.error('Falta la carpeta con las fuentes. Mira el README, sección "De dónde salen las versiones y los precios".'); process.exit(1); }
+  if (!carpeta) { console.error('Falta la carpeta con las fuentes. Mira docs/METODOLOGIA.md, sección "De dónde salen las versiones y los precios".'); process.exit(1); }
   const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
   const datos = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
   const tablas = json(path.join(carpeta, 'tablas.json'));

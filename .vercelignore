@@ -3,6 +3,7 @@ data/muestra_mercado.json
 scripts
 tests
 data-templates
+docs
 
 # Anuncios crudos y resultados locales: nunca se publican.
 scraper/
