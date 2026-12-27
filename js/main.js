@@ -535,7 +535,7 @@ function pintarHistorial() {
 
 /* ---------- Modo ---------- */
 
-const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Los precios que muestra la app son estimados: ese avalúo multiplicado por lo que piden de más en anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre leídos el 22 y 23 de diciembre de 2026. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
+const PIE = 'Versiones y valores: Ministerio de Transporte, Resolución 20263040049505 de 2026, avalúo para el impuesto de 2027. Los precios que muestra la app son estimados: ese avalúo multiplicado por lo que piden de más en anuncios de VendeTuNave, CarroYa, TuCarro y Mercado Libre leídos entre el 22 y el 27 de diciembre de 2026. Años y matrículas: registros públicos de Risaralda y Boyacá en datos.gov.co (CC BY-SA 4.0); no son el total del país.';
 const PIE_MOTOS = ' Las motos de 125 cc o menos no están en esa tabla: su precio sale directamente de los anuncios.';
 
 function pintarModo() {

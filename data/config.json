@@ -43,18 +43,18 @@
     "fuente": "Supuesto del proyecto"
   },
   "km_esperados_por_anio_carro": {
-    "valor": 15000,
+    "valor": 11000,
     "unidad": "km/año",
-    "descripcion": "Recorrido anual esperado de un carro particular",
-    "verificado": false,
-    "fuente": "Supuesto del proyecto"
+    "descripcion": "Recorrido anual normal de un carro particular",
+    "verificado": true,
+    "fuente": "Mediana de km por año en 13.541 anuncios de data/muestra_mercado.json, diciembre de 2026"
   },
   "km_esperados_por_anio_moto": {
-    "valor": 12000,
+    "valor": 6500,
     "unidad": "km/año",
-    "descripcion": "Recorrido anual esperado de una moto",
-    "verificado": false,
-    "fuente": "Supuesto del proyecto"
+    "descripcion": "Recorrido anual normal de una moto",
+    "verificado": true,
+    "fuente": "Mediana de km por año en 890 anuncios de data/muestra_mercado.json, diciembre de 2026"
   },
   "ajuste_por_km": {
     "valor": {
@@ -96,8 +96,8 @@
   },
   "factor_avaluo_mercado": {
     "valor": {
-      "carros": 1.24,
-      "motos": 1.21
+      "carros": 1.3,
+      "motos": 1.27
     },
     "unidad": "precio pedido / avalúo ajustado por km",
     "descripcion": "Paso del avalúo oficial al precio de mercado cuando la línea no tiene suficientes anuncios. Las demás usan su propio factor (data/factores_mercado.json)",

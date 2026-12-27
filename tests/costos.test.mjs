@@ -5,6 +5,9 @@ import { analizarOferta } from '../js/calc.js';
 import * as co from '../js/costos.js';
 
 const config = JSON.parse(readFileSync(new URL('../data/config.json', import.meta.url), 'utf8'));
+// Recorrido fijo para que las cuentas hechas a mano no cambien cuando se recalcula con anuncios nuevos.
+config.km_esperados_por_anio_carro.valor = 15000;
+config.km_esperados_por_anio_moto.valor = 12000;
 const ANIO = 2026;
 const ref = (x = {}) => {
   const valores = { 2015: 20e6, 2016: 22e6, 2017: 24e6, 2018: 26e6, 2019: 30e6, 2020: 34e6 };

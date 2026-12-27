@@ -12,6 +12,8 @@ import { analizarOferta, calcularMercado, validarFormulario } from '../js/calc.j
 
 const leer = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
 const config = leer('config');
+// Recorrido fijo para que las cuentas hechas a mano no cambien cuando se recalcula con anuncios nuevos.
+const configFija = { ...config, km_esperados_por_anio_carro: { ...config.km_esperados_por_anio_carro, valor: 15000 }, km_esperados_por_anio_moto: { ...config.km_esperados_por_anio_moto, valor: 12000 } };
 
 describe('leer el nombre oficial', () => {
   test('caja y tracción', () => {
@@ -94,7 +96,7 @@ describe('del avalúo al precio de mercado', () => {
   });
   const referencia = { id: 'x', marca: 'A', linea: 'B', version: 'C', tipo: 'sedán', cilindraje_cc: 1600, combustible: 'gasolina', valores_cop: { 2020: 40e6 }, es_ejemplo: false };
   const papeles = { soat: 'si', revision: 'si', impuestos: 'no', traspaso: 'si', multas: 'no', prenda: 'no' };
-  const analizar = (c, otra) => analizarOferta({ modo: 'carros', referencia, ...otra, config, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles, ...c } });
+  const analizar = (c, otra) => analizarOferta({ modo: 'carros', referencia, ...otra, config: configFija, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles, ...c } });
   test('el veredicto usa el mercado, y el impuesto sigue usando el avalúo', () => {
     const r = analizar();
     assert.equal(r.valorAjustado, 40e6 * config.factor_avaluo_mercado.valor.carros);
@@ -243,6 +245,13 @@ describe('precio de mercado por versión y línea', () => {
     }
     assert.deepEqual(validarFactores(guardados, { carros: leer('carros'), motos: leer('motos') }), []);
   });
+  test('el recorrido anual de la app es el de los anuncios', () => {
+    const muestra = leer('muestra_mercado');
+    for (const [modo, clave] of [['carros', 'km_esperados_por_anio_carro'], ['motos', 'km_esperados_por_anio_moto']]) {
+      const real = mediana(muestra[modo].filter((a) => a.km >= 500 && a.anio < 2026).map((a) => a.km / (2026 - a.anio)));
+      assert.ok(Math.abs(config[clave].valor / real - 1) < 0.1, `${clave}: ${config[clave].valor} frente a ${Math.round(real)}`);
+    }
+  });
   test('rechaza factores dañados', () => {
     const f = leer('factores_mercado');
     f.carros.lineas['No|Existe'] = { factor: 9, anuncios: 1 };
@@ -251,7 +260,7 @@ describe('precio de mercado por versión y línea', () => {
   test('la app usa el factor propio y conserva el impuesto sobre el avalúo', () => {
     const papeles = { soat: 'si', revision: 'si', impuestos: 'no', traspaso: 'si', multas: 'no', prenda: 'no' };
     const base = { ...ref('a', 'X', { 2020: 40e6 }), version: 'V', tipo: 'sedán', cilindraje_cc: 1600, combustible: 'gasolina' };
-    const analizar = (referencia) => analizarOferta({ modo: 'carros', referencia, config, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles } });
+    const analizar = (referencia) => analizarOferta({ modo: 'carros', referencia, config: configFija, anioActual: 2026, entrada: { anio: 2020, km: 90000, color: 'Blanco', precio: 50e6, papeles } });
     const r = analizar(conMercado([base], { general: 1.25, propios, redondeo: 10000 })[0]);
     assert.equal(r.valorAjustado, 60e6);
     assert.equal(r.costos.impuestos, analizar(base).costos.impuestos);

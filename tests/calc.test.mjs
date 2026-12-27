@@ -5,6 +5,8 @@ import * as c from '../js/calc.js';
 import { construirInforme, construirResumen, leerEntero, anioBogota, nombreInforme } from '../js/format.js';
 
 const config = JSON.parse(readFileSync(new URL('../data/config.json', import.meta.url)));
+// Recorrido fijo para que las cuentas hechas a mano no cambien cuando se recalcula con anuncios nuevos.
+config.km_esperados_por_anio_carro.valor = 15000;
 const U = { alerta_bajo: 0.8, buena: 0.92, justo: 1.05, alto: 1.15 };
 const F = { apertura: 0.88, objetivo: 0.94, techo: 1 };
 const cerca = (real, esperado, tol = 0.01) => assert.ok(Math.abs(real - esperado) <= tol, `${real} ≠ ${esperado}`);

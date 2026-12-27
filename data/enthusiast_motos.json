@@ -9,7 +9,7 @@
       },
       {
         "id": "bajaj-discover-125-st",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "Cómoda para el diario y fácil de mantener."
       },
       {
@@ -29,7 +29,7 @@
       },
       {
         "id": "bajaj-avenger-220-estandar",
-        "anio": 2016,
+        "anio": 2015,
         "por_que": "Una crucero cómoda para andar sin afán."
       }
     ]
@@ -49,7 +49,7 @@
       },
       {
         "id": "yamaha-fz-estandar",
-        "anio": 2022,
+        "anio": 2021,
         "por_que": "Postura cómoda y cara de moto grande."
       },
       {
@@ -64,7 +64,7 @@
       },
       {
         "id": "honda-cbr250r-estandar",
-        "anio": 2016,
+        "anio": 2014,
         "por_que": "Deportiva cómoda para todos los días."
       }
     ]
@@ -93,11 +93,6 @@
         "por_que": "Carenado completo a precio de urbana."
       },
       {
-        "id": "yamaha-mt-15-estandar",
-        "anio": 2024,
-        "por_que": "Chasis de R15 sin carenado: puro nervio."
-      },
-      {
         "id": "vespa-primavera-150-estandar",
         "anio": 2015,
         "por_que": "Carrocería de acero y estilo que no pasa de moda."
@@ -119,7 +114,7 @@
       },
       {
         "id": "yamaha-mt-03-estandar",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "Dos cilindros por el precio de una monocilíndrica nueva."
       },
       {
@@ -129,7 +124,7 @@
       },
       {
         "id": "royal-enfield-himalayan-estandar-411-cc",
-        "anio": 2025,
+        "anio": 2024,
         "por_que": "Hecha para viajar despacio y lejos."
       },
       {
@@ -141,6 +136,11 @@
         "id": "yamaha-yzf-r3-estandar",
         "anio": 2017,
         "por_que": "Deportiva de verdad que se deja usar a diario."
+      },
+      {
+        "id": "yamaha-mt-15-estandar",
+        "anio": 2024,
+        "por_que": "Chasis de R15 sin carenado: puro nervio."
       }
     ]
   },
@@ -149,7 +149,7 @@
     "opciones": [
       {
         "id": "yamaha-mt-03-estandar",
-        "anio": 2023,
+        "anio": 2022,
         "por_que": "Dos cilindros que piden revoluciones."
       },
       {
@@ -159,7 +159,7 @@
       },
       {
         "id": "ktm-390-duke-estandar",
-        "anio": 2023,
+        "anio": 2022,
         "por_que": "Una moto chica con genio de grande."
       },
       {
@@ -174,7 +174,7 @@
       },
       {
         "id": "kawasaki-z650-estandar",
-        "anio": 2015,
+        "anio": 2014,
         "por_que": "Ágil y dócil para dar el salto a media cilindrada."
       }
     ]
@@ -184,7 +184,7 @@
     "opciones": [
       {
         "id": "yamaha-mt-07-estandar",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "El bicilíndrico más divertido de su rango."
       },
       {
@@ -194,7 +194,7 @@
       },
       {
         "id": "harley-davidson-iron-883-estandar",
-        "anio": 2014,
+        "anio": 2013,
         "por_que": "V-twin, poco cromo y mucha personalidad."
       },
       {
@@ -204,7 +204,7 @@
       },
       {
         "id": "suzuki-dr650-estandar",
-        "anio": 2018,
+        "anio": 2017,
         "por_que": "Simple y dura para dar la vuelta a Suramérica."
       },
       {
@@ -229,7 +229,7 @@
       },
       {
         "id": "yamaha-tenere-700-estandar",
-        "anio": 2025,
+        "anio": 2023,
         "por_que": "Nacida para el desierto y feliz en la trocha."
       },
       {
@@ -269,12 +269,12 @@
       },
       {
         "id": "bmw-r-1250-gs-adventure",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "El bóxer viajero de referencia."
       },
       {
         "id": "harley-davidson-street-glide-st",
-        "anio": 2017,
+        "anio": 2016,
         "por_que": "Kilómetros de autopista con música."
       }
     ]
@@ -294,7 +294,7 @@
       },
       {
         "id": "harley-davidson-street-glide-st",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "La gran turismo estadounidense por excelencia."
       },
       {

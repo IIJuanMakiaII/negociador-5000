@@ -8,19 +8,9 @@
         "por_que": "Liviano, simple y con una comunidad enorme que lo restaura y lo modifica."
       },
       {
-        "id": "chevrolet-spark-life-lujo-1.0-mt",
-        "anio": 2015,
-        "por_que": "Pequeño y ágil: buena escuela para sacarle jugo a un motor chico."
-      },
-      {
         "id": "chevrolet-aveo-sd-1.6-at",
-        "anio": 2008,
+        "anio": 2007,
         "por_que": "Mecánica conocida por todos los talleres del país."
-      },
-      {
-        "id": "hyundai-i10-gl-1.1-mt",
-        "anio": 2009,
-        "por_que": "Liviano y económico, ideal para empezar."
       },
       {
         "id": "nissan-tiida-sd-miio-1.8-at",
@@ -33,24 +23,24 @@
     "escalon_cop": 30000000,
     "opciones": [
       {
-        "id": "renault-clio-ii-style-1.1-mt",
-        "anio": 2016,
-        "por_que": "Chasis francés que copia bien la carretera y pesa poco."
-      },
-      {
         "id": "suzuki-alto-k10-1.0",
-        "anio": 2017,
+        "anio": 2016,
         "por_que": "Muy liviano: consumo mínimo y mantenimiento simple."
       },
       {
-        "id": "suzuki-swift-hb-gl-1.2-mt",
-        "anio": 2014,
-        "por_que": "Dirección rápida y mucha diversión por kilo."
+        "id": "ford-fiesta-titanium-1.6-at",
+        "anio": 2013,
+        "por_que": "La dirección más comunicativa de su categoría."
       },
       {
-        "id": "ford-fiesta-titanium-1.6-at",
-        "anio": 2014,
-        "por_que": "La dirección más comunicativa de su categoría."
+        "id": "chevrolet-spark-life-lujo-1.0-mt",
+        "anio": 2015,
+        "por_que": "Pequeño y ágil: buena escuela para sacarle jugo a un motor chico."
+      },
+      {
+        "id": "hyundai-i10-gl-1.1-mt",
+        "anio": 2009,
+        "por_que": "Liviano y económico, ideal para empezar."
       }
     ]
   },
@@ -79,7 +69,7 @@
       },
       {
         "id": "kia-picanto-lx-1.2",
-        "anio": 2017,
+        "anio": 2016,
         "por_que": "Dirección rápida para colarse en la ciudad."
       },
       {
@@ -91,6 +81,16 @@
         "id": "ford-focus-titanium-2.0-at",
         "anio": 2014,
         "por_que": "Suspensión trasera independiente: de los que mejor curvean."
+      },
+      {
+        "id": "renault-clio-ii-style-1.1-mt",
+        "anio": 2016,
+        "por_que": "Chasis francés que copia bien la carretera y pesa poco."
+      },
+      {
+        "id": "suzuki-swift-hb-gl-1.2-mt",
+        "anio": 2014,
+        "por_que": "Dirección rápida y mucha diversión por kilo."
       }
     ]
   },
@@ -99,12 +99,12 @@
     "opciones": [
       {
         "id": "mazda-2-grand-touring-1.5-at",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "Caja y chasis afinados para disfrutar sin gastar de más."
       },
       {
         "id": "mazda-3-sedan-prime-2.0-mt",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "El sedán que puso el buen manejo al alcance de más gente."
       },
       {
@@ -119,7 +119,7 @@
       },
       {
         "id": "seat-ibiza-style-1.6-at",
-        "anio": 2022,
+        "anio": 2021,
         "por_que": "Pisada firme y aspecto deportivo."
       }
     ]
@@ -129,7 +129,7 @@
     "opciones": [
       {
         "id": "mazda-3-grand-touring-2.0",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "Interior que se siente de otra gama."
       },
       {
@@ -178,13 +178,8 @@
         "por_que": "Largueros, reductora y tamaño mínimo: un 4x4 puro."
       },
       {
-        "id": "subaru-wrx-2.0-4x4-mt",
-        "anio": 2021,
-        "por_que": "Turbo, caja manual y tracción integral."
-      },
-      {
         "id": "bmw-serie-1-118i-1.5",
-        "anio": 2021,
+        "anio": 2020,
         "por_que": "Compacto premium con mucho aplomo."
       }
     ]
@@ -199,12 +194,12 @@
       },
       {
         "id": "volkswagen-jetta-r-line-1.4",
-        "anio": 2026,
+        "anio": 2025,
         "por_que": "Turbo, baúl de sedán y aire deportivo."
       },
       {
         "id": "toyota-hilux-doble-cabina-diesel-2.8-4x4-at",
-        "anio": 2014,
+        "anio": 2013,
         "por_que": "Diésel, 4x4 y fama de indestructible."
       },
       {
@@ -216,6 +211,11 @@
         "id": "ford-mustang-gt-premium-5.0-at",
         "anio": 2019,
         "por_que": "V8 aspirado y tracción trasera."
+      },
+      {
+        "id": "subaru-wrx-2.0-4x4-mt",
+        "anio": 2021,
+        "por_que": "Turbo, caja manual y tracción integral."
       }
     ]
   },
@@ -234,17 +234,12 @@
       },
       {
         "id": "jeep-wrangler-unlimited-sport-3.6-4x4-mt",
-        "anio": 2019,
+        "anio": 2018,
         "por_que": "El 4x4 más fácil de modificar."
       },
       {
-        "id": "porsche-macan-s-diesel-3.0-at",
-        "anio": 2018,
-        "por_que": "Una SUV que se maneja como deportivo."
-      },
-      {
         "id": "toyota-land-cruiser-prado-tx-3.0-4x4",
-        "anio": 2014,
+        "anio": 2012,
         "por_que": "Diésel, largueros y tracción permanente."
       }
     ]
@@ -254,7 +249,7 @@
     "opciones": [
       {
         "id": "toyota-hilux-doble-cabina-diesel-2.8-4x4-at",
-        "anio": 2023,
+        "anio": 2022,
         "por_que": "Diésel 2.8 y tracción 4x4, con pocos años encima."
       },
       {
@@ -269,8 +264,13 @@
       },
       {
         "id": "porsche-macan-t-2.0",
-        "anio": 2022,
+        "anio": 2021,
         "por_que": "La puerta de entrada a Porsche con cinco puestos."
+      },
+      {
+        "id": "porsche-macan-s-diesel-3.0-at",
+        "anio": 2018,
+        "por_que": "Una SUV que se maneja como deportivo."
       }
     ]
   }
