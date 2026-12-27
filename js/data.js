@@ -148,8 +148,24 @@ export function validarFotos(fotos) {
       if (texto(f?.pagina) && !ORIGENES_FOTO.some((o) => f.pagina.startsWith(o))) errores.push(`fotos.${grupo}["${clave}"]: "pagina" debe apuntar a Wikimedia Commons, Unsplash, Flickr o Pexels`);
     }
   }
+  for (const [modo, lineas] of Object.entries(fotos.enlazadas ?? {})) {
+    for (const [clave, f] of Object.entries(lineas)) {
+      if (!texto(f?.sitio)) errores.push(`fotos.enlazadas.${modo}["${clave}"]: falta "sitio"`);
+      for (const campo of ['url', 'pagina']) if (!/^https:\/\//.test(f?.[campo] ?? '')) errores.push(`fotos.enlazadas.${modo}["${clave}"]: "${campo}" debe empezar por https://`);
+    }
+  }
   return errores;
 }
+
+/** Foto del modelo publicada en otra página, para las líneas sin foto de anuncio ni con licencia libre. Se carga desde allá y se dice de dónde es. */
+export function fotoEnlazada(fotos, modo, clave) {
+  const f = fotos?.enlazadas?.[modo]?.[clave];
+  return f ? { ...f, externa: true } : undefined;
+}
+
+/** Líneas del catálogo que no tienen foto de ninguna clase. Tiene que quedar vacía: una línea sin foto no entra. */
+export const lineasSinFoto = (referencias, modo, fotos, fotosAnuncios) => [...new Set(referencias.map(claveFoto))]
+  .filter((k) => !fotoDeAnuncio(fotosAnuncios, modo, k) && !fotos?.[modo]?.[k] && !fotoEnlazada(fotos, modo, k));
 
 /**
  * Foto de un anuncio de CarroYa de la misma línea: del mismo año o, si no hay, del más cercano.

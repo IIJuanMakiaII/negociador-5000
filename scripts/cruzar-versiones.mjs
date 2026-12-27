@@ -26,7 +26,7 @@ export function quitarPrefijos(s) {
 }
 
 // Restos de fichas de homologación que no le dicen nada a quien compra.
-const RUIDO = /^(\d[A-Z]{3}\d[A-Z]|323[A-Z]\d[A-Z]|1AA\w+|CX7L\w+|J210LG|G[MQ]DF|N[AM][08]|(Z6|LF|LX|ZB)[HN][AM]\d|N6M|NG|CN|F|SKY|SKYACTIVE?|FL|F\/L|N|IPM|MID|GN5|M25|CX|C\/A|CA|AB|TM|GESTR|LLEG|ND|EDF|ULC|FLHX\w*|EIII|C\.?C\.?|\/|-|[A-Z]{2,}\d{2,}[A-Z0-9]*|\d{2}|I|G)$/;
+const RUIDO = /^(\d[A-Z]{3}\d[A-Z]|323[A-Z]\d[A-Z]|1AA\w+|CX7L\w+|J210LG|G[MQ]DF|N[AM][08]|L[FHX]W[AM]\d|(Z6|LF|LX|ZB)[HN][AM]\d|N6M|NG|CN|F|SKY|SKYACTIVE?|FL|F\/L|N|IPM|MID|GN5|M25|CX|C\/A|CA|AB|TM|GESTR|LLEG|ND|EDF|ULC|FLHX\w*|EIII|C\.?C\.?|\/|-|[A-Z]{2,}\d{2,}[A-Z0-9]*|\d{2}|I|G)$/;
 const VACIAS = /^(AT|MT|TP|CVT|DCT|DSG|BVA|A\/T|M\/T|AT\/CVT|AUT|\d+X\d+|[AF]WD|[245]WD|4MATIC|QUATTRO|XDRIVE|SDRIVE|\d+P|\d+PTAS?|\d+|\d+[.,]\d+[LT]?I?|L|V6|V8|C\.?C\.?|Y|DE|CON|DSL|DIESEL|GASOLINA|HIBRIDO|HYBRID|HEV|MHEV|LINEA|BASE|ESTANDAR|STD|STANDARD)$/;
 /** Palabras que distinguen una versión de otra: quita caja, tracción, puertas y cilindraje. */
 export const palabrasClave = (nombre) => normalizar(nombre).split(' ').filter((p) => p && !VACIAS.test(p) && !RUIDO.test(p));
@@ -55,6 +55,7 @@ const DIESEL_CC = {
   'Chevrolet|Trailblazer': [2776, 2800], 'Chevrolet|Colorado': [2776, 2800], 'Chevrolet|Luv': [2499, 2500, 2771, 2800],
   'SsangYong|Actyon': [1998, 2000], 'SsangYong|Kyron': [1998, 2000], 'SsangYong|Rexton': [1998, 2000, 2157, 2200, 2696, 2700], 'Foton|Tunland': [1968, 2000, 2776, 2780, 2800],
   'Mitsubishi|Montero': [2477, 2500, 2835, 2800, 3200], 'Mitsubishi|Nativa': [2477, 2500, 2835, 2800, 3200], 'Nissan|Pathfinder': [2488, 2500], 'Nissan|Patrol': [2826, 2800, 4169, 4200], 'Volvo|XC90': [2400, 2401],
+  'Kia|Mohave': [2959, 3000], 'Great Wall|Wingle': [1996, 2000, 2499, 2500, 2771, 2800],
 };
 const DUDOSO_CC = { 'Nissan|Frontier': [2488, 2500, 2389, 2400], 'Mitsubishi|L200': [2400], 'Ford|Ranger': [2500, 2499], 'Renault|Alaskan': [2488, 2500], 'SsangYong|Korando': [1998, 2000], 'Toyota|Land Cruiser': [4461, 4477, 4500, 4600], 'Peugeot|5008': [1997, 2000] };
 
@@ -241,7 +242,7 @@ export function leerMatriculas(grupos, modo) {
   return lista;
 }
 
-const MARCAS_EXTRA = { SSANGYONG: ['SSANGYONG', 'SSANGYONG KGM', 'DAEWOO'], KYMCO: ['KYMCO', 'AUTECO'], VICTORY: ['VICTORY', 'AUTECO'], BAJAJ: ['BAJAJ', 'AUTECO'], VESPA: ['VESPA', 'PIAGGIO'], TOYOTA: ['TOYOTA'] };
+const MARCAS_EXTRA = { SSANGYONG: ['SSANGYONG', 'SSANGYONG KGM', 'DAEWOO'], KYMCO: ['KYMCO', 'AUTECO'], VICTORY: ['VICTORY', 'AUTECO'], BAJAJ: ['BAJAJ', 'AUTECO'], VESPA: ['VESPA', 'PIAGGIO'], TOYOTA: ['TOYOTA'], 'GREAT WALL': ['GREAT WALL', 'GREAT WALL MOTOR'] };
 
 /** Referencias que no salen de la tabla oficial: valores de ejemplo o de anuncios. */
 const esPropia = (r) => r.es_ejemplo || r.base_valor === 'anuncios';
@@ -264,6 +265,8 @@ export function construir({ tablas, matriculas, previas, modo }) {
   for (const d of definiciones) {
     const marcas = MARCAS_EXTRA[normalizar(d.marca)] ?? [normalizar(d.marca)];
     const { lista, matriculas: n } = cruzarLinea({ ...d, respaldo: respaldos.get(`${d.marca}|${d.linea}`) }, filas.filter((f) => marcas.includes(normalizar(f.marca))), registros.filter((r) => marcas.includes(r.marca)));
+    // Los años fijados en la definición también recortan: fuera de ellos no hay anuncios cerca y el precio salta.
+    if (d.anios) for (const v of lista) v.valores = Object.fromEntries(Object.entries(v.valores).filter(([a]) => a >= d.anios[0] && a <= d.anios[1]));
     informe.push({ clave: `${d.marca}|${d.linea}`, versiones: lista.length, matriculas: n });
     if (!lista.length) continue;
     cubiertas.add(`${d.marca}|${d.linea}`);

@@ -8,7 +8,7 @@ import { calcularTenencia, compararOfertas } from './costos.js';
 import * as ucomp from './ui_comparables.js';
 import { analizarSoloAnuncios } from './comparables.js';
 import { leerAnuncio, prepararLineas } from './reconocer.js';
-import { cargarDatos, claveFoto, fotoDeAnuncio, hayEjemplos } from './data.js';
+import { cargarDatos, claveFoto, fotoDeAnuncio, fotoEnlazada, hayEjemplos } from './data.js';
 import { agruparLineas, aniosDe, filtrarLineas, versionesDe } from './catalogo.js';
 import { agregarAlHistorial, borrarHistorial, historialPersistente, huella, leerHistorial } from './storage.js';
 import { actual, buscarReferencia, entusiastas, estado, parametro, referencias } from './state.js';
@@ -47,13 +47,15 @@ function ultimoAnio(modo, clave) {
   return ultimosAnios[modo].get(clave) ?? null;
 }
 
-/** Foto de un anuncio de CarroYa, del año pedido o del último de la línea. Si no hay o no carga, la foto con licencia; si tampoco, el dibujo. */
+/** Foto de un anuncio de CarroYa, del año pedido o del último de la línea. Si no hay o no carga, la foto con licencia; después la enlazada de otra página y, si nada carga, el dibujo. */
 function datosFoto(r, modo = estado.modo, anio = null) {
   if (!r) return undefined;
   const clave = typeof r === 'string' ? r : claveFoto(r);
+  const enlazada = fotoEnlazada(estado.datos.fotos, modo, clave);
   const conLicencia = estado.datos.fotos[modo][clave];
+  const reserva = conLicencia ? { ...conLicencia, reserva: enlazada } : enlazada;
   const deAnuncio = fotoDeAnuncio(estado.datos.fotosAnuncios, modo, clave, anio ?? ultimoAnio(modo, clave));
-  return deAnuncio ? { ...deAnuncio, reserva: conLicencia } : conLicencia;
+  return deAnuncio ? { ...deAnuncio, reserva } : reserva;
 }
 
 /* ---------- Ficha ---------- */

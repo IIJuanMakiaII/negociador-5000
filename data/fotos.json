@@ -82,6 +82,14 @@
       "titulo": "2018 BMW X3 xDrive20d M Sport Automatic 2.0 Front.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
+    "BMW|X7": {
+      "archivo": "carros/bmw-x7.jpg",
+      "autor": "Tokumeigakarinoaoshima",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_X7_xDrive40d_M_Sport_(G07)_front.jpg",
+      "titulo": "BMW X7 xDrive40d M Sport (G07) front.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
     "Chevrolet|Aveo": {
       "archivo": "carros/chevrolet-aveo.jpg",
       "autor": "IFCAR",
@@ -334,14 +342,6 @@
       "titulo": "Ford Ranger 2.2 TDCi Limited Doppelkabine (III) – Frontansicht, 6. April 2012, Velbert.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
     },
-    "Honda|CR-V": {
-      "archivo": "carros/honda-cr-v.jpg",
-      "autor": "M 93",
-      "licencia": "CC BY-SA 3.0 de",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Honda_CR-V_2.2_i-DTEC_Lifestyle_(IV)_%E2%80%93_Frontansicht,_25._Januar_2014,_D%C3%BCsseldorf.jpg",
-      "titulo": "Honda CR-V 2.2 i-DTEC Lifestyle (IV) – Frontansicht, 25. Januar 2014, Düsseldorf.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
-    },
     "Honda|City": {
       "archivo": "carros/honda-city.jpg",
       "autor": "Ethan Llamas",
@@ -357,6 +357,14 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:2018_Honda_Civic_SE_Sedan_in_Lunar_Silver_Metallic,_front_left,_2026-06-19.jpg",
       "titulo": "2018 Honda Civic SE Sedan in Lunar Silver Metallic, front left, 2026-06-19.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Honda|CR-V": {
+      "archivo": "carros/honda-cr-v.jpg",
+      "autor": "M 93",
+      "licencia": "CC BY-SA 3.0 de",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Honda_CR-V_2.2_i-DTEC_Lifestyle_(IV)_%E2%80%93_Frontansicht,_25._Januar_2014,_D%C3%BCsseldorf.jpg",
+      "titulo": "Honda CR-V 2.2 i-DTEC Lifestyle (IV) – Frontansicht, 25. Januar 2014, Düsseldorf.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
     },
     "Honda|Fit": {
       "archivo": "carros/honda-fit.jpg",
@@ -430,6 +438,14 @@
       "titulo": "2018 Hyundai Grand i10X (Indonesia) front view.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
+    "Hyundai|i10": {
+      "archivo": "carros/hyundai-i10.jpg",
+      "autor": "M 93",
+      "licencia": "CC BY-SA 3.0 de",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Hyundai_i10_1.1_UEFA_EURO_2012_Edition_(Facelift)_%E2%80%93_Frontansicht,_17._November_2012,_Heiligenhaus.jpg",
+      "titulo": "Hyundai i10 1.1 UEFA EURO 2012 Edition (Facelift) – Frontansicht, 17. November 2012, Heiligenhaus.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+    },
     "Hyundai|Santa Fe": {
       "archivo": "carros/hyundai-santa-fe.jpg",
       "autor": "Kevauto",
@@ -444,14 +460,6 @@
       "licencia": "CC BY-SA 3.0 de",
       "pagina": "https://commons.wikimedia.org/wiki/File:Hyundai_Tucson_2.0_CRDi_4WD_Premium_(III)_%E2%80%93_Frontansicht,_5._September_2015,_D%C3%BCsseldorf_(colour_corrected).jpg",
       "titulo": "Hyundai Tucson 2.0 CRDi 4WD Premium (III) – Frontansicht, 5. September 2015, Düsseldorf (colour corrected).jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
-    },
-    "Hyundai|i10": {
-      "archivo": "carros/hyundai-i10.jpg",
-      "autor": "M 93",
-      "licencia": "CC BY-SA 3.0 de",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Hyundai_i10_1.1_UEFA_EURO_2012_Edition_(Facelift)_%E2%80%93_Frontansicht,_17._November_2012,_Heiligenhaus.jpg",
-      "titulo": "Hyundai i10 1.1 UEFA EURO 2012 Edition (Facelift) – Frontansicht, 17. November 2012, Heiligenhaus.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
     },
     "Jeep|Compass": {
@@ -574,21 +582,6 @@
       "titulo": "2017 Kia Stonic First Edition 1.0.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
-    "MG|ZS": {
-      "archivo": "carros/mg-zs.jpg",
-      "autor": "Kevauto",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2018_SAIC-MG_ZS,_front_8.11.18.jpg",
-      "titulo": "2018 SAIC-MG ZS, front 8.11.18.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "MINI|Cooper": {
-      "archivo": "carros/mini-cooper.jpg",
-      "autor": "National Highway Traffic Safety Administration",
-      "licencia": "Public domain",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2015_MINI_Cooper_Hardtop_2_door_--_NHTSA_test_9062_-_front.jpg",
-      "titulo": "2015 MINI Cooper Hardtop 2 door -- NHTSA test 9062 - front.jpg"
-    },
     "Mazda|2": {
       "archivo": "carros/mazda-2.jpg",
       "autor": "Vauxford",
@@ -691,6 +684,21 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:2015_Mercedes-Benz_GLA_200_AMG_Line_CDi_4MATIC_2.1_Front.jpg",
       "titulo": "2015 Mercedes-Benz GLA 200 AMG Line CDi 4MATIC 2.1 Front.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "MG|ZS": {
+      "archivo": "carros/mg-zs.jpg",
+      "autor": "Kevauto",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2018_SAIC-MG_ZS,_front_8.11.18.jpg",
+      "titulo": "2018 SAIC-MG ZS, front 8.11.18.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "MINI|Cooper": {
+      "archivo": "carros/mini-cooper.jpg",
+      "autor": "National Highway Traffic Safety Administration",
+      "licencia": "Public domain",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2015_MINI_Cooper_Hardtop_2_door_--_NHTSA_test_9062_-_front.jpg",
+      "titulo": "2015 MINI Cooper Hardtop 2 door -- NHTSA test 9062 - front.jpg"
     },
     "Mitsubishi|ASX": {
       "archivo": "carros/mitsubishi-asx.jpg",
@@ -946,6 +954,14 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:2018_SEAT_Leon_FR_Technology_TSi_S-A_1.4_Front.jpg",
       "titulo": "2018 SEAT Leon FR Technology TSi S-A 1.4 Front.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Škoda|Octavia": {
+      "archivo": "carros/skoda-octavia.jpg",
+      "autor": "Cutlass",
+      "licencia": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2015_%C5%A0koda_Octavia_in_Brilliant_Silver_Metallic,_front_right,_06-05-2025.jpg",
+      "titulo": "2015 Škoda Octavia in Brilliant Silver Metallic, front right, 06-05-2025.jpg",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
     "Subaru|Forester": {
       "archivo": "carros/subaru-forester.jpg",
@@ -1225,57 +1241,9 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:JAIA18_Volvo_XC60_T5_AWD_Inscription_1.jpg",
       "titulo": "JAIA18 Volvo XC60 T5 AWD Inscription 1.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "Škoda|Octavia": {
-      "archivo": "carros/skoda-octavia.jpg",
-      "autor": "Cutlass",
-      "licencia": "CC0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2015_%C5%A0koda_Octavia_in_Brilliant_Silver_Metallic,_front_right,_06-05-2025.jpg",
-      "titulo": "2015 Škoda Octavia in Brilliant Silver Metallic, front right, 06-05-2025.jpg",
-      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
     }
   },
   "motos": {
-    "BMW|F 850 GS": {
-      "archivo": "motos/bmw-f-850-gs.jpg",
-      "autor": "Stuetze9",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_F_850_GS,_Baujahr_2018_(2019-04-14).jpg",
-      "titulo": "BMW F 850 GS, Baujahr 2018 (2019-04-14).jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "BMW|G 310 GS": {
-      "archivo": "motos/bmw-g-310-gs.jpg",
-      "autor": "Wikisympathisant",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_G310_GS_2023-04.jpg",
-      "titulo": "BMW G310 GS 2023-04.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "BMW|G 310 R": {
-      "archivo": "motos/bmw-g-310-r.jpg",
-      "autor": "Erluw",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_G_310_R.jpg",
-      "titulo": "BMW G 310 R.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "BMW|R 1250 GS": {
-      "archivo": "motos/bmw-r-1250-gs.jpg",
-      "autor": "Cjp24",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_R_1250_GS_(1).jpg",
-      "titulo": "BMW R 1250 GS (1).jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "BMW|S 1000 RR": {
-      "archivo": "motos/bmw-s-1000-rr.jpg",
-      "autor": "George E. Koronaios",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:A_BMW_S_1000_RR_motorcycle_in_Athens_on_10-26-2023.jpg",
-      "titulo": "A BMW S 1000 RR motorcycle in Athens on 10-26-2023.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
     "Bajaj|Avenger 220": {
       "archivo": "motos/bajaj-avenger-220.jpg",
       "autor": "Anderson Whale",
@@ -1388,6 +1356,46 @@
       "titulo": "Benelli TRK 502X.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/2.0"
     },
+    "BMW|F 850 GS": {
+      "archivo": "motos/bmw-f-850-gs.jpg",
+      "autor": "Stuetze9",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_F_850_GS,_Baujahr_2018_(2019-04-14).jpg",
+      "titulo": "BMW F 850 GS, Baujahr 2018 (2019-04-14).jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "BMW|G 310 GS": {
+      "archivo": "motos/bmw-g-310-gs.jpg",
+      "autor": "Wikisympathisant",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_G310_GS_2023-04.jpg",
+      "titulo": "BMW G310 GS 2023-04.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "BMW|G 310 R": {
+      "archivo": "motos/bmw-g-310-r.jpg",
+      "autor": "Erluw",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_G_310_R.jpg",
+      "titulo": "BMW G 310 R.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "BMW|R 1250 GS": {
+      "archivo": "motos/bmw-r-1250-gs.jpg",
+      "autor": "Cjp24",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:BMW_R_1250_GS_(1).jpg",
+      "titulo": "BMW R 1250 GS (1).jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "BMW|S 1000 RR": {
+      "archivo": "motos/bmw-s-1000-rr.jpg",
+      "autor": "George E. Koronaios",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:A_BMW_S_1000_RR_motorcycle_in_Athens_on_10-26-2023.jpg",
+      "titulo": "A BMW S 1000 RR motorcycle in Athens on 10-26-2023.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
     "CFMoto|300NK": {
       "archivo": "motos/cfmoto-300nk.jpg",
       "autor": "Marius Gabriel",
@@ -1402,6 +1410,30 @@
       "licencia": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:CF_Moto_650MT_-_Shad.jpg",
       "titulo": "CF Moto 650MT - Shad.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "CFMoto|675SR": {
+      "archivo": "motos/cfmoto-675sr.jpg",
+      "autor": "AVMOTO",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:CFMoto_675_SR.jpg",
+      "titulo": "CFMoto 675 SR.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Ducati|DesertX": {
+      "archivo": "motos/ducati-desertx.jpg",
+      "autor": "Artem Lepesin",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Ducati_DesertX_in_Barcelona.jpg",
+      "titulo": "Ducati DesertX in Barcelona.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Ducati|Hypermotard 698": {
+      "archivo": "motos/ducati-hypermotard-698.jpg",
+      "autor": "Earthshaker13",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Ducati_Hypermotard_698_Mono_RVE_at_EICMA_2023_-_right_view_-_1.jpg",
+      "titulo": "Ducati Hypermotard 698 Mono RVE at EICMA 2023 - right view - 1.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
     "Ducati|Monster": {
@@ -1603,6 +1635,22 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Honda_XRE300_ano2010.jpg",
       "titulo": "Honda XRE300 ano2010.jpg"
     },
+    "Husqvarna|701 Supermoto": {
+      "archivo": "motos/husqvarna-701-supermoto.jpg",
+      "autor": "KTM AG",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Husqvarna_701_Supermoto.jpg",
+      "titulo": "Husqvarna 701 Supermoto.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Husqvarna|Norden 901": {
+      "archivo": "motos/husqvarna-norden-901.jpg",
+      "autor": "MDzakovic",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Husqvarna_901_Norden.jpg",
+      "titulo": "Husqvarna 901 Norden.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
     "Husqvarna|Svartpilen 401": {
       "archivo": "motos/husqvarna-svartpilen-401.jpg",
       "autor": "KTM AG",
@@ -1610,53 +1658,6 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:Husqvarna_Svartpilen_401.jpg",
       "titulo": "Husqvarna Svartpilen 401.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "KTM|200 Duke": {
-      "archivo": "motos/ktm-200-duke.jpg",
-      "autor": "Agdcougar",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2020_KTM_DUKE_USA_WITH_RACK_AND_CASE.jpg",
-      "titulo": "2020 KTM DUKE USA WITH RACK AND CASE.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "KTM|250 Duke": {
-      "archivo": "motos/ktm-250-duke.jpg",
-      "autor": "Abhishek Advani",
-      "licencia": "Unsplash License",
-      "pagina": "https://unsplash.com/photos/a-motorcycle-parked-on-the-side-of-the-road-66hasNWRJho",
-      "titulo": "KTM Duke 250",
-      "licencia_url": "https://unsplash.com/license"
-    },
-    "KTM|390 Adventure": {
-      "archivo": "motos/ktm-390-adventure.jpg",
-      "autor": "802xr",
-      "licencia": "CC BY 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_390_Adventure_R_2027.jpg",
-      "titulo": "KTM 390 Adventure R 2027.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
-    },
-    "KTM|390 Duke": {
-      "archivo": "motos/ktm-390-duke.jpg",
-      "autor": "Riottoso",
-      "licencia": "Public domain",
-      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_Duke_390_my_2021.jpeg",
-      "titulo": "KTM Duke 390 my 2021.jpeg"
-    },
-    "KTM|790 Duke": {
-      "archivo": "motos/ktm-790-duke.jpg",
-      "autor": "Cjp24",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_790_Duke_(1).jpg",
-      "titulo": "KTM 790 Duke (1).jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "KTM|RC 200": {
-      "archivo": "motos/ktm-rc-200.jpg",
-      "autor": "Kabu Sawsaw",
-      "licencia": "CC BY 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_RC_200.jpg",
-      "titulo": "KTM RC 200.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
     },
     "Kawasaki|KLR 650": {
       "archivo": "motos/kawasaki-klr-650.jpg",
@@ -1730,6 +1731,61 @@
       "titulo": "2026 Kawasaki Z900.jpg",
       "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
     },
+    "KTM|200 Duke": {
+      "archivo": "motos/ktm-200-duke.jpg",
+      "autor": "Agdcougar",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2020_KTM_DUKE_USA_WITH_RACK_AND_CASE.jpg",
+      "titulo": "2020 KTM DUKE USA WITH RACK AND CASE.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "KTM|250 Duke": {
+      "archivo": "motos/ktm-250-duke.jpg",
+      "autor": "Abhishek Advani",
+      "licencia": "Unsplash License",
+      "pagina": "https://unsplash.com/photos/a-motorcycle-parked-on-the-side-of-the-road-66hasNWRJho",
+      "titulo": "KTM Duke 250",
+      "licencia_url": "https://unsplash.com/license"
+    },
+    "KTM|390 Adventure": {
+      "archivo": "motos/ktm-390-adventure.jpg",
+      "autor": "802xr",
+      "licencia": "CC BY 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_390_Adventure_R_2027.jpg",
+      "titulo": "KTM 390 Adventure R 2027.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "KTM|390 Duke": {
+      "archivo": "motos/ktm-390-duke.jpg",
+      "autor": "Riottoso",
+      "licencia": "Public domain",
+      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_Duke_390_my_2021.jpeg",
+      "titulo": "KTM Duke 390 my 2021.jpeg"
+    },
+    "KTM|690 SMC": {
+      "archivo": "motos/ktm-690-smc.jpg",
+      "autor": "KTM AG",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_690_SMC_R_90.jpg",
+      "titulo": "KTM 690 SMC R 90.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "KTM|790 Duke": {
+      "archivo": "motos/ktm-790-duke.jpg",
+      "autor": "Cjp24",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_790_Duke_(1).jpg",
+      "titulo": "KTM 790 Duke (1).jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "KTM|RC 200": {
+      "archivo": "motos/ktm-rc-200.jpg",
+      "autor": "Kabu Sawsaw",
+      "licencia": "CC BY 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:KTM_RC_200.jpg",
+      "titulo": "KTM RC 200.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
+    },
     "Kymco|Agility 125": {
       "archivo": "motos/kymco-agility-125.jpg",
       "autor": "Greg Goebel from Loveland CO, USA",
@@ -1794,6 +1850,22 @@
       "titulo": "Suzuki DR650SE.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0"
     },
+    "Suzuki|Gixxer 150": {
+      "archivo": "motos/suzuki-gixxer-150.jpg",
+      "autor": "NahidHossain",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Suzuki_Gixxer_155cc_DD_black.jpg",
+      "titulo": "Suzuki Gixxer 155cc DD black.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Suzuki|Gixxer SF 250": {
+      "archivo": "motos/suzuki-gixxer-sf-250.jpg",
+      "autor": "TTTNIS",
+      "licencia": "CC0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Suzuki_Gixxer_SF_250_FFV.jpg",
+      "titulo": "Suzuki Gixxer SF 250 FFV.jpg",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
     "Suzuki|GN 125": {
       "archivo": "motos/suzuki-gn-125.jpg",
       "autor": "Michelle Ward",
@@ -1818,22 +1890,6 @@
       "titulo": "Suzuki GSX-S150 2017.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
-    "Suzuki|Gixxer 150": {
-      "archivo": "motos/suzuki-gixxer-150.jpg",
-      "autor": "NahidHossain",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Suzuki_Gixxer_155cc_DD_black.jpg",
-      "titulo": "Suzuki Gixxer 155cc DD black.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "Suzuki|Gixxer SF 250": {
-      "archivo": "motos/suzuki-gixxer-sf-250.jpg",
-      "autor": "TTTNIS",
-      "licencia": "CC0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Suzuki_Gixxer_SF_250_FFV.jpg",
-      "titulo": "Suzuki Gixxer SF 250 FFV.jpg",
-      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    },
     "Suzuki|V-Strom 250": {
       "archivo": "motos/suzuki-v-strom-250.jpg",
       "autor": "George E. Koronaios",
@@ -1848,6 +1904,38 @@
       "licencia": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:2015_Suzuki_V-Strom_650XT_ABS.JPG",
       "titulo": "2015 Suzuki V-Strom 650XT ABS.JPG",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Triumph|Bonneville T120": {
+      "archivo": "motos/triumph-bonneville-t120.jpg",
+      "autor": "Vollestemmen",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Bonneville_T120,_modell_2019.jpg",
+      "titulo": "Triumph Bonneville T120, modell 2019.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Triumph|Speed 400": {
+      "archivo": "motos/triumph-speed-400.jpg",
+      "autor": "Corvettec6r",
+      "licencia": "CC BY 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Speed_400.jpg",
+      "titulo": "Triumph Speed 400.jpg",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Triumph|Street Triple": {
+      "archivo": "motos/triumph-street-triple.jpg",
+      "autor": "Dennis Bratland",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:2014_Triumph_Street_Triple_R_matte_graphite_right_2.JPG",
+      "titulo": "2014 Triumph Street Triple R matte graphite right 2.JPG",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Triumph|Tiger 900": {
+      "archivo": "motos/triumph-tiger-900.jpg",
+      "autor": "Corvettec6r",
+      "licencia": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Tiger_900.jpg",
+      "titulo": "Triumph Tiger 900.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
     "TVS|Apache RR 310": {
@@ -1888,38 +1976,6 @@
       "licencia": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:TVS_Raider_125.jpg",
       "titulo": "TVS Raider 125.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "Triumph|Bonneville T120": {
-      "archivo": "motos/triumph-bonneville-t120.jpg",
-      "autor": "Vollestemmen",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Bonneville_T120,_modell_2019.jpg",
-      "titulo": "Triumph Bonneville T120, modell 2019.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "Triumph|Speed 400": {
-      "archivo": "motos/triumph-speed-400.jpg",
-      "autor": "Corvettec6r",
-      "licencia": "CC BY 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Speed_400.jpg",
-      "titulo": "Triumph Speed 400.jpg",
-      "licencia_url": "https://creativecommons.org/licenses/by/4.0"
-    },
-    "Triumph|Street Triple": {
-      "archivo": "motos/triumph-street-triple.jpg",
-      "autor": "Dennis Bratland",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:2014_Triumph_Street_Triple_R_matte_graphite_right_2.JPG",
-      "titulo": "2014 Triumph Street Triple R matte graphite right 2.JPG",
-      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "Triumph|Tiger 900": {
-      "archivo": "motos/triumph-tiger-900.jpg",
-      "autor": "Corvettec6r",
-      "licencia": "CC BY-SA 4.0",
-      "pagina": "https://commons.wikimedia.org/wiki/File:Triumph_Tiger_900.jpg",
-      "titulo": "Triumph Tiger 900.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
     },
     "Vespa|Primavera 150": {
@@ -2086,6 +2142,36 @@
       "pagina": "https://commons.wikimedia.org/wiki/File:2025_Yamaha_YZF-R3.jpg",
       "titulo": "2025 Yamaha YZF-R3.jpg",
       "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "enlazadas": {
+    "carros": {},
+    "motos": {
+      "AKT|CHR 125": {
+        "url": "https://zagamotos.com/wp-content/uploads/2024/05/AKT_CHRROJO_0.png.webp",
+        "sitio": "Zagamotos",
+        "pagina": "https://zagamotos.com/producto/akt-chr-125/"
+      },
+      "Bajaj|Discover 150": {
+        "url": "https://www.demotos.com.co/wp-content/uploads/2015/04/Discover150_01.jpg",
+        "sitio": "La Revista De Motos",
+        "pagina": "https://demotos.com.co/noticias-de-motos/lanzamientos/discover-150st/"
+      },
+      "Bajaj|Pulsar 135": {
+        "url": "https://http2.mlstatic.com/D_NQ_NP_941690-MCO120885049116_112026-O-bajaj-pulsar-135-ls-2014-unico-dueno-28622-km.webp",
+        "sitio": "un anuncio de MercadoLibre",
+        "pagina": "https://moto.mercadolibre.com.co/MCO-4683125510-bajaj-pulsar-135-ls-2014-unico-dueno-28622-km-_JM"
+      },
+      "Husqvarna|701 Enduro": {
+        "url": "https://ultimatemotorcycling.com/wp-content/uploads/2023/12/husqvarna-701-enduro-project-bike-review-test-10.webp",
+        "sitio": "Ultimate Motorcycling",
+        "pagina": "https://ultimatemotorcycling.com/2023/12/05/husqvarna-701-enduro-project-bike-touring-and-trail-review/"
+      },
+      "Victory|Bet ABS": {
+        "url": "https://auteco.vtexassets.com/arquivos/ids/1505406-800-auto",
+        "sitio": "Auteco",
+        "pagina": "https://www.auteco.com.co/moto-victory-bet-abs-trakku/p"
+      }
     }
   }
 }

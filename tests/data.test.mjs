@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claveFoto, enlaceFotos, hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
+import { claveFoto, enlaceFotos, hayEjemplos, limpiarEntusiastas, validarConfig, validarEntusiastas, validarFotos, lineasSinFoto, validarReferencias } from '../js/data.js';
 import { agruparLineas, filtrarLineas } from '../js/catalogo.js';
 import { convertir, crearId, decodificar, leerNumero } from '../scripts/csv-to-json.mjs';
 
@@ -62,6 +62,17 @@ describe('fotos', () => {
       const claves = new Set(leer(modo).map(claveFoto));
       for (const k of Object.keys(fotos[modo])) assert.ok(claves.has(k), k);
     }
+  });
+  test('ninguna línea del catálogo queda sin foto', () => {
+    for (const modo of ['carros', 'motos']) assert.deepEqual(lineasSinFoto(leer(modo), modo, fotos, leer('fotos_anuncios')), []);
+    assert.deepEqual(lineasSinFoto([{ marca: 'A', linea: 'B' }], 'motos', fotos, leer('fotos_anuncios')), ['A|B']);
+  });
+  test('una foto enlazada dice de qué página es y va por https', () => {
+    const f = { url: 'https://a.co/x.jpg', sitio: 'A', pagina: 'https://a.co/' };
+    assert.deepEqual(validarFotos({ enlazadas: { motos: { 'A|B': f } } }), []);
+    assert.match(validarFotos({ enlazadas: { motos: { 'A|B': { ...f, sitio: '' } } } }).join(), /sitio/);
+    assert.match(validarFotos({ enlazadas: { motos: { 'A|B': { ...f, url: 'http://a.co/x.jpg' } } } }).join(), /https/);
+    for (const modo of ['carros', 'motos']) for (const k of Object.keys(fotos.enlazadas[modo])) assert.ok(leer(modo).some((r) => claveFoto(r) === k), k);
   });
   test('una foto sin autor o de otro sitio se rechaza', () => {
     const base = { archivo: 'a.jpg', autor: 'A', licencia: 'CC0', pagina: 'https://commons.wikimedia.org/wiki/File:A.jpg' };

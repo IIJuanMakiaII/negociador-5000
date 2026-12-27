@@ -144,10 +144,12 @@ const BASE_FOTO = 'https://carroya-commons.avaldigitallabs.com/';
 export const acortarFoto = (url) => String(url ?? '').match(/^https:\/\/carroya-commons\.avaldigitallabs\.com\/([0-9a-f-]{36})\/(\1_\d+)_l\.jpg$/i)?.[2] ?? null;
 
 /** Último modelo que se vendió. Los anuncios de años posteriores son de otro vehículo: los "Getz 2023" son HB20 y el "Symbol 2023" es una camioneta. */
-const ULTIMO_MODELO = { 'Hyundai|Getz': 2012, 'Renault|Symbol': 2014, 'Renault|Megane': 2016, 'Suzuki|SX4': 2016, 'Chevrolet|Spark': 2023, 'Volkswagen|Gol': 2024 };
+const ULTIMO_MODELO = { 'Hyundai|Getz': 2012, 'Renault|Symbol': 2014, 'Renault|Megane': 2016, 'Suzuki|SX4': 2016, 'Chevrolet|Spark': 2023, 'Volkswagen|Gol': 2024, 'Mazda|5': 2015 };
 
 /** Fotos descartadas al mirarlas: interiores, detalles, afiches con texto, motos de espaldas o un vehículo que no es de la línea. */
 const FOTOS_DESCARTADAS = new Set([
+  // Chevrolet Zafira 2009, Mazda 5 2008, Mazda 5 2018, Nissan V-Drive 2012, Nissan V-Drive 2027, Great Wall Wingle 2015
+  '7ebda808-40ac-49bf-a958-f83c33d41143_1714870176183', 'ebc24b84-1796-4b8a-8c7e-389066b77037_1795451998498', '05d667dd-45c2-4ed2-96d0-c44818f41a06_1792759845351', 'a3d43a6c-7d44-43a6-9061-fb0a509f5327_1783019268908', 'b4a9e56c-ce95-4372-aa45-0d20735f154e_1786376721103', 'b6fa50eb-6fd0-4877-b098-9f8fb19cec31_1792628381387',
   // Mazda MX-5 2018, Toyota Yaris 2025
   'd56a3fd5-af89-4a20-9865-540b40f230bc_1769999588286', 'd40864ca-6ff1-412c-80f4-969f952ec625_1792267840755',
   // Mazda MX-5 2008, Kia Sorento 2019, Dodge Durango 2019, Toyota 4Runner 2024, Toyota Yaris 2026, Volvo S60 2014, Victory Nitro 151R 2023, Yamaha BWS 125 2019, Yamaha XTZ 250 2026
@@ -237,7 +239,25 @@ const FOTOS_DESCARTADAS = new Set([
 ]);
 
 /** Fotos elegidas a mano: CarroYa llama "Pulsar 160 FI ABS" a la N160 y también a otras, así que el título no alcanza. */
-const FOTOS_A_MANO = { motos: { 'Bajaj|Pulsar N160': { 2024: '90e8b3a9-a491-40ce-9b8d-6a1e8e7fb488_1783817908478' } } };
+const FOTOS_A_MANO = { motos: {
+  'Bajaj|Pulsar N125': { 2026: '021054fb-cb5c-406e-80ae-63eb31226b6d_1779909623500', 2027: '4afad18e-6616-46d8-9d07-de1e2c190a35_1792787809707' },
+  'Bajaj|Pulsar N160': { 2024: '90e8b3a9-a491-40ce-9b8d-6a1e8e7fb488_1783817908478' },
+  'Bajaj|Pulsar NS125': { 2025: 'd0238c13-0aa3-458d-843c-1d57fddf24c1_1785437980776' },
+  'Bajaj|Pulsar NS400Z': { 2026: 'dda2d7e5-46a2-4d73-b781-c5259d1b6cbb_1796425847909' },
+  'Benelli|180S': { 2022: '50dd4a5d-1ee1-4f1f-b858-e57c5dc25e36_1780526481075', 2025: 'b417417b-d675-4208-afca-c40999e66121_1776211874046' },
+  'BMW|F 900 XR': { 2026: 'c317ad86-d410-4f91-a99f-f94d6bbf20ab_1795038188653' },
+  'BMW|R 1300 GS': { 2025: '1e426e82-903f-4e91-9d51-b2500b7c871c_1738779050847', 2026: 'd68bcde2-1340-4ace-b238-fd8568dc2a72_1785030655632' },
+  'Ducati|Hypermotard 950': { 2024: '420e40a9-4f76-4b2b-a130-2c9090784a53_1797356811880' },
+  'Ducati|Multistrada V2': { 2022: '17bee5d8-0aa2-492f-bf10-89f8e0936ee1_1762308286019' },
+  'Hero|Hunk 125R': { 2026: '19456843-8acb-4f33-93f6-98eaf17c8193_1793997009255' },
+  'Honda|NX190': { 2025: 'c618089e-188c-46c3-997d-44f74b784d78_1770937515220', 2026: 'ea0aed45-51ca-4127-a817-f287eceaa9cc_1782266178444' },
+  'KTM|890 Adventure': { 2024: 'ff667e80-a268-4964-86e8-684e825e66e9_1797299604708' },
+  'Suzuki|GSX-S750': { 2018: '17273d6b-0a2b-4b29-997e-729391ae064f_1784338918089' },
+  'Suzuki|V-Strom 160': { 2026: '6720bf3e-6973-41dd-8449-d875d06cd2fc_1782246784010' },
+  'Suzuki|V-Strom 800': { 2026: '10a15e87-40c5-45a0-8510-067a4fbe6515_1780341899855' },
+  'Triumph|Scrambler 400 X': { 2025: 'b9a14499-239d-4f29-9795-2783827db184_1782762353617' },
+  'Victory|MRX Arizona 200': { 2024: 'fdb37407-40b9-442f-bef6-7f4733763175_1790399128941' },
+} };
 
 export function resumir({ anuncios, caidas }, { ajusteDe, redondeo }) {
   const salida = { carros: {}, motos: {} };

@@ -7,7 +7,7 @@ Analizador de ofertas de **carros y motos usados** para el mercado colombiano. L
 - un rango para negociar (apertura, objetivo y techo),
 - el costo total estimado de adquisición y las banderas rojas de papeles.
 
-También trae un catálogo con fotos, buscador y filtros (279 líneas de carros y 210 de motos, cada una con sus versiones reales), una calculadora de cuánto vehículo puedes pagar, una escalera y una ruleta de vehículos para entusiastas, y un historial que se guarda solo en tu navegador.
+También trae un catálogo con fotos, buscador y filtros (296 líneas de carros y 211 de motos, cada una con sus versiones reales), una calculadora de cuánto vehículo puedes pagar, una escalera y una ruleta de vehículos para entusiastas, y un historial que se guarda solo en tu navegador.
 
 Es una página estática: HTML, CSS y JavaScript sin frameworks, sin paso de build y sin dependencias.
 
@@ -114,9 +114,11 @@ Las fotos están en `img/` y sus créditos en `data/fotos.json`. Hay una por **l
 
 - Vienen de [Wikimedia Commons](https://commons.wikimedia.org/), [Unsplash](https://unsplash.com/) y [Pexels](https://www.pexels.com/), siempre con licencia libre (CC0, CC BY, CC BY-SA, dominio público, Unsplash License o Pexels License). Usar una foto sin verificar su licencia es un riesgo real aunque el proyecto sea personal y sin fines de lucro: los derechos de autor protegen la foto igual. Casi todas exigen **nombrar al autor**: no borres los créditos que muestra la app.
 - Las recorté y reduje a 640 px. Las que son CC BY-SA conservan esa misma licencia.
-- Para agregar o cambiar una, guarda el JPG en `img/`, escribe su entrada y corre `npm run validate`, que revisa que el archivo exista y dice qué líneas no tienen foto. No uses fotos de Google, concesionarios o portales de usados: tienen derechos de autor.
+- Para agregar o cambiar una, guarda el JPG en `img/`, escribe su entrada y corre `npm run validate`, que revisa que el archivo exista y falla si alguna línea del catálogo queda sin foto. No uses fotos de Google, concesionarios o portales de usados: tienen derechos de autor.
 - **La foto principal es la de un anuncio de CarroYa** de esa línea: en el catálogo, la del último año que tiene la línea; al elegir un año, la de ese año o el más cercano (`data/fotos_anuncios.json`). Si no hay o no carga, sale la de `img/`. Miré todas las del catálogo y descarté interiores, detalles, afiches y vehículos equivocados (`FOTOS_DESCARTADAS` en `scripts/ingerir-anuncios.mjs`); las de los demás años no las revisé una por una. **No tienen licencia libre**: son de quien publicó el anuncio, pueden mostrar placas, se cargan desde el servidor de CarroYa y dejarán de verse cuando la borre. Para quitarlas basta borrar ese archivo.
-- Si tampoco hay, o no carga, sale un dibujo y dice "Sin foto".
+- **Fotos enlazadas.** Cinco motos no tienen foto en los anuncios de CarroYa ni con licencia libre (AKT CHR 125, Bajaj Discover 150, Bajaj Pulsar 135, Husqvarna 701 Enduro y Victory Bet ABS). La suya se carga desde la página que la publicó y el crédito dice cuál es (`enlazadas` en `data/fotos.json`). **No tienen licencia libre**: son de su autor y dejarán de verse si esa página las borra o las bloquea.
+- **Fotos elegidas a mano.** CarroYa no tiene nombre propio para algunos modelos: la Pulsar NS400Z sale como "Pulsar 373 cc" y la R 1300 GS como "R1250 GS 1300 cc". Las identifiqué por el cilindraje del anuncio y mirando cada foto (`FOTOS_A_MANO` en `scripts/ingerir-anuncios.mjs`). Solo se usa la foto: el precio de esos anuncios no entra.
+- Ninguna línea entra sin foto. Si una deja de cargar, sale un dibujo y dice "Sin foto".
 
 ## Cómo editar los parámetros
 
@@ -178,7 +180,7 @@ Primero sube el proyecto a un repositorio de GitHub.
 - **Cómo se arma.** `npm run ingerir` lee `scraper/negociador5000_vehiculos.json`, reconoce marca, línea y versión en el texto y escribe el resumen. Descarta y cuenta: línea no reconocida (4.823), nuevos de 0 km (2.553), repetidos (876), taxis, blindados y dañados (392), sin año creíble (175), precio lejos de su línea (142), modelo que ya no se vendía ese año (27; los "Getz 2023" son HB20) y precio absurdo (3). En las líneas que también son taxi quita los amarillos y los que piden más de 1,6 veces lo esperado, porque incluyen el cupo.
 - **Cuáles son parecidos.** Los del mismo año; si hay menos de 8, también los de 1 y luego 2 años de diferencia, con el precio llevado al año buscado. El kilometraje no descarta anuncios: corrige el precio. Con menos de 5 no hay estadística.
 - **Versión o línea.** Primero los anuncios de la versión. Si no alcanzan, los de toda la línea, salvo que la estimación por avalúo se aleje más de 20 % de ellos: un GTI no cuesta lo mismo que el Golf del medio. El panel dice cuál se usó. Los años sin anuncios se corrigen lo mismo que el año con anuncios más cercano.
-- **Cobertura.** 947 versiones de carros y 162 de motos tienen mediana de sus anuncios en algún año; 369 y 59 no tienen ninguna y siguen con la estimación. Hay 10 líneas fuera del catálogo que se pueden analizar pegando el anuncio, sin impuesto ni costo total.
+- **Cobertura.** 959 versiones de carros y 162 de motos tienen mediana de sus anuncios en algún año; 374 y 59 no tienen ninguna y siguen con la estimación. Hay 10 líneas fuera del catálogo que se pueden analizar pegando el anuncio, sin impuesto ni costo total.
 - **Negociación.** Se abre en el P25 (nunca por debajo de 80 % del techo), el objetivo es el punto medio y el techo es la mediana, o lo que piden si es menos, menos los papeles pendientes.
 - **Qué tan bien acierta.** (Medido antes de agregar las líneas nuevas.) Dejando por fuera una quinta parte de los anuncios cada vez, el error mediano frente al precio pedido baja de 6,9 % a 6,3 % en carros y de 6,3 % a 5,9 % en motos; quedan a menos de 15 % el 85 % y el 86 %. Contra 53 valores de Fasecolda baja de 5,7 % a 4,7 %, aunque quedan a menos de 10 % 38 casos y antes eran 41.
 - **Límites.** Son precios pedidos, no de cierre. La cifra de la prueba anterior no es del todo independiente: la estimación vieja usó anuncios de los mismos portales. CarroYa no siempre dice la versión, y un anuncio puede contar para varias con el mismo nombre.
@@ -322,7 +324,8 @@ tests/              Pruebas con node:test y unittest
 - **Pie de página.** Siempre dice que la base es el avalúo del Ministerio de Transporte, no un precio de mercado, y que las matrículas son de Risaralda y Boyacá, no de todo el país.
 - **Catálogo.** Muestra una tarjeta por línea. El filtro de presupuesto deja las líneas que tienen al menos un año por debajo de ese valor.
 - **Versiones y años del catálogo.** Los carros y las motos de más de 125 cc salen del cruce entre el avalúo oficial y las matrículas; las motos de 125 cc o menos, de una muestra de anuncios, y sus años son los que tienen anuncio.
-- **Qué líneas se agregaron.** En diciembre de 2026 entraron 125 líneas de carros y 86 de motos: las que tienen avalúo oficial en años que coinciden con sus anuncios y al menos 10 anuncios (carros) o 5 (motos). Las 23 motos de 125 cc o menos no tienen avalúo. Quedaron por fuera los eléctricos (Audi E-tron, BMW iX1 e iX3, BYD Yuan, Tesla Model 3, Volvo EX30), porque el cruce usa el cilindraje, y otras líneas con pocos anuncios o precios que no cuadraban.
+- **Qué líneas se agregaron.** En diciembre de 2026 entraron 125 líneas de carros y 86 de motos: las que tienen avalúo oficial en años que coinciden con sus anuncios y al menos 10 anuncios (carros) o 5 (motos). Las 23 motos de 125 cc o menos no tienen avalúo. Quedaron por fuera los eléctricos (Audi E-tron, BMW iX1 e iX3, BYD Yuan, Tesla Model 3, Volvo EX30), porque el cruce usa el cilindraje, y otras líneas con pocos anuncios o precios que no cuadraban. Después entraron otras 17 de carros y una de motos con la misma regla. La XR 250 va de 2011 a 2019, porque antes no hay anuncios cerca y el precio saltaba.
+- **Sin foto no hay línea.** El autor del proyecto pidió quitar lo que no tuviera foto. Las 28 que faltaban consiguieron una del modelo exacto, así que no se quitó ninguna; `npm run validate` y una prueba impiden que entre otra sin foto.
 - **Años de cinco motos.** AKT CR4 200, CFMoto 450SR y 675SR, Ducati Diavel y Kawasaki ER-6N no aparecen en las matrículas que uso. Sus años son los de sus anuncios.
 - **Vans.** Chevrolet N300, Kia Carens, Renault Kangoo y Scenic y Suzuki Ertiga son del tipo `van`. Usan la tarifa de SOAT y el consumo de las camionetas, que es un supuesto.
 - **Combustible deducido.** La tabla oficial no trae el combustible: lo deduzco del cilindraje y del modelo (por ejemplo, el motor de 2,4 y 2,8 litros de la Toyota Hilux solo existió diésel). Donde un cilindraje existió con dos combustibles, la app muestra "sin confirmar".
@@ -330,7 +333,7 @@ tests/              Pruebas con node:test y unittest
 - **Cilindraje de motos.** Cuando la misma moto aparece con dos cilindrajes casi iguales (por ejemplo 149 y 150 cc por redondeo), se deja una sola referencia; si el motor realmente cambió, queda como versión aparte.
 - **Fotos ilustrativas.** La foto es de otro vehículo de la misma línea. Entre las de `img/`, que son la reserva, algunas son de otro mercado: el año, la versión, el color o el nombre comercial pueden variar (por ejemplo, Dacia en vez de Renault). Algunas son de un modelo hermano: Benelli TNT 135 (TNT 125), Bajaj Platina 100 (Platina 110), Hero Eco Deluxe (HF 100), Yamaha Crypton (T110C), Yamaha SZ-RR (SZ X), Honda CB Hornet 160R (CB160F) y KTM 390 Adventure (versión R de 2027).
 - **Pegar un anuncio.** El texto se lee en el navegador y no se envía. De un enlace solo se saca el nombre, porque la app no abre la página. Lo que no reconoce lo deja vacío: no adivina.
-- **Fotos de CarroYa primero.** El autor del proyecto las prefirió porque muestran el vehículo como se vende en Colombia. No tienen licencia libre. Las líneas agregadas en diciembre de 2026 no tienen foto en `img/`: si la de CarroYa deja de existir, sale el dibujo. `npm run validate` las lista.
+- **Fotos de CarroYa primero.** El autor del proyecto las prefirió porque muestran el vehículo como se vende en Colombia. No tienen licencia libre. Casi todas las líneas agregadas en diciembre de 2026 no tienen foto en `img/`: si la de CarroYa deja de existir, sale el dibujo.
 - **Más fotos del modelo.** Todas las líneas tienen un botón que abre Google Imágenes en otra pestaña con la marca y la línea ya escritas. La app no copia ni previsualiza esas fotos, porque son de sus autores. Google solo recibe esa búsqueda si alguien toca el botón; no se envían el precio, los kilómetros ni la ciudad.
 - **Matrículas.** "Matrículas con ese nombre" suma Risaralda y Boyacá, no todo el país, y no separa caja ni combustible. Sirve para ver qué versiones son comunes, no como cifra de ventas.
 - **Años de cada versión.** Si las matrículas nombran la versión, uso sus años. Si no, uso los del motor o los de la línea, que son menos precisos: algunos rangos quedan más amplios que la realidad, como los de ciertas Toyota Hilux 2.4.
@@ -352,7 +355,7 @@ tests/              Pruebas con node:test y unittest
 - Pedir a Fasecolda permiso o acceso para comparar todas las líneas con su Guía de Valores.
 - Ampliar la muestra de motos: 29 líneas no tienen anuncios suficientes para sacar la mediana de ningún año.
 - Agregar los eléctricos, que necesitan un cruce que no dependa del cilindraje.
-- Conseguir fotos con licencia libre de las líneas que hoy quedan "Sin foto".
+- Conseguir fotos con licencia libre de las líneas que hoy dependen de un anuncio o de una foto enlazada.
 - Consultar valores por placa mediante una API autorizada.
 - Agregar un *service worker* para abrir la versión publicada sin conexión.
 - Sumar un backend opcional para guardar y compartir análisis entre dispositivos.

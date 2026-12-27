@@ -84,6 +84,12 @@ export const CARROS = [
   ['Jetour', 'X70', 'SUV', 'X70'],
   ['Foton', 'Tunland', 'pickup', 'TUNLAND'],
   ['Lexus', 'GX', 'SUV', '(?=GX ?\\d)'],
+  // Tercera tanda: solo entran líneas con foto, al menos 10 anuncios y avalúo oficial en los mismos años.
+  ['Chevrolet', 'Epica', 'sedán', 'EPICA'], ['Chevrolet', 'Montana', 'pickup', 'MONTANA'], ['Chevrolet', 'Vivant', 'van', 'VIVANT'],
+  ['Chevrolet', 'Zafira', 'van', 'ZAFIRA'], ['Daihatsu', 'Sirion', 'hatchback', 'SIRION'], ['Fiat', 'Idea', 'van', 'IDEA'], ['Great Wall', 'Wingle', 'pickup', 'WINGLE'],
+  ['Mazda', '5', 'van', '5'], ['Nissan', 'V-Drive', 'sedán', 'V ?DRIVE'], ['Opel', 'Grandland', 'SUV', 'GRANDLAND'], ['Renault', 'Scala', 'sedán', 'SCALA'],
+  ['Subaru', 'Crosstrek', 'SUV', 'CROSSTREK'], ['Subaru', 'Evoltis', 'SUV', 'EVOLTIS'], ['Volkswagen', 'Vento', 'sedán', 'VENTO'], ['Kia', 'Mohave', 'SUV', 'MOHAVE'],
+  ['Mercedes-Benz', 'Clase SLK', 'deportivo', 'SLK'], ['Škoda', 'Yeti', 'SUV', 'YETI'],
 ];
 
 // En motos la matrícula suele traer el código de fábrica (GPD155 es la NMAX): por eso hay dos patrones,
@@ -141,6 +147,7 @@ export const MOTOS = [
   ['Vespa', 'VXL 150', 'scooter', '(VESPA )?VXL( 149)?', null, 145, 156],
   ['Victory', 'Bomber 150', 'naked', 'BOMBER 150', null, 145, 152], ['Victory', 'Black 171', 'scooter', 'BLACK', null, 170, 178], ['Victory', 'Switch 150', 'naked', 'SWITCH 150', null, 145, 152], ['Victory', 'MRX 150', 'doble propósito', 'MRX 150( MT| CAMO)?', null, 145, 152], ['Victory', 'MRX Arizona 200', 'doble propósito', 'MRX (ARIZONA|200)', null, 195, 202], ['Victory', 'Hunter 150', 'scooter', 'HUNTER 150', null, 145, 152], ['Victory', 'Nitro 151R', 'naked', 'NITRO 151 ?R', null, 145, 152], ['Victory', 'Zontes 155U', 'naked', 'ZONTES 155 ?U', null, 150, 156], ['Victory', 'Zontes 350', 'naked', 'ZONTES (GK )?350', null, 345, 352], ['Victory', 'Bet ABS', 'scooter', 'BET ABS', null, 145, 152],
   ['Yamaha', 'Tracer 900', 'doble propósito', '((MT ?09 )?TRACER|MTT ?890)', null, 840, 905], ['Yamaha', 'YZF-R6', 'deportiva', 'YZF ?R6', null, 595, 605],
+  ['Honda', 'XR 250', 'doble propósito', 'XR ?250', null, 240, 260, 2011, 2019],
 ];
 
 // Motos de 125 cc o menos: no pagan impuesto y no salen en la tabla oficial. Su valor sale de los anuncios (scripts/motos-sin-avaluo.mjs).

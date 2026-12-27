@@ -6,7 +6,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { conMercado, validarFactores } from '../js/mercado.js';
 import { validarComparables } from '../js/comparables.js';
-import { claveFoto, validarConfig, validarEntusiastas, validarFotos, validarReferencias } from '../js/data.js';
+import { claveFoto, validarConfig, validarEntusiastas, validarFotos, lineasSinFoto, validarReferencias } from '../js/data.js';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const carpeta = path.resolve(process.argv[2] ?? path.join(RAIZ, 'data'));
@@ -31,6 +31,7 @@ const comparables = await leer('comparables');
 if (comparables) errores.push(...validarComparables(comparables));
 const listas = {};
 const fotos = await leer('fotos');
+const fotosAnuncios = await leer('fotos_anuncios');
 if (fotos) {
   errores.push(...validarFotos(fotos));
   for (const f of [...Object.values(fotos.carros ?? {}), ...Object.values(fotos.motos ?? {}), ...(fotos.portada ? Object.values(fotos.portada) : [])]) {
@@ -51,8 +52,9 @@ for (const modo of ['carros', 'motos']) {
   if (Array.isArray(referencias)) {
     const ejemplos = referencias.filter((r) => r?.es_ejemplo === true).length;
     const lineas = [...new Set(referencias.map(claveFoto))];
-    const sinFoto = lineas.filter((l) => !fotos?.[modo]?.[l]);
-    resumen.push(`${modo}: ${referencias.length} referencias, ${ejemplos} de ejemplo; ${lineas.length - sinFoto.length} de ${lineas.length} líneas con foto${sinFoto.length ? ` (sin foto: ${sinFoto.join(', ').replaceAll('|', ' ')})` : ''}`);
+    const sinFoto = lineasSinFoto(referencias, modo, fotos, fotosAnuncios);
+    if (sinFoto.length) errores.push(`${modo}: líneas sin foto, no pueden quedar en el catálogo: ${sinFoto.join(', ').replaceAll('|', ' ')}`);
+    resumen.push(`${modo}: ${referencias.length} referencias, ${ejemplos} de ejemplo; ${lineas.length} líneas, ${sinFoto.length} sin foto`);
   }
 }
 

@@ -60,7 +60,7 @@ export function foto(datos, { nombre, tipo, modo, inmediata = false, alCambiar }
   return marco;
 }
 
-const credito = (d) => (d.externa ? [`Foto de un anuncio de CarroYa, modelo ${d.anio}. Es otro vehículo de la misma línea`] : ['Foto: ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.autor), `, ${d.licencia}`]);
+const credito = (d) => (d.sitio ? ['Foto enlazada desde ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.sitio), '. Es de su autor y no tiene licencia libre'] : d.externa ? [`Foto de un anuncio de CarroYa, modelo ${d.anio}. Es otro vehículo de la misma línea`] : ['Foto: ', el('a', { href: d.pagina, target: '_blank', rel: 'noopener noreferrer' }, d.autor), `, ${d.licencia}`]);
 
 export function pintarVista(contenedor, { datos, referencia, modo }) {
   contenedor.hidden = !referencia;

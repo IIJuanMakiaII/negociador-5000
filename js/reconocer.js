@@ -63,6 +63,8 @@ const PATRONES = {
   'Honda|Click 125': 'CLICK( ?125 ?I?)?', 'Kymco|Twist 125': 'TWIST( ?125)?', 'Kymco|Rocket 125': 'ROCKET( ?125)?', 'Kymco|Fly 125': 'FLY( ?125)?', 'Suzuki|Address 113': 'ADDRESS( ?113)?',
   'TVS|Stryker 125': 'STRYKER( ?125)?', 'Victory|Life 125': '(NEW )?LIFE( ?125)?', 'Victory|Bomber 125': 'BOMBER ?125', 'Victory|Nitro 125': 'NITRO ?125', 'Victory|MRX 125': 'MRX ?125', 'Victory|One': 'ONE( ?(100|ST))?',
   'Yamaha|YCZ 110': 'YCZ ?110',
+  'Fiat|Idea': 'IDEA', 'Great Wall|Wingle': 'WINGLE( ?[56])?', 'Nissan|V-Drive': '(VERSA )?V ?DRIVE', 'Opel|Grandland': 'GRANDLAND( ?X)?',
+  'Subaru|Crosstrek': 'CROSS ?TREK', 'Mercedes-Benz|Clase SLK': '(CLASE )?SLK( ?\\d+)?', 'Honda|XR 250': 'XR ?250( TORNADO)?',
 };
 
 /** "MT-07" → "MT ?07": acepta o no el espacio entre letras y números. */
